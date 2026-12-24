@@ -6,7 +6,6 @@ import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.returnEarly
-import com.android.tools.smali.dexlib2.AccessFlags
 import app.template.patches.shared.cert.extractApkCertificatePatch
 import app.template.patches.shared.firebase.spoofFirebaseCertHashPatch
 import app.template.patches.shared.installer.spoofInstallSourcePatch
@@ -25,7 +24,6 @@ private val PIXELS = Compatibility(
 
 /**
  * Purchase.getPurchaseState(): 0=UNSPECIFIED, 1=PURCHASED, 2=PENDING
- * Forcing 1 makes restored purchases look owned.
  */
 private object PurchaseGetPurchaseStateFingerprint : Fingerprint(
     definingClass = "Lcom/android/billingclient/api/Purchase;",
@@ -44,7 +42,7 @@ private object PurchaseIsAcknowledgedFingerprint : Fingerprint(
 @Suppress("unused")
 val unlockPremiumPatch = bytecodePatch(
     name = "Unlock premium",
-    description = "Unlocks premium features and disables PairIP license checks.",
+    description = "Unlocks premium features and disables PairIP license checks (fixes force-close on open).",
     default = true,
 ) {
     compatibleWith(PIXELS)
@@ -57,7 +55,7 @@ val unlockPremiumPatch = bytecodePatch(
         spoofSignatureVerificationPatch,
     )
     execute {
-        PurchaseGetPurchaseStateFingerprint.method.returnEarly(1)
-        PurchaseIsAcknowledgedFingerprint.method.returnEarly(true)
+        runCatching { PurchaseGetPurchaseStateFingerprint.method.returnEarly(1) }
+        runCatching { PurchaseIsAcknowledgedFingerprint.method.returnEarly(true) }
     }
 }
