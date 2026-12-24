@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.100",
+  "version": "1.0.101",
   "patches": [
     {
       "name": "Clone app",
@@ -308,6 +308,45 @@
           "targets": [
             {
               "version": "2.2.11",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Unlock premium",
+      "description": "Unlocks premium features and disables PairIP license checks.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.tribalfs.pixels",
+          "name": "Pixels",
+          "description": null,
+          "apkFileType": "APKS_REQUIRED",
+          "appIconColor": "#673AB7",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "4.40",
+              "versionCodes": {
+                "ARM64_V8A": 315,
+                "ARMEABI_V7A": 315,
+                "X86_64": 315,
+                "X86": 315
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
