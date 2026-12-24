@@ -22,9 +22,6 @@ private val PIXELS = Compatibility(
     ),
 )
 
-/**
- * Purchase.getPurchaseState(): 0=UNSPECIFIED, 1=PURCHASED, 2=PENDING
- */
 private object PurchaseGetPurchaseStateFingerprint : Fingerprint(
     definingClass = "Lcom/android/billingclient/api/Purchase;",
     name = "getPurchaseState",
@@ -42,7 +39,7 @@ private object PurchaseIsAcknowledgedFingerprint : Fingerprint(
 @Suppress("unused")
 val unlockPremiumPatch = bytecodePatch(
     name = "Unlock premium",
-    description = "Unlocks premium features and disables PairIP license checks (fixes force-close on open).",
+    description = "Unlocks premium features. Uses Doom PairIP kill + manifest Application restore to prevent force-close on open.",
     default = true,
 ) {
     compatibleWith(PIXELS)
