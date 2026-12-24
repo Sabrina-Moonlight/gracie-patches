@@ -22,7 +22,7 @@ https://github.com/Sabrina-Moonlight/gracie-patches
 ## 🌷 Available patches
 
 <!-- PATCHES_START -->
-> **[v1.0.103](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.0.103)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;17 patches total
+> **[v1.0.104](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.0.104)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;15 patches total
 <details open>
 <summary>🌸 Quick Settings&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
@@ -144,23 +144,6 @@ https://github.com/Sabrina-Moonlight/gracie-patches
 </details>
 
 <details open>
-<summary>🌸 Pixels&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
-<br>
-
-**Package name:** `com.tribalfs.pixels`
-
-**🌻 Supported versions:**
-
-| 4.40 |
-| :---: |
-
-| 🌷&nbsp;Patch | 💐&nbsp;Description | 🪻&nbsp;Options |
-|----------|----------------|-----------|
-| [Unlock premium](#unlock-premium) | Unlocks premium features. Uses Doom PairIP kill + manifest Application restore to prevent force-close on open. |  |
-
-</details>
-
-<details open>
 <summary>🌸 Puzzles Kids&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -219,13 +202,12 @@ https://github.com/Sabrina-Moonlight/gracie-patches
 </details>
 
 <details open>
-<summary>🌼 Universal&nbsp;&nbsp;•&nbsp;&nbsp;4 patches</summary>
+<summary>🌼 Universal&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
 <br>
 
 | 🌷&nbsp;Patch | 💐&nbsp;Description | 🪻&nbsp;Options |
 |----------|----------------|-----------|
 | [Clone app](#clone-app) | Installs the app as a numbered clone.Pick a clone number (1–50). Each number is a different package (app.clone1, app.clone2…). On update, re-apply the same number on each clone. | • Clone number<br>• Custom package (optional)<br>• Update permissions<br>• Update providers |
-| [Disable PairIP license check](#disable-pairip-license-check) | Disables PairIP license verification, VM checks, and repeated background checks. |  |
 | [Randomize device identity](#randomize-device-identity) | Gives each clone a random device identity.each time the patch is applied. Useful so every clone has a different identity. |  |
 | [Request unrestricted battery](#request-unrestricted-battery) | Asks for unrestricted battery when the app starts. |  |
 
