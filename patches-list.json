@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.102",
+  "version": "1.0.103",
   "patches": [
     {
       "name": "Clone app",
@@ -97,6 +97,14 @@
           "values": null
         }
       ]
+    },
+    {
+      "name": "Disable PairIP license check",
+      "description": "Disables PairIP license verification, VM checks, and repeated background checks.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": null,
+      "options": []
     },
     {
       "name": "Hide ads",
@@ -320,7 +328,7 @@
     },
     {
       "name": "Unlock premium",
-      "description": "Unlocks premium features and disables PairIP license checks (fixes force-close on open).",
+      "description": "Unlocks premium features. Uses Doom PairIP kill + manifest Application restore to prevent force-close on open.",
       "default": true,
       "category": null,
       "compatiblePackages": [
