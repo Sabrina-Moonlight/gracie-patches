@@ -17,9 +17,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * DEX-side unlock for com.joongly.kids.learning.games (Unity + IL2CPP + Play Billing).
- * Writes PlayerPrefs flags and injects synthetic purchases so Unity IAP sees full version.
- * Native gates (CheckFullVersion / SecretUnlockAll) need libil2cpp offsets when arm64 split is available.
+ * DEX support for com.joongly.kids.learning.games.
+ * Native gates are patched in libil2cpp.so (CheckFullVersion, SecretUnlockAll, ClickOnLockedItem, IsPurchased).
  */
 @SuppressWarnings("unused")
 public final class KidsLearningGamesUnlockHelper {
@@ -28,7 +27,6 @@ public final class KidsLearningGamesUnlockHelper {
     private static final String PKG = "com.joongly.kids.learning.games";
     private static final String PURCHASE_CLASS = "com.android.billingclient.api.Purchase";
 
-    /** Product ids seen / typical for this family; synthetic purchases cover them. */
     private static final String[] PRODUCT_IDS = new String[] {
         "full_version",
         "got_full_version",
@@ -57,8 +55,6 @@ public final class KidsLearningGamesUnlockHelper {
         "hasFullVersion",
         "hasRemoveAds",
         "full_version",
-        "CheckFullVersion",
-        "SecretUnlockAll",
     };
 
     private KidsLearningGamesUnlockHelper() {}
