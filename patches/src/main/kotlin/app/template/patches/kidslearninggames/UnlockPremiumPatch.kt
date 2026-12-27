@@ -18,20 +18,28 @@ import java.io.RandomAccessFile
 import java.util.logging.Logger
 
 /**
- * Kids Learning Games 1.29 (vc 26).
+ * Kids Learning Games 1.29 (vc 26) — v05.
  *
- * minSdk 32 (Android 12+). Native IL2CPP patches are ABI (arm64), not OS-version
- * dependent: same libil2cpp.so works on any Android that can run the app.
- * If the tablet is below API 32 the stock APK cannot install without lowering
- * minSdk (separate chore, not this patch).
+ * Base = v02 (levels playable, UI intact).
  *
- * v02: levels playable.
- * v03: isUnlocked loads forced; ClickOnAd RET (ads still visible as hex tiles).
- * v04:
- *  - SetUnlocked forces state=true (hides LockObject via real method body)
- *  - RET GoToKidsColoring / GoToKidsGames2 (cross-promo targets of Ad hexes)
- *  - RET ClickOnAd, GoToPremium, ClickOnLockedItem, CheckFullVersion, SecretUnlockAll
- *  - isUnlocked / isTimerLocked load patches kept
+ * v03/v04 broke the menu by forcing isUnlocked *loads* to 1, which made Update
+ * take the "already unlocked" epilogue and skip LockObject.SetActive(false).
+ * Locks stayed visible and layout holes appeared.
+ *
+ * v05 approach (safe):
+ * 1. Same v02 access gates (ClickOnLockedItem, GoToPremium, CheckFullVersion,
+ *    SecretUnlockAll, IsPurchased).
+ * 2. In GameMenuItem.Update locked-path: force SetUnlocked(true) call
+ *    (already MOV W1,#1 at 0x165c204 before BL SetUnlocked) — ensure that
+ *    branch always runs by making the isUnlocked check fall through once
+ *    via NOP of the early CBNZ only when we also write the field... 
+ *    Simpler: only patch SetUnlocked entry to ignore arg and use true, so
+ *    whenever the game calls SetUnlocked (any reason) locks hide correctly.
+ * 3. Ad: RET ClickOnAd only (no GoTo* / no load patches) — icons may remain
+ *    but do nothing; does not touch layout.
+ *
+ * Does NOT patch isUnlocked LDRB sites (that was the v03 break).
+ * Does NOT patch isTimerLocked loads.
  *
  * Requires full APKS (base + arm64).
  */
@@ -52,10 +60,14 @@ private const val HELPER =
 
 private val RET = hexBytes("c0 03 5f d6")
 private val RETURN_TRUE = hexBytes("20 00 80 52 c0 03 5f d6")
-private val MOV_W8_1 = hexBytes("28 00 80 52")
-private val MOV_W8_0 = hexBytes("08 00 80 52")
-/** MOV W20, #1 — force unlocked state inside SetUnlocked */
+/** MOV W20, #1 — SetUnlocked uses W20 as state after copy from arg */
 private val MOV_W20_1 = hexBytes("34 00 80 52")
+/**
+ * At Update 0x165c1d4: CBNZ W8, unlocked_epilogue.
+ * Replace with NOP so we always enter the path that can call SetUnlocked(true)
+ * which properly hides LockObject. Combined with SetUnlocked force-true.
+ */
+private val NOP = hexBytes("1f 20 03 d5")
 
 private data class Il2CppGate(
     val label: String,
@@ -64,35 +76,18 @@ private data class Il2CppGate(
 )
 
 private val IL2CPP_GATES = listOf(
+    // Access (v02)
     Il2CppGate("UIController.ClickOnLockedItem", 0x1667db0, RET),
     Il2CppGate("UIController.GoToPremium", 0x1667e9c, RET),
     Il2CppGate("UIController.CheckFullVersion", 0x16641c8, RET),
     Il2CppGate("UIController.SecretUnlockAll", 0x16683d0, RET),
-    Il2CppGate("UIController.ClickOnAd", 0x1667b18, RET),
-    Il2CppGate("UIController.GoToKidsColoring", 0x1667c7c, RET),
-    Il2CppGate("UIController.GoToKidsGames2", 0x1667d3c, RET),
     Il2CppGate("GooglePurchase.IsPurchased", 0x2c9df30, RETURN_TRUE),
-    // Force SetUnlocked body to treat state as true (hides LockObject)
-    Il2CppGate("GameMenuItem.SetUnlocked.forceState", 0x165c3d4, MOV_W20_1),
-)
-
-private val IS_UNLOCKED_LOADS = longArrayOf(
-    0x165c1d0,
-    0x165c418,
-    0x165c454,
-    0x165c600,
-    0x165ef78,
-    0x165fb34,
-    0x1664320,
-    0x166bae8,
-)
-
-private val IS_TIMER_LOCKED_LOADS = longArrayOf(
-    0x1656ee0,
-    0x165c1d8,
-    0x165c490,
-    0x165ef98,
-    0x166bd04,
+    // Ads: click only (no layout surgery)
+    Il2CppGate("UIController.ClickOnAd", 0x1667b18, RET),
+    // Hide lock icons properly: always take Update path that calls SetUnlocked,
+    // and force SetUnlocked state=true so LockObject.SetActive(false) runs.
+    Il2CppGate("GameMenuItem.Update.skipUnlockEpilogue", 0x165c1d4, NOP),
+    Il2CppGate("GameMenuItem.SetUnlocked.forceTrue", 0x165c3d4, MOV_W20_1),
 )
 
 private fun hexBytes(pattern: String): ByteArray =
@@ -116,18 +111,6 @@ private val unlockIl2CppNativeInternalPatch = rawResourcePatch {
                 raf.seek(gate.offset)
                 raf.write(gate.replacement)
                 logger.info("patched ${gate.label} @ 0x${gate.offset.toString(16)}")
-            }
-            for (off in IS_UNLOCKED_LOADS) {
-                if (off + 4 > raf.length()) continue
-                raf.seek(off)
-                raf.write(MOV_W8_1)
-                logger.info("isUnlocked load @ 0x${off.toString(16)}")
-            }
-            for (off in IS_TIMER_LOCKED_LOADS) {
-                if (off + 4 > raf.length()) continue
-                raf.seek(off)
-                raf.write(MOV_W8_0)
-                logger.info("isTimerLocked load @ 0x${off.toString(16)}")
             }
         }
     }
@@ -173,7 +156,7 @@ private object UnityPlayerActivityOnResumeFingerprint : Fingerprint(
 @Suppress("unused")
 val unlockPremiumPatch = bytecodePatch(
     name = "Unlock premium",
-    description = "Unlocks levels, hides lock icons, disables ad/cross-promo hexes.",
+    description = "Unlocks levels; hides lock icons via SetUnlocked; Ad clicks no-op. UI-safe vs v03/v04.",
     default = true,
 ) {
     compatibleWith(KIDS_LEARNING_GAMES)
