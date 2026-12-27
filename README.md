@@ -22,7 +22,7 @@ https://github.com/Sabrina-Moonlight/gracie-patches
 ## 🌷 Available patches
 
 <!-- PATCHES_START -->
-> **[v1.0.106](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.0.106)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;16 patches total
+> **[v1.0.107](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.0.107)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;16 patches total
 <details open>
 <summary>🌸 Quick Settings&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
@@ -139,7 +139,7 @@ https://github.com/Sabrina-Moonlight/gracie-patches
 
 | 🌷&nbsp;Patch | 💐&nbsp;Description | 🪻&nbsp;Options |
 |----------|----------------|-----------|
-| [Unlock premium](#unlock-premium) | Unlocks premium levels (IL2CPP gates + billing spoof + PlayerPrefs). |  |
+| [Unlock premium](#unlock-premium) | Unlocks levels, hides lock icons, disables ad/cross-promo hexes. |  |
 
 </details>
 
