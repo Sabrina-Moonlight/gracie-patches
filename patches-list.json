@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.105",
+  "version": "1.0.106",
   "patches": [
     {
       "name": "Clone app",
@@ -293,7 +293,7 @@
     },
     {
       "name": "Unlock premium",
-      "description": "Unlocks premium levels via billing spoof + PlayerPrefs (DEX). Native gates need arm64 libil2cpp.",
+      "description": "Unlocks premium levels (IL2CPP gates + billing spoof + PlayerPrefs).",
       "default": true,
       "category": null,
       "compatiblePackages": [
