@@ -18,28 +18,22 @@ import java.io.RandomAccessFile
 import java.util.logging.Logger
 
 /**
- * Kids Learning Games 1.29 (vc 26) — v05.
+ * Kids Learning Games 1.29 (vc 26) — v06.
  *
- * Base = v02 (levels playable, UI intact).
+ * Root cause of remaining lock icons after v02/v05:
+ * CheckFullVersion is the method that loops game buttons and calls
+ * SetUnlocked(true) (BL at 0x16642e0 / 0x1664328). v02–v05 RET'd
+ * CheckFullVersion, so that unlock loop never ran → locks stayed visible
+ * while levels were still enterable via ClickOnLockedItem RET.
  *
- * v03/v04 broke the menu by forcing isUnlocked *loads* to 1, which made Update
- * take the "already unlocked" epilogue and skip LockObject.SetActive(false).
- * Locks stayed visible and layout holes appeared.
- *
- * v05 approach (safe):
- * 1. Same v02 access gates (ClickOnLockedItem, GoToPremium, CheckFullVersion,
- *    SecretUnlockAll, IsPurchased).
- * 2. In GameMenuItem.Update locked-path: force SetUnlocked(true) call
- *    (already MOV W1,#1 at 0x165c204 before BL SetUnlocked) — ensure that
- *    branch always runs by making the isUnlocked check fall through once
- *    via NOP of the early CBNZ only when we also write the field... 
- *    Simpler: only patch SetUnlocked entry to ignore arg and use true, so
- *    whenever the game calls SetUnlocked (any reason) locks hide correctly.
- * 3. Ad: RET ClickOnAd only (no GoTo* / no load patches) — icons may remain
- *    but do nothing; does not touch layout.
- *
- * Does NOT patch isUnlocked LDRB sites (that was the v03 break).
- * Does NOT patch isTimerLocked loads.
+ * v06:
+ *  - Do NOT RET CheckFullVersion — let it run and hide locks
+ *  - Force early gate in CheckFullVersion to take unlock path (NOP TBNZ @ 0x16641e4)
+ *  - Force IsPurchased true (billing)
+ *  - RET ClickOnLockedItem / GoToPremium (access without shop)
+ *  - RET ClickOnAd (ad click no-op)
+ *  - Do NOT touch isUnlocked LDRB loads (v03 break)
+ *  - Do NOT NOP Update CBNZ / force SetUnlocked body (v05 incomplete)
  *
  * Requires full APKS (base + arm64).
  */
@@ -60,13 +54,6 @@ private const val HELPER =
 
 private val RET = hexBytes("c0 03 5f d6")
 private val RETURN_TRUE = hexBytes("20 00 80 52 c0 03 5f d6")
-/** MOV W20, #1 — SetUnlocked uses W20 as state after copy from arg */
-private val MOV_W20_1 = hexBytes("34 00 80 52")
-/**
- * At Update 0x165c1d4: CBNZ W8, unlocked_epilogue.
- * Replace with NOP so we always enter the path that can call SetUnlocked(true)
- * which properly hides LockObject. Combined with SetUnlocked force-true.
- */
 private val NOP = hexBytes("1f 20 03 d5")
 
 private data class Il2CppGate(
@@ -76,18 +63,18 @@ private data class Il2CppGate(
 )
 
 private val IL2CPP_GATES = listOf(
-    // Access (v02)
+    // Access without paywall
     Il2CppGate("UIController.ClickOnLockedItem", 0x1667db0, RET),
     Il2CppGate("UIController.GoToPremium", 0x1667e9c, RET),
-    Il2CppGate("UIController.CheckFullVersion", 0x16641c8, RET),
-    Il2CppGate("UIController.SecretUnlockAll", 0x16683d0, RET),
-    Il2CppGate("GooglePurchase.IsPurchased", 0x2c9df30, RETURN_TRUE),
-    // Ads: click only (no layout surgery)
     Il2CppGate("UIController.ClickOnAd", 0x1667b18, RET),
-    // Hide lock icons properly: always take Update path that calls SetUnlocked,
-    // and force SetUnlocked state=true so LockObject.SetActive(false) runs.
-    Il2CppGate("GameMenuItem.Update.skipUnlockEpilogue", 0x165c1d4, NOP),
-    Il2CppGate("GameMenuItem.SetUnlocked.forceTrue", 0x165c3d4, MOV_W20_1),
+    // Billing ownership
+    Il2CppGate("GooglePurchase.IsPurchased", 0x2c9df30, RETURN_TRUE),
+    // Let CheckFullVersion run: NOP the early exit (TBNZ at 0x16641e4)
+    // so the method always reaches SetUnlocked(true) on each button.
+    Il2CppGate("UIController.CheckFullVersion.noEarlyExit", 0x16641e4, NOP),
+    // Optional: force got_full_version-style branch at 0x1664288 CBZ → NOP
+    // so unlock path is taken even if field is still 0 mid-method.
+    Il2CppGate("UIController.CheckFullVersion.forceUnlockBranch", 0x1664288, NOP),
 )
 
 private fun hexBytes(pattern: String): ByteArray =
@@ -156,7 +143,7 @@ private object UnityPlayerActivityOnResumeFingerprint : Fingerprint(
 @Suppress("unused")
 val unlockPremiumPatch = bytecodePatch(
     name = "Unlock premium",
-    description = "Unlocks levels; hides lock icons via SetUnlocked; Ad clicks no-op. UI-safe vs v03/v04.",
+    description = "Unlocks levels and hides lock icons via CheckFullVersion unlock loop.",
     default = true,
 ) {
     compatibleWith(KIDS_LEARNING_GAMES)
