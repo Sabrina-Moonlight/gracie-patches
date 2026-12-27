@@ -16,10 +16,6 @@ import java.util.UUID;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/**
- * DEX support for com.joongly.kids.learning.games.
- * Native gates are patched in libil2cpp.so (CheckFullVersion, SecretUnlockAll, ClickOnLockedItem, IsPurchased).
- */
 @SuppressWarnings("unused")
 public final class KidsLearningGamesUnlockHelper {
 
@@ -28,33 +24,15 @@ public final class KidsLearningGamesUnlockHelper {
     private static final String PURCHASE_CLASS = "com.android.billingclient.api.Purchase";
 
     private static final String[] PRODUCT_IDS = new String[] {
-        "full_version",
-        "got_full_version",
-        "remove_ads",
-        "premium",
-        "unlock_all",
-        "full_version_playpass",
+        "full_version", "got_full_version", "remove_ads", "premium",
+        "unlock_all", "full_version_playpass",
     };
 
     private static final String[] BOOL_KEYS = new String[] {
-        "got_full_version",
-        "isUnlocked",
-        "isFullVersion",
-        "isAdFree",
-        "is_full_version",
-        "is_ad_free",
-        "FullVersion",
-        "AdFree",
-        "RemoveAds",
-        "remove_ads",
-        "no_ads",
-        "NoAds",
-        "premium",
-        "isPremium",
-        "unlocked",
-        "hasFullVersion",
-        "hasRemoveAds",
-        "full_version",
+        "got_full_version", "isUnlocked", "isFullVersion", "isAdFree",
+        "is_full_version", "is_ad_free", "FullVersion", "AdFree",
+        "RemoveAds", "remove_ads", "no_ads", "NoAds", "premium",
+        "isPremium", "unlocked", "hasFullVersion", "hasRemoveAds", "full_version",
     };
 
     private KidsLearningGamesUnlockHelper() {}
@@ -63,14 +41,8 @@ public final class KidsLearningGamesUnlockHelper {
         if (ctx == null) return;
         Context app = ctx.getApplicationContext();
         for (String name : new String[] {
-            PKG + ".v2.playerprefs",
-            PKG,
-            "GameData",
-            "Unity",
-            "unity",
-            "IAP",
-            "iap",
-            "com.unity3d.player.v2.playerprefs",
+            PKG + ".v2.playerprefs", PKG, "GameData", "Unity", "unity",
+            "IAP", "iap", "com.unity3d.player.v2.playerprefs",
         }) {
             try {
                 SharedPreferences.Editor ed =
