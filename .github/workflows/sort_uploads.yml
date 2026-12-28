@@ -66,8 +66,8 @@ jobs:
                 echo "- borrado \`$ruta\`" >> /tmp/informe.md
                 borrados=$((borrados+1))
               else
-                echo "- borrar \`$ruta\`: no existe o no es un archivo." >> /tmp/informe.md
-                pendientes=1
+                # Ya no está: no es error (idempotente)
+                echo "- borrar \`$ruta\`: ya no estaba (ok)." >> /tmp/informe.md
               fi
             done < "$1"
           }
