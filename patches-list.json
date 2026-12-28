@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.120",
+  "version": "1.0.121",
   "patches": [
     {
       "name": "Clone app",
@@ -496,7 +496,7 @@
     },
     {
       "name": "Unlock premium",
-      "description": "v06: correct LDRB encodings for isFullVersion + file offsets + IsAlreadyGranted",
+      "description": "v07: unlock + ads; no RET on Awake/OnEnable/Start lifecycle (anti-crash)",
       "default": true,
       "category": null,
       "compatiblePackages": [

@@ -3,7 +3,7 @@
 Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 <!-- PATCHES_START -->
-> **[v1.0.120](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.0.120)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;21 patches total
+> **[v1.0.121](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.0.121)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;21 patches total
 <details>
 <summary>🌸 Pixels&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
 <br>
@@ -213,7 +213,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 | 🌷&nbsp;Patch | 💐&nbsp;Description | 🪻&nbsp;Options |
 |----------|----------------|-----------|
-| [Unlock premium](#unlock-premium) | v06: correct LDRB encodings for isFullVersion + file offsets + IsAlreadyGranted |  |
+| [Unlock premium](#unlock-premium) | v07: unlock + ads; no RET on Awake/OnEnable/Start lifecycle (anti-crash) |  |
 
 </details>
 
