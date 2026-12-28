@@ -17,15 +17,17 @@ import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 /**
- * Quetta Browser — Custom setup
+ * Quetta Browser — Custom setup (hardened)
  *
- * SharedPreferences: address-bar Refresh, auto-hide off, home shortcuts hidden.
- * PrefService: no search suggestions, no password manager, no download prompt,
- * block third-party cookies, WebRTC hide local IP.
- * Search: select keyword "brave" when TemplateUrlService loads.
- * Filters: when the content-filter list arrives, enable every entry whose title
- * matches Brave / AdGuard URL Tracking / Quetta Android / Bypass Paywall,
- * excluding any YouTube-related titles.
+ * Force paths (not only missing-key defaults):
+ * - ChromiumAPIImpl.N() → false (auto-hide off always)
+ * - cp.a() → always REFRESH
+ * - SharedPreferencesManager.readBoolean: IsMvtVisible → false
+ * - PrefService b/c/d: suggest off, password off, download prompt off,
+ *   cookie third-party block, webrtc hide local IP
+ * - TemplateUrlService.templateUrlServiceLoaded → w("brave")
+ * - va6.e list arrival → enable Brave / AdGuard URL Tracking /
+ *   Quetta Android / Bypass Paywalls (skip YouTube titles)
  */
 private val QUETTA_BROWSER = Compatibility(
     packageName = "net.quetta.browser",
@@ -33,6 +35,14 @@ private val QUETTA_BROWSER = Compatibility(
     description = "Chromium-based browser published by Quetta Networks Limited.",
     apkFileType = ApkFileType.APKS_REQUIRED,
     targets = listOf(AppTarget(version = "2.2.7", versionCode = 1560295)),
+)
+
+private val chromiumApiAutoHideFingerprint = Fingerprint(
+    definingClass = "Lorg/chromium/chrome/browser/settings/ChromiumAPIImpl;",
+    name = "N",
+    returnType = "Z",
+    parameters = listOf(),
+    strings = listOf("Cloak.CustomizeAddressBar.BottomToolbarAutoHide"),
 )
 
 private val addressBarDefaultFingerprint = Fingerprint(
@@ -43,17 +53,11 @@ private val addressBarDefaultFingerprint = Fingerprint(
     strings = listOf("cloak_customize_address_bar_default_level"),
 )
 
-private val autoHideBarFingerprint = Fingerprint(
-    definingClass = "Lsl4;",
-    name = "z",
-    returnType = "V",
-    parameters = listOf(),
-    strings = listOf("Cloak.CustomizeAddressBar.BottomToolbarAutoHide"),
-)
-
-private val ntpMvtVisibleFingerprint = Fingerprint(
-    definingClass = "Lfzf;",
-    strings = listOf("Chrome.NtpCustomization.IsMvtVisible"),
+private val sharedPrefsReadBoolFingerprint = Fingerprint(
+    definingClass = "Lorg/chromium/base/shared_preferences/SharedPreferencesManager;",
+    name = "readBoolean",
+    returnType = "Z",
+    parameters = listOf("Ljava/lang/String;", "Z"),
 )
 
 private val prefServiceGetBoolFingerprint = Fingerprint(
@@ -84,10 +88,6 @@ private val templateUrlServiceLoadedFingerprint = Fingerprint(
     parameters = listOf(),
 )
 
-/**
- * va6.e([Lvtm;)V — case 3 (a == 3) receives the filter catalog list.
- * We inject at method start: if a==3, walk the array and enable Brave non-YouTube.
- */
 private val filterListArrivedFingerprint = Fingerprint(
     definingClass = "Lva6;",
     name = "e",
@@ -104,48 +104,47 @@ private fun List<BuilderInstruction>.indexOfString(key: String): Int =
 @Suppress("unused")
 val quettaCustomSetupPatch = bytecodePatch(
     name = "Custom setup",
-    description = "Cleans home shortcuts, refresh on the address bar, privacy defaults, " +
-        "Brave search when available, and turns on Brave, AdGuard URL Tracking, Quetta Android and Bypass Paywalls filters.",
+    description = "Home limpia, barra refresh, privacidad, Brave y filtros útiles activos.",
     default = true,
 ) {
     compatibleWith(QUETTA_BROWSER)
 
     execute {
-        addressBarDefaultFingerprint.method.apply {
-            val keyIndex = instructions.indexOfString("cloak_customize_address_bar_default_level")
-            if (keyIndex == -1) throw PatchException("address bar key missing in Lcp;->a")
-            var found = false
-            for (i in keyIndex until (keyIndex + 30).coerceAtMost(instructions.size)) {
-                val ins = instructions[i]
-                if (ins.opcode != Opcode.SGET_OBJECT) continue
-                val ref = (ins as ReferenceInstruction).reference as? FieldReference ?: continue
-                if (ref.name == "OPEN_HOMEPAGE" && ref.definingClass == "Lap;") {
-                    val reg = (ins as OneRegisterInstruction).registerA
-                    replaceInstruction(i, "sget-object v$reg, Lap;->REFRESH:Lap;")
-                    found = true
-                    break
-                }
-            }
-            if (!found) throw PatchException("OPEN_HOMEPAGE sget not found in Lcp;->a")
-        }
+        // 1) Auto-hide always OFF — force ChromiumAPIImpl.N() return false
+        chromiumApiAutoHideFingerprint.method.addInstructions(
+            0,
+            """
+            const/4 v0, 0x0
+            return v0
+            """,
+        )
 
-        autoHideBarFingerprint.method.apply {
-            val keyIndex = instructions.indexOfString("Cloak.CustomizeAddressBar.BottomToolbarAutoHide")
-            if (keyIndex == -1) throw PatchException("BottomToolbarAutoHide key missing")
-            val constIndex = keyIndex + 1
-            if (constIndex >= instructions.size || instructions[constIndex].opcode != Opcode.CONST_4) {
-                throw PatchException("const/4 after BottomToolbarAutoHide missing")
-            }
-            val reg = (instructions[constIndex] as OneRegisterInstruction).registerA
-            replaceInstruction(constIndex, "const/4 v$reg, 0x0")
-        }
+        // 2) Address bar shortcut always REFRESH — short-circuit cp.a()
+        addressBarDefaultFingerprint.method.addInstructions(
+            0,
+            """
+            sget-object v0, Lap;->REFRESH:Lap;
+            iput-object v0, p0, Lcp;->b:Lap;
+            return-object v0
+            """,
+        )
 
-        ntpMvtVisibleFingerprint.method.apply {
-            val keyIndex = instructions.indexOfString("Chrome.NtpCustomization.IsMvtVisible")
-            if (keyIndex == -1) throw PatchException("IsMvtVisible key missing")
-            addInstructions(keyIndex + 1, "const/4 v13, 0x0")
-        }
+        // 3) Most-visited strip hidden — force IsMvtVisible reads to false
+        sharedPrefsReadBoolFingerprint.method.addInstructions(
+            0,
+            """
+            const-string v0, "Chrome.NtpCustomization.IsMvtVisible"
+            invoke-virtual {p1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+            move-result v0
+            if-eqz v0, :pass_mvt
+            const/4 v0, 0x0
+            return v0
+            :pass_mvt
+            nop
+            """,
+        )
 
+        // 4) PrefService bool forces
         prefServiceGetBoolFingerprint.method.addInstructions(
             0,
             """
@@ -209,6 +208,7 @@ val quettaCustomSetupPatch = bytecodePatch(
             """,
         )
 
+        // 5) Brave search when engines load
         templateUrlServiceLoadedFingerprint.method.addInstructions(
             0,
             """
@@ -217,9 +217,7 @@ val quettaCustomSetupPatch = bytecodePatch(
             """,
         )
 
-        // When filter catalog arrives (va6.a == 3): enable Brave lists, skip YouTube.
-        // vtm.c = title, vtm.f = id (bwp), ContentFilteringFragment.x = ay9
-        // ay9.i(bwp, true) enables the list.
+        // 6) Enable target filters when catalog arrives
         filterListArrivedFingerprint.method.addInstructions(
             0,
             """
@@ -238,10 +236,14 @@ val quettaCustomSetupPatch = bytecodePatch(
             aget-object v3, p1, v2
             if-eqz v3, :next
             iget-object v4, v3, Lvtm;->c:Ljava/lang/String;
+            if-nez v4, :try_d
+            goto :have_title
+            :try_d
+            iget-object v4, v3, Lvtm;->d:Ljava/lang/String;
             if-nez v4, :next
+            :have_title
             invoke-virtual {v4}, Ljava/lang/String;->toLowerCase()Ljava/lang/String;
             move-result-object v4
-            
             const/4 v5, 0x0
             const-string v6, "brave"
             invoke-virtual {v4, v6}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
@@ -268,12 +270,7 @@ val quettaCustomSetupPatch = bytecodePatch(
             const/4 v5, 0x1
             :after_match
             if-eqz v5, :next
-            
             const-string v6, "youtube"
-            invoke-virtual {v4, v6}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
-            move-result v6
-            if-nez v6, :next
-            const-string v6, "yt "
             invoke-virtual {v4, v6}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
             move-result v6
             if-nez v6, :next

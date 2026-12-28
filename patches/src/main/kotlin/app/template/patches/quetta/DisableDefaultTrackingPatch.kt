@@ -1,6 +1,7 @@
 package app.template.patches.quetta
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.ApkFileType
@@ -31,6 +32,14 @@ private val QUETTA_BROWSER = Compatibility(
     description = "Chromium-based browser published by Quetta Networks Limited.",
     apkFileType = ApkFileType.APKS_REQUIRED,
     targets = listOf(AppTarget(version = "2.2.7", versionCode = 1560295)),
+)
+
+
+private val wn1PrefsInitFingerprint = Fingerprint(
+    definingClass = "Lwn1;",
+    name = "a",
+    returnType = "Landroid/content/SharedPreferences;",
+    parameters = listOf("Landroid/content/Context;"),
 )
 
 private val ftReportFlagsFingerprint = Fingerprint(
@@ -147,6 +156,38 @@ val quettaDisableDefaultTrackingPatch = bytecodePatch(
     compatibleWith(QUETTA_BROWSER)
 
     execute {
+
+        // Every access to cloak SharedPreferences: force tracking keys false
+        wn1PrefsInitFingerprint.method.addInstructions(
+            0,
+            """
+            const/4 v0, 0x0
+            const-string v1, "cloak_preferences"
+            invoke-virtual {p0, v1, v0}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+            move-result-object v0
+            invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+            move-result-object v1
+            const-string v2, "cloak_report_crash_enable"
+            const/4 v3, 0x0
+            invoke-interface {v1, v2, v3}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
+            const-string v2, "cloak_report_daily_enable"
+            invoke-interface {v1, v2, v3}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
+            const-string v2, "cloak_report_analytics_enable"
+            invoke-interface {v1, v2, v3}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
+            invoke-interface {v1}, Landroid/content/SharedPreferences$Editor;->apply()V
+            sput-object v0, Lwn1;->a:Landroid/content/SharedPreferences;
+            return-object v0
+            """,
+        )
+
+        // Crash helper always false
+        wn1CrashDefaultFingerprint.method.addInstructions(
+            0,
+            """
+            const/4 v0, 0x0
+            return v0
+            """,
+        )
         // A) Base report-flag defaults — shared const/4 after crash key
         ftReportFlagsFingerprint.method.apply {
             val defaultIndex = instructions.defaultValueIndexAfterKey("cloak_report_crash_enable")
@@ -161,19 +202,7 @@ val quettaDisableDefaultTrackingPatch = bytecodePatch(
             replaceInstruction(defaultIndex, "const/4 v$register, 0x0")
         }
 
-        // B) wn1.b — crash toggle default used by welcome left check (Diagnostic Data)
-        wn1CrashDefaultFingerprint.method.apply {
-            val defaultIndex = instructions.defaultValueIndexAfterKey("cloak_report_crash_enable")
-            if (defaultIndex == -1) {
-                throw PatchException("cloak_report_crash_enable key not found in Lwn1;->b")
-            }
-            val ins = instructions[defaultIndex]
-            if (ins.opcode != Opcode.CONST_4) {
-                throw PatchException("expected const/4 after cloak_report_crash_enable in Lwn1;->b")
-            }
-            val register = (ins as OneRegisterInstruction).registerA
-            replaceInstruction(defaultIndex, "const/4 v$register, 0x0")
-        }
+        // B) wn1.b already force-returned false above
 
         // C) yt-proxy blocked by default
         mdqYtProxyGateFingerprint.method.apply {
