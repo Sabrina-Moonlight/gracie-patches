@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.118",
+  "version": "1.0.119",
   "patches": [
     {
       "name": "Clone app",
@@ -496,7 +496,7 @@
     },
     {
       "name": "Unlock premium",
-      "description": "v03 dump 500024: unlock levels/coloring, kill ads/MoreApps/InHouse/RateUs, synthetic IAP.",
+      "description": "v04 file-offset fixed (VA-0x4000): unlock + no ads, no crash from wrong writes.",
       "default": true,
       "category": null,
       "compatiblePackages": [
