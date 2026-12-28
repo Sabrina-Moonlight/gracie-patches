@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.3.0** (`main`) · **19 patches** across **15 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.4.0** (`main`) · **19 patches** across **15 apps** · back to [README](README.md)
 
 ---
 
@@ -145,7 +145,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock premium** | Unlocks icons, widgets and wallpapers. Hides ads. |
+| **Unlock premium** | Unlocks icons, widgets and wallpapers. Hides ads. Stops PairIP close on open. |
 
 ---
 
