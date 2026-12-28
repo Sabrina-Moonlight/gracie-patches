@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.112",
+  "version": "1.0.113",
   "patches": [
     {
       "name": "Clone app",
@@ -505,6 +505,45 @@
                 "X86_64": 9,
                 "X86": 9
               },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Unlock premium and hide ads",
+      "description": "Forces Play Billing purchases to look owned, skips ad init, and avoids banner placeholders.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.tribalfs.pixels",
+          "name": "Pixels",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#3F51B5",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "4.42",
+              "versionCodes": {
+                "ARM64_V8A": 321,
+                "ARMEABI_V7A": 321,
+                "X86_64": 321,
+                "X86": 321
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
               "description": null

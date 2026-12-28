@@ -3,7 +3,7 @@
 Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 <!-- PATCHES_START -->
-> **[v1.0.112](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.0.112)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;19 patches total
+> **[v1.0.113](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.0.113)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;20 patches total
 <details open>
 <summary>🌸 Quetta Browser&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
@@ -196,6 +196,23 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 | 🌷&nbsp;Patch | 💐&nbsp;Description | 🪻&nbsp;Options |
 |----------|----------------|-----------|
 | [Unlock premium](#unlock-premium) | Unlocks levels, hides Rate Us / More Apps / in-house promos, no ads. |  |
+
+</details>
+
+<details open>
+<summary>🌸 Pixels&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
+<br>
+
+**Package name:** `com.tribalfs.pixels`
+
+**🌻 Supported versions:**
+
+| 4.42 |
+| :---: |
+
+| 🌷&nbsp;Patch | 💐&nbsp;Description | 🪻&nbsp;Options |
+|----------|----------------|-----------|
+| [Unlock premium and hide ads](#unlock-premium-and-hide-ads) | Forces Play Billing purchases to look owned, skips ad init, and avoids banner placeholders. |  |
 
 </details>
 
