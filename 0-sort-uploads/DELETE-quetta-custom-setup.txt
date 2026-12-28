@@ -1,0 +1,9 @@
+DELETE
+patches/src/main/kotlin/app/template/patches/quetta/CustomSetupPatch.kt
+
+KEEP
+patches/src/main/kotlin/app/template/patches/quetta/DisableDefaultTrackingPatch.kt
+
+patches-list.json: remove the patch object with name "Custom setup" (package net.quetta.browser)
+
+changelog: chore Quetta Browser: quité Custom setup
