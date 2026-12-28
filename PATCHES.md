@@ -1,0 +1,158 @@
+# Patches
+
+> Generated from `patches-list.json` — **v1.3.0** (`main`) · **19 patches** across **15 apps** · back to [README](README.md)
+
+---
+
+## Aesthetic Widgets (com.remi.widget)
+
+**Supported versions:** `85.1.4`
+
+| Patch | Details |
+|---|---|
+| **Unlock premium** | Unlocks premium features. |
+
+---
+
+## Fun For Toddlers (com.tappyhappy.funfortoddlers)
+
+**Supported versions:** `1.15`
+
+| Patch | Details |
+|---|---|
+| **Unlock all levels** | Unlocks all content packs. |
+
+---
+
+## Glass Widgets (com.jndapp.glass.widgets)
+
+**Supported versions:** `1.0.2`
+
+| Patch | Details |
+|---|---|
+| **Unlock premium** | Unlocks premium features. |
+
+---
+
+## Glassix: Glass Widgets & Theme (com.saban.glassy.glasswidgets.themes)
+
+**Supported versions:** `1.0.3`
+
+| Patch | Details |
+|---|---|
+| **Unlock premium** | Unlocks premium features. |
+
+---
+
+## Hamster Escape (gg.sunday.hamsterescape)
+
+| Patch | Details |
+|---|---|
+| **Unlock purchases** | Unlocks No Ads, skins, and trails; suppresses the weekly subscription paywall. |
+
+---
+
+## Kids doctor games (com.bimiboo.kids.doctor.games)
+
+**Supported versions:** `1.12`
+
+| Patch | Details |
+|---|---|
+| **Unlock subscription** | Unlocks the full subscription. |
+
+---
+
+## Kids Learning Games (com.joongly.kids.learning.games)
+
+**Supported versions:** `1.29`
+
+| Patch | Details |
+|---|---|
+| **Unlock premium** | Unlocks all levels. |
+
+---
+
+## Minimal Widgets (com.jndapp.minimal.widgets)
+
+**Supported versions:** `2.2.11`
+
+| Patch | Details |
+|---|---|
+| **Unlock premium** | Unlocks premium features. |
+
+---
+
+## Orientation Control (net.mm2d.android.orientationfaker)
+
+**Supported versions:** `7.10.3`
+
+| Patch | Details |
+|---|---|
+| **Hide ads** | Hides ads. |
+
+---
+
+## Puzzle For Children (com.tappyhappy.puzzleforchildren)
+
+| Patch | Details |
+|---|---|
+| **Unlock all levels** | Forces purchase flag true so every puzzle pack is available. |
+
+---
+
+## Puzzles Kids (com.gamesforkids.animals.puzzles.jigsaw)
+
+| Patch | Details |
+|---|---|
+| **Unlock premium** | v09: exact fields + global LDRB scan + safe gates |
+
+---
+
+## Quetta Browser (net.quetta.browser)
+
+**Supported versions:** `2.2.7`
+
+| Patch | Details |
+|---|---|
+| **Custom setup** | Home limpia, barra refresh, privacidad, Brave y filtros útiles activos. |
+| **Disable default tracking** | Turns off analytics, crash reports and related data sharing by default, and keeps the Setup and Help improve switches off. |
+
+---
+
+## Quick Settings (it.simonesestito.ntiles)
+
+**Supported versions:** `12.0.3-17888438`
+
+| Patch | Details |
+|---|---|
+| **Hide ads** | Hides ads. |
+
+---
+
+## Screen Recording App (de.twokit.screen.recording.app)
+
+**Supported versions:** `1.11`
+
+| Patch | Details |
+|---|---|
+| **Unlock pro** | Unlocks pro features. |
+
+---
+
+## Themezy (ai.starvia.theme.widget.icon.customize)
+
+**Supported versions:** `1.0.0`
+
+| Patch | Details |
+|---|---|
+| **Unlock premium** | Unlocks icons, widgets and wallpapers. Hides ads. |
+
+---
+
+## Universal
+
+| Patch | Details |
+|---|---|
+| **Clone app** | Installs a second copy of the app with its own data. Pick a number (1–50). Use the same number again when you update that copy.<br><sub>Options: Clone number, Custom package (optional), Update permissions, +1 more</sub> |
+| **Randomize device identity** | Gives each clone a random device identity.each time the patch is applied. Useful so every clone has a different identity. |
+| **Request unrestricted battery** | Asks for unrestricted battery when the app starts. |
