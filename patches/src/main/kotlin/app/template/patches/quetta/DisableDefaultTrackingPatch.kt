@@ -9,6 +9,7 @@ import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.builder.BuilderInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
@@ -91,7 +92,7 @@ private val mdqYtProxyGateFingerprint = Fingerprint(
 // Helper: find the default-value literal right after a given key string
 // ---------------------------------------------------------------------------
 
-private fun List<com.android.tools.smali.dexlib2.iface.instruction.BuilderInstruction>.defaultValueIndexAfterKey(
+private fun List<BuilderInstruction>.defaultValueIndexAfterKey(
     key: String,
 ): Int {
     val keyIndex = indexOfFirst {
