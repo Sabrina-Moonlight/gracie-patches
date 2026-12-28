@@ -1,8 +1,3 @@
-/*
- * Copyright 2025 Morphe.
- * https://github.com/MorpheApp/morphe-patches-template
- */
-
 package util
 
 import app.morphe.patcher.patch.Patch
@@ -20,7 +15,8 @@ fun main() {
             !fileName.contains("javadoc") &&
                     !fileName.contains("sources") &&
                     fileName.endsWith(".mpp")
-        }!!.first()
+        }?.maxByOrNull { it.lastModified() }
+            ?: error("No .mpp artifact found in build/libs/")
     )
     val loadedPatches = loadPatchesFromJar(patchFiles)
     val patchClassLoader = URLClassLoader(patchFiles.map { it.toURI().toURL() }.toTypedArray())
@@ -37,51 +33,53 @@ fun main() {
 }
 
 @Suppress("DEPRECATION")
-private fun generatePatchList(version: String, patches: Set<Patch<*>>) {
+private fun generatePatchList(version: String, patches: Set<Patch>) {
     val listJson = File("../patches-list.json")
 
-    val patchesMap = patches.sortedBy { it.name }.map { patch ->
-        JsonPatch(
-            name = patch.name!!,
-            description = patch.description,
-            default = patch.default,
-            category = patch.category,
-            // Map each Compatibility to a JsonCompatibility object with full metadata.
-            // Patches with null compatiblePackages are universal (apply to any app).
-            compatiblePackages = patch.compatibility?.map { compat ->
-                JsonCompatibility(
-                    packageName = compat.packageName!!,
-                    name = compat.name,
-                    description = compat.description,
-                    apkFileType = compat.apkFileType?.name,
-                    // Format as #RRGGBB string for readability; null if not set
-                    appIconColor = compat.appIconColor?.let { "#%06X".format(it) },
-                    signatures = compat.signatures,
-                    formFactor = compat.formFactor?.name,
-                    targets = compat.targets.map { target ->
-                        JsonCompatibility.Target(
-                            version = target.version,
-                            versionCodes = target.versionCodes?.mapKeys { it.key.name },
-                            isExperimental = target.isExperimental,
-                            minSdk = target.minSdk,
-                            description = target.description,
-                        )
-                    },
-                )
-            },
-            options = patch.options.values.map { option ->
-                JsonPatch.Option(
-                    key = option.key,
-                    title = option.title,
-                    description = option.description,
-                    required = option.required,
-                    type = option.type.toString(),
-                    default = option.default,
-                    values = option.values,
-                )
-            }
-        )
-    }
+    // Null-named patches are implementation helpers; hide them from the list.
+    val patchesMap = patches
+        .filter { it.name != null }
+        .sortedBy { it.name }
+        .map { patch ->
+            JsonPatch(
+                name = patch.name!!,
+                description = patch.description,
+                default = patch.default,
+                category = patch.category,
+                dependencies = patch.dependencies.map { it.javaClass.simpleName },
+                compatiblePackages = patch.compatibility?.map { compat ->
+                    JsonCompatibility(
+                        packageName = compat.packageName!!,
+                        name = compat.name,
+                        description = compat.description,
+                        apkFileType = compat.apkFileType?.name,
+                        appIconColor = compat.appIconColor?.let { "#%06X".format(it) },
+                        signatures = compat.signatures,
+                        formFactor = compat.formFactor?.name,
+                        targets = compat.targets.map { target ->
+                            JsonCompatibility.Target(
+                                version = target.version,
+                                versionCodes = target.versionCodes?.mapKeys { it.key.name },
+                                isExperimental = target.isExperimental,
+                                minSdk = target.minSdk,
+                                description = target.description,
+                            )
+                        },
+                    )
+                },
+                options = patch.options.values.map { option ->
+                    JsonPatch.Option(
+                        key = option.key,
+                        title = option.title,
+                        description = option.description,
+                        required = option.required,
+                        type = option.type.toString(),
+                        default = option.default,
+                        values = option.values,
+                    )
+                }
+            )
+        }
 
     val gson = GsonBuilder()
         .serializeNulls()
@@ -102,15 +100,13 @@ private fun generatePatchList(version: String, patches: Set<Patch<*>>) {
     listJson.writeText(gson.toJson(jsonObject))
 }
 
-/** JSON representation of a patch entry in patches-list.json. */
 @Suppress("unused")
 private class JsonPatch(
     val name: String? = null,
     val description: String? = null,
     val default: Boolean = true,
-    /** Null when the patch declares no category and is left ungrouped. */
     val category: String? = null,
-    /** Null means the patch is universal and applies to any app. */
+    val dependencies: List<String>,
     val compatiblePackages: List<JsonCompatibility>? = null,
     val options: List<Option>,
 ) {
@@ -125,22 +121,14 @@ private class JsonPatch(
     )
 }
 
-/** JSON representation of a compatible app entry, including name and per-version metadata. */
 @Suppress("unused")
 private class JsonCompatibility(
-    /** Android package name, e.g. com.google.android.youtube. */
     val packageName: String,
-    /** Human-readable app name declared in Compatibility, e.g. "YouTube". */
     val name: String?,
-    /** User-facing description of the app. */
     val description: String?,
-    /** Target unpatched app file type, e.g. APK, APKM. Null if not specified. */
     val apkFileType: String?,
-    /** App icon background color as #RRGGBB string, or null if not set. */
     val appIconColor: String?,
-    /** Valid SHA-256 signatures of the app. */
     val signatures: Set<String>?,
-    /** Device form factor of the app, e.g. MOBILE, TV. Null means all form factors. */
     val formFactor: String?,
     val targets: List<Target>,
 ) {
@@ -148,9 +136,7 @@ private class JsonCompatibility(
         val version: String?,
         val versionCodes: Map<String, Int>?,
         val isExperimental: Boolean,
-        /** Minimum device SDK version. Null means any SDK version. */
         val minSdk: Int?,
-        /** Optional user-facing note about this specific version. */
         val description: String?,
     )
 }
