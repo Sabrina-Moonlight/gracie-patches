@@ -1,10 +1,5 @@
 name: Release
 
-# Lanzar a mano: Actions > Release > Run workflow
-# Sort Uploads lo dispara al terminar si movió archivos.
-# OBLIGATORIO: secret GPR_KEY = PAT classic con read:packages al registry MorpheApp.
-# GITHUB_TOKEN del fork normalmente NO puede leer maven.pkg.github.com/MorpheApp/registry.
-
 on:
   workflow_dispatch:
 
@@ -13,7 +8,6 @@ jobs:
     name: Compilar MPP y publicar Release
     permissions:
       contents: write
-      packages: read
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -26,21 +20,6 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
-
-      - name: Comprobar token de paquetes Morphe
-        env:
-          GPR_KEY: ${{ secrets.GPR_KEY }}
-        run: |
-          set -e
-          if [ -z "${GPR_KEY:-}" ]; then
-            echo "::error::Falta secret GPR_KEY. PAT classic con read:packages → Settings → Secrets → Actions → GPR_KEY"
-            exit 1
-          fi
-          code=$(curl -s -o /dev/null -w "%{http_code}" \
-            -H "Authorization: Bearer $GPR_KEY" \
-            -H "Accept: application/vnd.github+json" \
-            "https://maven.pkg.github.com/MorpheApp/registry/app/morphe/patches/app.morphe.patches.gradle.plugin/maven-metadata.xml" || true)
-          echo "HTTP plugin metadata: $code"
 
       - name: Calcular versión
         id: ver
@@ -59,11 +38,8 @@ jobs:
       - name: Compilar y generar lista de patches
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GPR_KEY: ${{ secrets.GPR_KEY }}
-          GITHUB_ACTOR: ${{ github.actor }}
           MORPHE_SIGNING_KEY: ${{ secrets.MORPHE_SIGNING_KEY }}
-        run: ./gradlew :patches:buildAndroid :patches:generatePatchesList --no-daemon --stacktrace \
-          -Pgpr.user="${GITHUB_ACTOR}" -Pgpr.key="${GPR_KEY}"
+        run: ./gradlew :patches:buildAndroid :patches:generatePatchesList --no-daemon --stacktrace
 
       - name: Actualizar lista y bundle
         env:
