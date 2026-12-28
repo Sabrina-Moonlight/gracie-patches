@@ -24,3 +24,25 @@ pluginManagement {
 plugins {
     id("app.morphe.patches") version "2.1.2"
 }
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+    repositories {
+        mavenCentral()
+        google()
+        maven {
+            name = "GitHubPackages"
+            url = uri("https://maven.pkg.github.com/MorpheApp/registry")
+            credentials {
+                username = providers.gradleProperty("gpr.user").orNull
+                    ?: System.getenv("GITHUB_ACTOR")
+                    ?: "x-access-token"
+                password = providers.gradleProperty("gpr.key").orNull
+                    ?: System.getenv("GPR_KEY")
+                    ?: System.getenv("GITHUB_TOKEN")
+                    ?: ""
+            }
+        }
+        maven { url = uri("https://jitpack.io") }
+    }
+}
