@@ -3,9 +3,9 @@
 Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 <!-- PATCHES_START -->
-> **[v1.1.2](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.1.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;19 patches total
+> **[v1.1.3](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.1.3)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;20 patches total
 <details open>
-<summary>🌸 Quetta Browser&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
+<summary>🌸 Quetta Browser&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
 <br>
 
 **Package name:** `net.quetta.browser`
@@ -17,6 +17,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 | 🌷&nbsp;Patch | 💐&nbsp;Description | 🪻&nbsp;Options |
 |----------|----------------|-----------|
+| [Custom setup](#custom-setup) | Cleans home shortcuts, refresh on the address bar, privacy defaults, Brave search when available, and turns on Brave, AdGuard URL Tracking, Quetta Android and Bypass Paywalls filters. |  |
 | [Disable default tracking](#disable-default-tracking) | Turns off analytics, crash reports and related data sharing by default, and keeps the Setup and Help improve switches off. |  |
 
 </details>
