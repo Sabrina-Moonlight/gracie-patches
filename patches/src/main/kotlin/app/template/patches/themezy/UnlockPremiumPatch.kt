@@ -11,6 +11,17 @@ import app.morphe.patcher.util.returnEarly
 import app.template.patches.shared.cert.extractApkCertificatePatch
 import app.template.patches.shared.firebase.spoofFirebaseCertHashPatch
 import app.template.patches.shared.installer.spoofInstallSourcePatch
+import app.template.patches.shared.misc.pairip.BindToLicensingServiceFingerprint
+import app.template.patches.shared.misc.pairip.CheckLicenseFingerprint
+import app.template.patches.shared.misc.pairip.HandleErrorFingerprint
+import app.template.patches.shared.misc.pairip.InitializeLicenseCheckFingerprint
+import app.template.patches.shared.misc.pairip.InitiateFreshLicensingServiceConnectionFingerprint
+import app.template.patches.shared.misc.pairip.IsLocalCheckPassedFingerprint
+import app.template.patches.shared.misc.pairip.ProcessResponseFingerprint
+import app.template.patches.shared.misc.pairip.ScheduleAppShutdownFingerprint
+import app.template.patches.shared.misc.pairip.ScheduleRepeatedLicenseCheckFingerprint
+import app.template.patches.shared.misc.pairip.StartErrorDialogActivityFingerprint
+import app.template.patches.shared.misc.pairip.StartPaywallActivityFingerprint
 import app.template.patches.shared.signature.spoofSignatureVerificationPatch
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
@@ -28,31 +39,21 @@ private val THEMEZY = Compatibility(
     targets = listOf(AppTarget(version = "1.0.0", versionCode = 1)),
 )
 
-// Unique names — must not clash with any leftover DisablePairipPatch in the same package.
-
-private object ThemezyPairipInitializeLicenseCheck : Fingerprint(
-    definingClass = "Lcom/pairip/licensecheck/LicenseClient;",
-    name = "initializeLicenseCheck",
-    accessFlags = listOf(AccessFlags.PUBLIC),
-    returnType = "V",
-    parameters = listOf(),
-)
-
-private object ThemezyPairipBindToLicensingService : Fingerprint(
-    definingClass = "Lcom/pairip/licensecheck/LicenseClient;",
-    name = "bindToLicensingService",
-    accessFlags = listOf(AccessFlags.PRIVATE),
-    returnType = "V",
-    parameters = listOf("Z"),
-    strings = listOf("Connecting to the main licensing service..."),
-)
-
-private object ThemezyPairipCheckLicense : Fingerprint(
-    definingClass = "Lcom/pairip/licensecheck/LicenseClient;",
-    name = "checkLicense",
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
+// Themezy-local PairIP extras (strings match this APK).
+private object ThemezyVerifyIntegrityFingerprint : Fingerprint(
+    definingClass = "Lcom/pairip/SignatureCheck;",
+    name = "verifyIntegrity",
     returnType = "V",
     parameters = listOf("Landroid/content/Context;"),
+    strings = listOf("Apk signature is invalid."),
+)
+
+private object ThemezyStartupLauncherFingerprint : Fingerprint(
+    definingClass = "Lcom/pairip/StartupLauncher;",
+    name = "launch",
+    isStatic = true,
+    returnType = "V",
+    parameters = listOf(),
 )
 
 private object ThemezyDownloadRecordInit : Fingerprint(
@@ -108,11 +109,30 @@ val unlockPremiumPatch = bytecodePatch(
     )
 
     execute {
-        runCatching { ThemezyPairipInitializeLicenseCheck.method.returnEarly() }
-        runCatching { ThemezyPairipBindToLicensingService.method.returnEarly() }
-        runCatching { ThemezyPairipCheckLicense.method.returnEarly() }
+        // PairIP full (RemovePairipProtection-level). Stops attachBaseContext close + delayed exit.
+        runCatching { CheckLicenseFingerprint.method.returnEarly() }
+        runCatching { InitializeLicenseCheckFingerprint.method.returnEarly() }
+        runCatching { BindToLicensingServiceFingerprint.method.returnEarly() }
+        runCatching { InitiateFreshLicensingServiceConnectionFingerprint.method.returnEarly() }
+        runCatching { ScheduleRepeatedLicenseCheckFingerprint.method.returnEarly() }
+        runCatching { ProcessResponseFingerprint.method.returnEarly() }
+        runCatching { HandleErrorFingerprint.method.returnEarly() }
+        runCatching { StartPaywallActivityFingerprint.method.returnEarly() }
+        runCatching { StartErrorDialogActivityFingerprint.method.returnEarly() }
+        runCatching { ScheduleAppShutdownFingerprint.method.returnEarly() }
+        runCatching {
+            IsLocalCheckPassedFingerprint.method.addInstructions(
+                0,
+                """
+                    const/4 v0, 0x1
+                    return v0
+                """,
+            )
+        }
+        runCatching { ThemezyVerifyIntegrityFingerprint.method.returnEarly() }
+        runCatching { ThemezyStartupLauncherFingerprint.method.returnEarly() }
 
-        ThemezyDownloadRecordInit.method.apply {
+ThemezyDownloadRecordInit.method.apply {
             val insns = implementation!!.instructions
             for (index in insns.indices.reversed()) {
                 val insn = insns[index]

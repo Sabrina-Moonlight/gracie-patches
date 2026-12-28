@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.2.0",
+  "version": "1.1.3",
   "patches": [
     {
       "name": "Clone app",
@@ -99,38 +99,6 @@
       ]
     },
     {
-      "name": "Custom setup",
-      "description": "Home limpia, barra refresh, privacidad, Brave y filtros útiles activos.",
-      "default": true,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "net.quetta.browser",
-          "name": "Quetta Browser",
-          "description": "Chromium-based browser published by Quetta Networks Limited.",
-          "apkFileType": "APKS_REQUIRED",
-          "appIconColor": null,
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "2.2.7",
-              "versionCodes": {
-                "ARM64_V8A": 1560295,
-                "ARMEABI_V7A": 1560295,
-                "X86_64": 1560295,
-                "X86": 1560295
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
       "name": "Disable default tracking",
       "description": "Turns off analytics, crash reports and related data sharing by default, and keeps the Setup and Help improve switches off.",
       "default": true,
@@ -217,6 +185,38 @@
       "options": []
     },
     {
+      "name": "Hide ads",
+      "description": "Hides ads.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.themezy.theme.iconwidgets",
+          "name": "Themezy",
+          "description": null,
+          "apkFileType": "APKS_REQUIRED",
+          "appIconColor": "#7C4DFF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.0.9",
+              "versionCodes": {
+                "ARM64_V8A": 9,
+                "ARMEABI_V7A": 9,
+                "X86_64": 9,
+                "X86": 9
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Randomize device identity",
       "description": "Gives each clone a random device identity.each time the patch is applied. Useful so every clone has a different identity.",
       "default": false,
@@ -234,7 +234,7 @@
     },
     {
       "name": "Unlock all levels",
-      "description": "Unlocks all content packs.",
+      "description": "Forces purchase flag true so every content pack is available.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -391,7 +391,7 @@
     },
     {
       "name": "Unlock premium",
-      "description": "Unlocks all levels.",
+      "description": "Unlocks levels and hides lock icons via CheckFullVersion unlock loop.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -484,12 +484,12 @@
     },
     {
       "name": "Unlock premium",
-      "description": "Unlocks icons, widgets and wallpapers. Hides ads.",
+      "description": "Unlocks premium content.",
       "default": true,
       "category": null,
       "compatiblePackages": [
         {
-          "packageName": "ai.starvia.theme.widget.icon.customize",
+          "packageName": "com.themezy.theme.iconwidgets",
           "name": "Themezy",
           "description": null,
           "apkFileType": "APKS_REQUIRED",
@@ -498,12 +498,12 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "1.0.0",
+              "version": "1.0.9",
               "versionCodes": {
-                "ARM64_V8A": 1,
-                "ARMEABI_V7A": 1,
-                "X86_64": 1,
-                "X86": 1
+                "ARM64_V8A": 9,
+                "ARMEABI_V7A": 9,
+                "X86_64": 9,
+                "X86": 9
               },
               "isExperimental": false,
               "minSdk": null,
@@ -531,33 +531,6 @@
           "targets": [
             {
               "version": "1.11",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Unlock purchases",
-      "description": "Unlocks No Ads, skins, and trails; suppresses the weekly subscription paywall.",
-      "default": true,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "gg.sunday.hamsterescape",
-          "name": "Hamster Escape",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#FF8C42",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": null,
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
