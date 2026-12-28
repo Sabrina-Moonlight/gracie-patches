@@ -3,7 +3,7 @@
 Patches for apps I like. Use with [Morphe](https://github.com/MorpheApp).
 
 <!-- PATCHES_START -->
-> **[v1.4.0](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.4.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**19 patches** across **15 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.3.0](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.3.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**19 patches** across **15 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
@@ -24,30 +24,3 @@ Patches for apps I like. Use with [Morphe](https://github.com/MorpheApp).
 | 15 | [**Themezy**](PATCHES.md#themezy-aistarviathemewidgeticoncustomize) | 1 | `1.0.0` | [`ai.starvia.theme.widget.icon.customize`](https://play.google.com/store/apps/details?id=ai.starvia.theme.widget.icon.customize) |
 | 16 | [**Universal**](PATCHES.md#universal) | 3 | — | — |
 <!-- PATCHES_END -->
-
-
-## Reportar un cierre / crash (universal)
-
-Si una app parcheada se cierra al abrir, no hace falta Termux ni adb. Usa la terminal de **Shizuku Next** (opción *Shizuku*).
-
-**1. Nombre interno de la app**
-```
-pm list packages -3
-```
-
-**2. Tipo de cierre**
-```
-dumpsys activity exit-info NOMBRE.DEL.PAQUETE > /sdcard/Download/cierre.txt
-```
-`APP CRASH(EXCEPTION)` = error interno de la app.
-
-**3. Detalle del error**
-```
-dumpsys dropbox --print data_app_crash > /sdcard/Download/detalle.txt
-```
-
-**4. Qué enviar**
-En `detalle.txt` busca `Process:` con el nombre del paquete y las líneas `Caused by:`.
-Adjunta `cierre.txt` y `detalle.txt` (o pega el bloque del `Caused by`).
-
-Cuando termines, borra esos archivos de Descargas: pueden tener datos personales.
