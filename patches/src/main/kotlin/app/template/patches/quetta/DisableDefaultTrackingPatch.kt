@@ -165,16 +165,16 @@ val quettaDisableDefaultTrackingPatch = bytecodePatch(
             const-string v1, "cloak_preferences"
             invoke-virtual {p0, v1, v0}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
             move-result-object v0
-            invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+            invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences${'$'}Editor;
             move-result-object v1
             const-string v2, "cloak_report_crash_enable"
             const/4 v3, 0x0
-            invoke-interface {v1, v2, v3}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
+            invoke-interface {v1, v2, v3}, Landroid/content/SharedPreferences${'$'}Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences${'$'}Editor;
             const-string v2, "cloak_report_daily_enable"
-            invoke-interface {v1, v2, v3}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
+            invoke-interface {v1, v2, v3}, Landroid/content/SharedPreferences${'$'}Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences${'$'}Editor;
             const-string v2, "cloak_report_analytics_enable"
-            invoke-interface {v1, v2, v3}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
-            invoke-interface {v1}, Landroid/content/SharedPreferences$Editor;->apply()V
+            invoke-interface {v1, v2, v3}, Landroid/content/SharedPreferences${'$'}Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences${'$'}Editor;
+            invoke-interface {v1}, Landroid/content/SharedPreferences${'$'}Editor;->apply()V
             sput-object v0, Lwn1;->a:Landroid/content/SharedPreferences;
             return-object v0
             """,
