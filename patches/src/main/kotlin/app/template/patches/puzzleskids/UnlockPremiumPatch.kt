@@ -18,9 +18,11 @@ import java.io.RandomAccessFile
 import java.util.logging.Logger
 
 /**
- * Puzzles Kids v04 — build 500024.
- * FIX: Il2CppDumper Address is VA; file offset = VA - 0x4000 (PT_LOAD delta).
- * v03 wrote at VA-as-file → corrupted wrong code → crash after splash.
+ * Puzzles Kids v06 — build 500024.
+ * - File offsets = VA - 0x4000
+ * - LDRB scan uses ALL encodings found for isFullVersion(#0x16)/isAdFree(#0x17)
+ * - IsAlreadyGranted return true so IAP restore path unlocks
+ * - Kotlin Byte-safe
  */
 private val PUZZLES_KIDS = Compatibility(
     name = "Puzzles Kids",
@@ -31,32 +33,48 @@ private val PUZZLES_KIDS = Compatibility(
 )
 
 private const val LIB = "lib/arm64-v8a/libil2cpp.so"
-private const val HELPER =
-    "Lapp/template/extension/shared/PuzzlesKidsUnlockHelper;"
+private const val HELPER = "Lapp/template/extension/shared/PuzzlesKidsUnlockHelper;"
 
 private val RET = hexBytes("c0 03 5f d6")
 private val RETURN_TRUE = hexBytes("20 00 80 52 c0 03 5f d6")
-private val MOV_W8_1 = hexBytes("28 00 80 52")
-private val MOV_W0_1 = hexBytes("20 00 80 52")
-private val MOV_W9_1 = hexBytes("29 00 80 52")
 
-private val SCAN = listOf(
-    hexBytes("08 59 40 39") to MOV_W8_1,
-    hexBytes("00 58 40 39") to MOV_W0_1,
-    hexBytes("00 59 40 39") to MOV_W0_1,
-    hexBytes("08 58 40 39") to MOV_W8_1,
-    hexBytes("09 59 40 39") to MOV_W9_1,
-    hexBytes("68 5a 40 39") to MOV_W8_1,
-    hexBytes("60 5a 40 39") to MOV_W0_1,
-    hexBytes("28 59 40 39") to MOV_W8_1,
-    hexBytes("20 58 40 39") to MOV_W0_1,
-    hexBytes("20 59 40 39") to MOV_W0_1,
-    hexBytes("28 58 40 39") to MOV_W8_1,
-)
-
+private data class Scan(val needle: ByteArray, val repl: ByteArray)
 private data class Gate(val label: String, val fileOffset: Long, val repl: ByteArray = RET)
 
-/** File offsets = VA - 0x4000 for this ELF (verified prologues). */
+private fun hexBytes(pattern: String): ByteArray =
+    pattern.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        .map { it.toInt(16).toByte() }.toByteArray()
+
+private fun movW(reg: Int): ByteArray {
+    // MOVZ Wd, #1
+    val insn = 0x52800020 or (reg and 0x1F)
+    return byteArrayOf(
+        (insn and 0xff).toByte(),
+        ((insn shr 8) and 0xff).toByte(),
+        ((insn shr 16) and 0xff).toByte(),
+        ((insn shr 24) and 0xff).toByte(),
+    )
+}
+
+private fun buildScans(): List<Scan> {
+    val patterns = listOf(
+        "69 5e 40 39", "2b 59 40 39", "2b 5d 40 39", "6d 59 40 39", "6d 5d 40 39",
+        "08 5d 40 39", "29 59 40 39", "88 5a 40 39", "88 5e 40 39", "68 5e 40 39",
+        "14 59 40 39", "08 59 40 39", "00 58 40 39", "00 59 40 39", "08 58 40 39",
+        "09 59 40 39", "68 5a 40 39", "60 5a 40 39", "28 59 40 39", "20 58 40 39",
+        "20 59 40 39", "28 58 40 39",
+    )
+    return patterns.map { p ->
+        val needle = hexBytes(p)
+        val w = ((needle[0].toInt() and 0xff)) or
+            ((needle[1].toInt() and 0xff) shl 8) or
+            ((needle[2].toInt() and 0xff) shl 16) or
+            ((needle[3].toInt() and 0xff) shl 24)
+        val rt = w and 0x1F
+        Scan(needle, movW(rt))
+    }
+}
+
 private val GATES = listOf(
     Gate("CloudBurst.LockedClick", 0x10f32f4),
     Gate("TouchColorChange.LockedClick", 0x11279fc),
@@ -71,7 +89,6 @@ private val GATES = listOf(
     Gate("AdmobIntegration.Showinterstitial", 0x10f087c),
     Gate("GameManager.InAppFullVersionClick", 0x1101dc4),
     Gate("GameManager.InAppRemoveAdsClick", 0x1101d14),
-    // IapCanvas.BuyFullVersion already RET stub — skip
     Gate("SceneManagerHome.ShowIAPCanvas", 0x11153a4),
     Gate("RateAndReviewManager.ShowIngameReview", 0x10ed160),
     Gate("RateAndReviewManager.ShowIngameReviewPopup", 0x10ed2bc),
@@ -108,11 +125,8 @@ private val GATES = listOf(
     Gate("GooglePurchase.IsPurchased", 0x21c7810, RETURN_TRUE),
     Gate("Product.get_hasReceipt", 0x2192ac4, RETURN_TRUE),
     Gate("PurchaserIAP.IsInitialized", 0x110e5cc, RETURN_TRUE),
+    Gate("PurchaserIAP.IsAlreadyGranted", 0x110f4b0, RETURN_TRUE),
 )
-
-private fun hexBytes(pattern: String): ByteArray =
-    pattern.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
-        .map { it.toInt(16).toByte() }.toByteArray()
 
 private fun scanReplace(raf: RandomAccessFile, start: Long, end: Long, needle: ByteArray, repl: ByteArray): Int {
     var pos = start
@@ -150,25 +164,22 @@ private val unlockIl2CppNativeInternalPatch = rawResourcePatch {
         val logger = Logger.getLogger("puzzleskids.il2cpp")
         val target = get(LIB, true)
         if (!target.exists()) {
-            throw PatchException("$LIB missing — need full APKS with arm64 split")
+            throw PatchException("$LIB missing — full APKS required")
         }
         RandomAccessFile(target, "rw").use { raf ->
             val start = 0x0c00000L
             val end = 0x1300000L
             var total = 0
             val seen = mutableSetOf<String>()
-            for ((needle, repl) in SCAN) {
-                val key = needle.joinToString("") { "%02x".format(it) }
+            for (sc in buildScans()) {
+                val key = sc.needle.joinToString("") { "%02x".format(it) }
                 if (!seen.add(key)) continue
-                val hits = scanReplace(raf, start, end, needle, repl)
-                if (hits > 0) logger.info("scan $key: $hits")
+                val hits = scanReplace(raf, start, end, sc.needle, sc.repl)
+                if (hits > 0) logger.info("LDRB $key -> MOV: $hits")
                 total += hits
             }
-            if (total < 1) {
-                total += scanReplace(raf, 0L, raf.length(), SCAN[0].first, SCAN[0].second)
-            }
-            logger.info("isFullVersion/isAdFree LDRB sites: $total")
-            if (total < 1) throw PatchException("No isFullVersion LDRB sites found")
+            logger.info("isFullVersion/isAdFree sites patched: $total")
+            if (total < 1) throw PatchException("No isFullVersion LDRB sites — wrong lib?")
 
             val ret = byteArrayOf(0xc0.toByte(), 0x03.toByte(), 0x5f.toByte(), 0xd6.toByte())
             for (g in GATES) {
@@ -176,20 +187,19 @@ private val unlockIl2CppNativeInternalPatch = rawResourcePatch {
                     logger.warning("${g.label} past EOF, skip")
                     continue
                 }
-                // safety: only patch if looks like real prologue (not already garbage)
                 raf.seek(g.fileOffset)
                 val head = ByteArray(4)
                 raf.readFully(head)
                 val isRet = head.contentEquals(ret)
-                val looksCode = (head[3].toInt() and 0xff) in listOf(0xa9, 0xd1, 0xd6, 0xaa, 0xb4, 0x94, 0x14, 0xf8, 0xf9, 0xb9)
-                    || isRet
+                val b3 = head[3].toInt() and 0xff
+                val looksCode = b3 in listOf(0xa9, 0xd1, 0xd6, 0xaa, 0xb4, 0x94, 0x14, 0xf8, 0xf9, 0xb9, 0x6d) || isRet
                 if (!looksCode) {
-                    logger.warning("${g.label} @ 0x${g.fileOffset.toString(16)} bad prolog ${head.joinToString(""){"%02x".format(it)}}, skip")
+                    logger.warning("${g.label} bad prolog, skip")
                     continue
                 }
                 raf.seek(g.fileOffset)
                 raf.write(g.repl)
-                logger.info("gate ${g.label} @ file 0x${g.fileOffset.toString(16)}")
+                logger.info("gate ${g.label} @ 0x${g.fileOffset.toString(16)}")
             }
         }
     }
@@ -235,7 +245,7 @@ private object UnityPlayerActivityOnResumeFingerprint : Fingerprint(
 @Suppress("unused")
 val unlockPremiumPatch = bytecodePatch(
     name = "Unlock premium",
-    description = "v04 file-offset fixed (VA-0x4000): unlock + no ads, no crash from wrong writes.",
+    description = "v06: correct LDRB encodings for isFullVersion + file offsets + IsAlreadyGranted",
     default = true,
 ) {
     compatibleWith(PUZZLES_KIDS)

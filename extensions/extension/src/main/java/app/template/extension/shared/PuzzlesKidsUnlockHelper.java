@@ -21,6 +21,7 @@ public final class PuzzlesKidsUnlockHelper {
 
     private static final String[] PRODUCT_IDS = new String[] {
         "full_version",
+        "full_version_playpass",
         "fullversion",
         "FullVersion",
         "remove_ads",
@@ -46,7 +47,8 @@ public final class PuzzlesKidsUnlockHelper {
         "isFullVersion", "isAdFree", "is_full_version", "is_ad_free",
         "FullVersion", "AdFree", "RemoveAds", "remove_ads", "no_ads", "NoAds",
         "premium", "isPremium", "unlocked", "isUnlocked", "hasFullVersion",
-        "hasRemoveAds", "full_version", "GotFullVersion", "got_full_version",
+        "hasRemoveAds", "full_version",
+        "full_version_playpass", "GotFullVersion", "got_full_version",
         "IsPurchased", "isPurchased", "allUnlocked", "AllUnlocked",
         "coloringUnlocked", "isColoringUnlocked", "UnlockAllColoring",
         "UnlockAllLevels", "unlock_all_levels", "ShopOpened",
