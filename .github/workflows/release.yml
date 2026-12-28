@@ -2,104 +2,94 @@ name: Release
 
 on:
   workflow_dispatch:
+  push:
 
 jobs:
-  build:
-    name: Compilar MPP y publicar Release
+  release:
+    name: Release
     permissions:
       contents: write
-      packages: read
+      packages: write
+      id-token: write
+      attestations: write
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Calcular versión
-        id: ver
-        run: |
-          base=$(grep -E '^version' gradle.properties | head -1 | sed 's/.*=[ \t]*//' | tr -d '\r ')
-          ultima=$(git tag --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sed 's/^v//' | sort -V | tail -1 || true)
-          sig=""
-          if [ -n "$ultima" ]; then
-            sig="${ultima%.*}.$(( ${ultima##*.} + 1 ))"
-          fi
-          nueva=$(printf '%s\n%s\n' "$base" "$sig" | grep . | sort -V | tail -1)
-          sed -i "s/^version.*/version = $nueva/" gradle.properties
-          echo "version=$nueva" >> "$GITHUB_OUTPUT"
-          echo "Version: $nueva"
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 'lts/*'
+          cache: 'npm'
 
-      - name: Compilar y generar lista de patches
+      - name: Install dependencies
+        run: npm install
+
+      # Semantic release runs its own Gradle build command.
+      # Only dev and main branch will generate a release as specified by .releaserc
+      - name: Release
+        uses: cycjimmy/semantic-release-action@v8
+        id: release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_ACTOR: ${{ github.actor }}
-          GPR_KEY: ${{ secrets.GPR_KEY }}
           MORPHE_SIGNING_KEY: ${{ secrets.MORPHE_SIGNING_KEY }}
-        run: ./gradlew :patches:buildAndroid :patches:generatePatchesList --no-daemon --stacktrace
 
-      - name: Actualizar lista y bundle
-        env:
-          VERSION: ${{ steps.ver.outputs.version }}
-        run: |
-          set -e
-          if [ -f patches/build/patches-list.json ]; then
-            cp patches/build/patches-list.json patches-list.json
-          fi
-          python3 .github/scripts/generate_patches_readme.py || true
-          echo "{\"created_at\":\"$(date -u +%Y-%m-%dT%H:%M:%S)\",\"description\":\"patches\",\"download_url\":\"https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/patches-$VERSION.mpp\",\"signature_download_url\":\"\",\"version\":\"$VERSION\"}" > patches-bundle.json
-
-      - name: Publicar Release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ steps.ver.outputs.version }}
-        run: |
-          set -e
-          # Prefer the real patches MPP, never javadoc/sources
-          MPP=$(ls patches/build/libs/patches-*.mpp 2>/dev/null | grep -v javadoc | grep -v sources | head -1)
-          if [ -z "$MPP" ]; then
-            echo "No patches-*.mpp (non-javadoc) found in patches/build/libs/"
-            ls -la patches/build/libs/ || true
-            exit 1
-          fi
-          echo "Publishing: $MPP"
-          gh release create "v$VERSION" "$MPP" --title "v$VERSION" --generate-notes --target "$GITHUB_SHA"
-
-      - name: Borrar releases y etiquetas anteriores
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ steps.ver.outputs.version }}
-        run: |
-          for tag in $(gh release list --limit 1000 --json tagName --jq '.[].tagName'); do
-            if [ "$tag" != "v$VERSION" ]; then
-              gh release delete "$tag" --yes --cleanup-tag || true
-            fi
-          done
-
-      - name: Subir MPP (artifact)
-        uses: actions/upload-artifact@v4
+      - name: Attest
+        if: steps.release.outputs.new_release_published == 'true'
+        uses: actions/attest-build-provenance@v4
         with:
-          name: patches-mpp
-          path: patches/build/libs/patches-*.mpp
-          if-no-files-found: error
+          subject-name: 'Morphe Patches ${{ steps.release.outputs.new_release_git_tag }}'
+          subject-path: patches/build/libs/patches-*.mpp
 
-      - name: Guardar lista de patches en main
+      # Always verify compilation when semantic-release did not publish a release.
+      # This covers non-main/dev branches, chore commits, docs commits, etc.
+      - name: Verify project compiles
+        if: steps.release.outputs.new_release_published != 'true'
         env:
-          VERSION: ${{ steps.ver.outputs.version }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./gradlew :patches:buildAndroid clean --no-daemon
+
+  # Keeps dev in sync with every change to main, with or without a release.
+  # This must run after the release job, because release commits do not trigger workflows.
+  backmerge:
+    name: Back merge main to dev
+    needs: release
+    # Runs even if the release failed, so the branches stay in sync.
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # The latest main, including any release commits.
+          ref: main
+          fetch-depth: 0
+
+      - name: Back merge main to dev
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add README.md patches-list.json patches-bundle.json || true
-          if git diff --cached --quiet; then
-            echo "Nada que guardar"
-          else
-            git commit -m "chore: Release v$VERSION [skip ci]"
-            git pull --rebase --autostash origin main
-            git push origin HEAD:main
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Fast-forward if possible, to avoid a merge commit.
+          if git push origin main:dev; then
+            exit 0
           fi
+
+          echo "Cannot fast-forward dev. Merging main into dev."
+          git checkout dev
+          if ! git merge main -m 'chore: Merge branch `main` to `dev` [skip ci]'; then
+            echo "::error::Merge conflicts. Merge main into dev manually."
+            exit 1
+          fi
+          git push origin dev
