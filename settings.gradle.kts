@@ -8,10 +8,13 @@ pluginManagement {
             name = "GitHubPackages"
             url = uri("https://maven.pkg.github.com/MorpheApp/registry")
             credentials {
-                username = providers.gradleProperty("gpr.user").orNull ?: System.getenv("GITHUB_ACTOR")
+                username = providers.gradleProperty("gpr.user").orNull
+                    ?: System.getenv("GITHUB_ACTOR")
+                    ?: "x-access-token"
                 password = providers.gradleProperty("gpr.key").orNull
                     ?: System.getenv("GPR_KEY")
                     ?: System.getenv("GITHUB_TOKEN")
+                    ?: ""
             }
         }
         maven { url = uri("https://jitpack.io") }
@@ -19,6 +22,5 @@ pluginManagement {
 }
 
 plugins {
-    // 2.1.0 no está en el registry; 2.1.2 sí (Nai64 / builds recientes)
     id("app.morphe.patches") version "2.1.2"
 }
