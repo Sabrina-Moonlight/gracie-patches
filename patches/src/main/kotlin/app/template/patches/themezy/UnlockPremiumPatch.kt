@@ -18,6 +18,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 private val THEMEZY = Compatibility(
     name = "Themezy",
@@ -27,9 +28,9 @@ private val THEMEZY = Compatibility(
     targets = listOf(AppTarget(version = "1.0.0", versionCode = 1)),
 )
 
-// ── PairIP (LicenseClient in this build) ──────────────────────
+// Unique names — must not clash with any leftover DisablePairipPatch in the same package.
 
-private object InitializeLicenseCheckFingerprint : Fingerprint(
+private object ThemezyPairipInitializeLicenseCheck : Fingerprint(
     definingClass = "Lcom/pairip/licensecheck/LicenseClient;",
     name = "initializeLicenseCheck",
     accessFlags = listOf(AccessFlags.PUBLIC),
@@ -37,8 +38,7 @@ private object InitializeLicenseCheckFingerprint : Fingerprint(
     parameters = listOf(),
 )
 
-/** Private bind path; real log string in this APK. */
-private object BindToLicensingServiceFingerprint : Fingerprint(
+private object ThemezyPairipBindToLicensingService : Fingerprint(
     definingClass = "Lcom/pairip/licensecheck/LicenseClient;",
     name = "bindToLicensingService",
     accessFlags = listOf(AccessFlags.PRIVATE),
@@ -47,7 +47,7 @@ private object BindToLicensingServiceFingerprint : Fingerprint(
     strings = listOf("Connecting to the main licensing service..."),
 )
 
-private object CheckLicenseFingerprint : Fingerprint(
+private object ThemezyPairipCheckLicense : Fingerprint(
     definingClass = "Lcom/pairip/licensecheck/LicenseClient;",
     name = "checkLicense",
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
@@ -55,27 +55,21 @@ private object CheckLicenseFingerprint : Fingerprint(
     parameters = listOf("Landroid/content/Context;"),
 )
 
-// ── DownloadRecord(itemId, type, isUnlocked, timestamp) ───────
-
-private object DownloadRecordInitFingerprint : Fingerprint(
+private object ThemezyDownloadRecordInit : Fingerprint(
     definingClass = "Log1;",
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.CONSTRUCTOR),
     returnType = "V",
     parameters = listOf("Ljava/lang/String;", "Lav2;", "Z", "J"),
 )
 
-// ── IconRowUi(icon, app, unlocked) ────────────────────────────
-
-private object IconRowUiInitFingerprint : Fingerprint(
+private object ThemezyIconRowUiInit : Fingerprint(
     definingClass = "Lki2;",
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.CONSTRUCTOR),
     returnType = "V",
     parameters = listOf("Lxh2;", "Lkq;", "Z"),
 )
 
-// ── Lambda that reads DownloadRecord.isUnlocked for the UI ────
-
-private object DownloadRecordIsUnlockedLambdaFingerprint : Fingerprint(
+private object ThemezyDownloadRecordIsUnlockedLambda : Fingerprint(
     definingClass = "Lx70;",
     name = "invoke",
     returnType = "Ljava/lang/Object;",
@@ -90,9 +84,7 @@ private object DownloadRecordIsUnlockedLambdaFingerprint : Fingerprint(
     },
 )
 
-// ── Remote-config defaults (in_app_ads_enabled, …) ────────────
-
-private object AdsRemoteDefaultsFingerprint : Fingerprint(
+private object ThemezyAdsRemoteDefaults : Fingerprint(
     definingClass = "Ljv4;",
     accessFlags = listOf(AccessFlags.STATIC, AccessFlags.CONSTRUCTOR),
     returnType = "V",
@@ -116,13 +108,11 @@ val unlockPremiumPatch = bytecodePatch(
     )
 
     execute {
-        // PairIP — folded into this patch, not listed separately
-        runCatching { InitializeLicenseCheckFingerprint.method.returnEarly() }
-        runCatching { BindToLicensingServiceFingerprint.method.returnEarly() }
-        runCatching { CheckLicenseFingerprint.method.returnEarly() }
+        runCatching { ThemezyPairipInitializeLicenseCheck.method.returnEarly() }
+        runCatching { ThemezyPairipBindToLicensingService.method.returnEarly() }
+        runCatching { ThemezyPairipCheckLicense.method.returnEarly() }
 
-        // DownloadRecord constructor: always store isUnlocked = true
-        DownloadRecordInitFingerprint.method.apply {
+        ThemezyDownloadRecordInit.method.apply {
             val insns = implementation!!.instructions
             for (index in insns.indices.reversed()) {
                 val insn = insns[index]
@@ -138,8 +128,7 @@ val unlockPremiumPatch = bytecodePatch(
             }
         }
 
-        // IconRowUi constructor: always store unlocked = true
-        IconRowUiInitFingerprint.method.apply {
+        ThemezyIconRowUiInit.method.apply {
             val insns = implementation!!.instructions
             for (index in insns.indices.reversed()) {
                 val insn = insns[index]
@@ -155,9 +144,8 @@ val unlockPremiumPatch = bytecodePatch(
             }
         }
 
-        // Lambda returning DownloadRecord.isUnlocked → always true
         runCatching {
-            DownloadRecordIsUnlockedLambdaFingerprint.method.apply {
+            ThemezyDownloadRecordIsUnlockedLambda.method.apply {
                 implementation!!.instructions.forEachIndexed { index, insn ->
                     if (insn.opcode == Opcode.IGET_BOOLEAN &&
                         insn is ReferenceInstruction &&
@@ -172,8 +160,7 @@ val unlockPremiumPatch = bytecodePatch(
             }
         }
 
-        // Remote config defaults: flip Boolean.TRUE → FALSE for in_app_* ad flags
-        AdsRemoteDefaultsFingerprint.method.apply {
+        ThemezyAdsRemoteDefaults.method.apply {
             val instructions = implementation!!.instructions
             var flipped = 0
             instructions.forEachIndexed { index, insn ->
@@ -187,18 +174,17 @@ val unlockPremiumPatch = bytecodePatch(
                     val window = instructions.drop(index).take(12)
                     val mentionsAds = window.any { w ->
                         w is ReferenceInstruction &&
-                            (w.reference as? com.android.tools.smali.dexlib2.iface.reference.StringReference)
-                                ?.string?.let { s ->
-                                    s.startsWith("in_app_") && (
-                                        s.contains("ads_enabled") ||
-                                            s.contains("inter_enabled") ||
-                                            s.contains("banner") ||
-                                            s.contains("app_open_enabled") ||
-                                            s.contains("pip_enabled") ||
-                                            s.contains("rewarded") ||
-                                            s.contains("native")
-                                        )
-                                } == true
+                            (w.reference as? StringReference)?.string?.let { s ->
+                                s.startsWith("in_app_") && (
+                                    s.contains("ads_enabled") ||
+                                        s.contains("inter_enabled") ||
+                                        s.contains("banner") ||
+                                        s.contains("app_open_enabled") ||
+                                        s.contains("pip_enabled") ||
+                                        s.contains("rewarded") ||
+                                        s.contains("native")
+                                    )
+                            } == true
                     }
                     if (mentionsAds) {
                         val reg = (insn as OneRegisterInstruction).registerA
