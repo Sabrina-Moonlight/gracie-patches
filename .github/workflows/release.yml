@@ -65,8 +65,39 @@ jobs:
 
           python3 .github/scripts/generate_patches_readme.py "$GITHUB_REPOSITORY" "main" patches-list.json README.md
 
-          python3 .github/scripts/generate_bundle_description.py patches-list.json > /tmp/bundle-description.txt
-          DESC=$(cat /tmp/bundle-description.txt | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read().rstrip("\n")))')
+          # Descripción del bundle (inline, no depende de generate_bundle_description.py)
+          DESC=$(python3 -c '
+import json, sys
+from collections import OrderedDict
+from pathlib import Path
+data = json.loads(Path("patches-list.json").read_text(encoding="utf-8"))
+version = data.get("version") or ""
+patches = data.get("patches") or []
+by_app = OrderedDict()
+universal = []
+for patch in patches:
+    name = patch.get("name") or "patch"
+    cp = patch.get("compatiblePackages")
+    if not cp:
+        if name not in universal:
+            universal.append(name)
+        continue
+    for entry in cp:
+        label = entry.get("name") or entry.get("packageName") or "app"
+        if label not in by_app:
+            by_app[label] = []
+        if name not in by_app[label]:
+            by_app[label].append(name)
+lines = []
+if version:
+    lines.append(f"v{version}")
+for app, names in by_app.items():
+    lines.append(f"**{app}:** " + ", ".join(names))
+if universal:
+    lines.append("**Shared:** " + ", ".join(universal))
+text = "\n".join(lines).strip() or "Patches for apps I like"
+print(json.dumps(text))
+')
 
           cat > patches-bundle.json << JSON
           {
