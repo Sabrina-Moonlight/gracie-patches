@@ -65,39 +65,9 @@ jobs:
 
           python3 .github/scripts/generate_patches_readme.py "$GITHUB_REPOSITORY" "main" patches-list.json README.md
 
-          # Descripción del bundle (inline, no depende de generate_bundle_description.py)
-          DESC=$(python3 -c '
-import json, sys
-from collections import OrderedDict
-from pathlib import Path
-data = json.loads(Path("patches-list.json").read_text(encoding="utf-8"))
-version = data.get("version") or ""
-patches = data.get("patches") or []
-by_app = OrderedDict()
-universal = []
-for patch in patches:
-    name = patch.get("name") or "patch"
-    cp = patch.get("compatiblePackages")
-    if not cp:
-        if name not in universal:
-            universal.append(name)
-        continue
-    for entry in cp:
-        label = entry.get("name") or entry.get("packageName") or "app"
-        if label not in by_app:
-            by_app[label] = []
-        if name not in by_app[label]:
-            by_app[label].append(name)
-lines = []
-if version:
-    lines.append(f"v{version}")
-for app, names in by_app.items():
-    lines.append(f"**{app}:** " + ", ".join(names))
-if universal:
-    lines.append("**Shared:** " + ", ".join(universal))
-text = "\n".join(lines).strip() or "Patches for apps I like"
-print(json.dumps(text))
-')
+          # Descripción del bundle (sin archivo en .github; script en base64)
+          echo "aW1wb3J0IGpzb24KZnJvbSBjb2xsZWN0aW9ucyBpbXBvcnQgT3JkZXJlZERpY3QKZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCmRhdGEgPSBqc29uLmxvYWRzKFBhdGgoInBhdGNoZXMtbGlzdC5qc29uIikucmVhZF90ZXh0KGVuY29kaW5nPSJ1dGYtOCIpKQp2ZXJzaW9uID0gZGF0YS5nZXQoInZlcnNpb24iKSBvciAiIgpwYXRjaGVzID0gZGF0YS5nZXQoInBhdGNoZXMiKSBvciBbXQpieV9hcHAgPSBPcmRlcmVkRGljdCgpCnVuaXZlcnNhbCA9IFtdCmZvciBwYXRjaCBpbiBwYXRjaGVzOgogICAgbmFtZSA9IHBhdGNoLmdldCgibmFtZSIpIG9yICJwYXRjaCIKICAgIGNwID0gcGF0Y2guZ2V0KCJjb21wYXRpYmxlUGFja2FnZXMiKQogICAgaWYgbm90IGNwOgogICAgICAgIGlmIG5hbWUgbm90IGluIHVuaXZlcnNhbDoKICAgICAgICAgICAgdW5pdmVyc2FsLmFwcGVuZChuYW1lKQogICAgICAgIGNvbnRpbnVlCiAgICBmb3IgZW50cnkgaW4gY3A6CiAgICAgICAgbGFiZWwgPSBlbnRyeS5nZXQoIm5hbWUiKSBvciBlbnRyeS5nZXQoInBhY2thZ2VOYW1lIikgb3IgImFwcCIKICAgICAgICBpZiBsYWJlbCBub3QgaW4gYnlfYXBwOgogICAgICAgICAgICBieV9hcHBbbGFiZWxdID0gW10KICAgICAgICBpZiBuYW1lIG5vdCBpbiBieV9hcHBbbGFiZWxdOgogICAgICAgICAgICBieV9hcHBbbGFiZWxdLmFwcGVuZChuYW1lKQpsaW5lcyA9IFtdCmlmIHZlcnNpb246CiAgICBsaW5lcy5hcHBlbmQoZiJ2e3ZlcnNpb259IikKZm9yIGFwcCwgbmFtZXMgaW4gYnlfYXBwLml0ZW1zKCk6CiAgICBsaW5lcy5hcHBlbmQoZiIqKnthcHB9OioqICIgKyAiLCAiLmpvaW4obmFtZXMpKQppZiB1bml2ZXJzYWw6CiAgICBsaW5lcy5hcHBlbmQoIioqU2hhcmVkOioqICIgKyAiLCAiLmpvaW4odW5pdmVyc2FsKSkKdGV4dCA9ICJcbiIuam9pbihsaW5lcykuc3RyaXAoKSBvciAiUGF0Y2hlcyBmb3IgYXBwcyBJIGxpa2UiCnByaW50KGpzb24uZHVtcHModGV4dCkpCg==" | base64 -d > /tmp/gen_bundle_desc.py
+          DESC=$(python3 /tmp/gen_bundle_desc.py)
 
           cat > patches-bundle.json << JSON
           {
