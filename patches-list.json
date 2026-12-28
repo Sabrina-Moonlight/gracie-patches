@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.114",
+  "version": "1.0.115",
   "patches": [
     {
       "name": "Clone app",
@@ -100,7 +100,7 @@
     },
     {
       "name": "Disable PairIP license shutdown",
-      "description": "Stops PairIP checkLicense and the delayed System.exit that closes the app after sideload.",
+      "description": "Stops PairIP System.exit on open and delayed shutdown; fixes Application.attachBaseContext.",
       "default": true,
       "category": null,
       "compatiblePackages": [

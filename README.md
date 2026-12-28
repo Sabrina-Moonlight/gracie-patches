@@ -3,7 +3,7 @@
 Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 <!-- PATCHES_START -->
-> **[v1.0.114](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.0.114)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;21 patches total
+> **[v1.0.115](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.0.115)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;21 patches total
 <details>
 <summary>🌸 Pixels&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
 <br>
@@ -17,7 +17,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 | 🌷&nbsp;Patch | 💐&nbsp;Description | 🪻&nbsp;Options |
 |----------|----------------|-----------|
-| [Disable PairIP license shutdown](#disable-pairip-license-shutdown) | Stops PairIP checkLicense and the delayed System.exit that closes the app after sideload. |  |
+| [Disable PairIP license shutdown](#disable-pairip-license-shutdown) | Stops PairIP System.exit on open and delayed shutdown; fixes Application.attachBaseContext. |  |
 | [Unlock premium and hide ads](#unlock-premium-and-hide-ads) | Disables PairIP shutdown, forces purchases owned, skips ads without black placeholders. |  |
 
 </details>
