@@ -3,7 +3,7 @@
 Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 <!-- PATCHES_START -->
-> **[v1.0.111](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.0.111)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;18 patches total
+> **[v1.0.112](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.0.112)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;19 patches total
 <details open>
 <summary>🌸 Quetta Browser&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
@@ -70,6 +70,23 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 |----------|----------------|-----------|
 | [Hide ads](#hide-ads) | Hides ads. |  |
 | [Unlock premium](#unlock-premium) | Unlocks premium content. |  |
+
+</details>
+
+<details open>
+<summary>🌸 Fun For Toddlers&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
+<br>
+
+**Package name:** `com.tappyhappy.funfortoddlers`
+
+**🌻 Supported versions:**
+
+| 1.15 |
+| :---: |
+
+| 🌷&nbsp;Patch | 💐&nbsp;Description | 🪻&nbsp;Options |
+|----------|----------------|-----------|
+| [Unlock all levels](#unlock-all-levels) | Forces purchase flag true so every content pack is available. |  |
 
 </details>
 
