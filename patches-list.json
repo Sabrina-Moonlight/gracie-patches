@@ -99,38 +99,6 @@
       ]
     },
     {
-      "name": "Custom setup",
-      "description": "Cleans home shortcuts, refresh on the address bar, privacy defaults, Brave search when available, and turns on Brave, AdGuard URL Tracking, Quetta Android and Bypass Paywalls filters.",
-      "default": true,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "net.quetta.browser",
-          "name": "Quetta Browser",
-          "description": "Chromium-based browser published by Quetta Networks Limited.",
-          "apkFileType": "APKS_REQUIRED",
-          "appIconColor": null,
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "2.2.7",
-              "versionCodes": {
-                "ARM64_V8A": 1560295,
-                "ARMEABI_V7A": 1560295,
-                "X86_64": 1560295,
-                "X86": 1560295
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
       "name": "Disable default tracking",
       "description": "Turns off analytics, crash reports and related data sharing by default, and keeps the Setup and Help improve switches off.",
       "default": true,
@@ -563,33 +531,6 @@
           "targets": [
             {
               "version": "1.11",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Unlock purchases",
-      "description": "Unlocks No Ads, skins, and trails; suppresses the weekly subscription paywall.",
-      "default": true,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "gg.sunday.hamsterescape",
-          "name": "Hamster Escape",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#FF8C42",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": null,
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
