@@ -1,7 +1,3 @@
-/*
- * Copyright (C) 2026 Sabrina-Moonlight / Gracie Patches
- * SPDX-License-Identifier: GPL-3.0-only
- */
 package app.template.extension.shared;
 
 import android.content.Context;
@@ -24,14 +20,36 @@ public final class PuzzlesKidsUnlockHelper {
     private static final String PURCHASE_CLASS = "com.android.billingclient.api.Purchase";
 
     private static final String[] PRODUCT_IDS = new String[] {
-        "full_version", "full_version_playpass", "remove_ads", "upgrade_version",
+        "full_version",
+        "fullversion",
+        "FullVersion",
+        "remove_ads",
+        "removeads",
+        "RemoveAds",
+        "no_ads",
+        "NoAds",
+        "adfree",
+        "ad_free",
+        "premium",
+        "unlock_all",
+        "unlockall",
+        "kProductIDNonConsumableFullVersion",
+        "kProductIDNonConsumableRemoveAds",
+        "kProductIDNonConsumableUpgradeVersion",
+        "kProductIDNonConsumablePlaypass",
+        "com.gamesforkids.animals.puzzles.jigsaw.full",
+        "com.gamesforkids.animals.puzzles.jigsaw.premium",
+        "com.gamesforkids.animals.puzzles.jigsaw.removeads",
     };
 
     private static final String[] BOOL_KEYS = new String[] {
         "isFullVersion", "isAdFree", "is_full_version", "is_ad_free",
         "FullVersion", "AdFree", "RemoveAds", "remove_ads", "no_ads", "NoAds",
         "premium", "isPremium", "unlocked", "isUnlocked", "hasFullVersion",
-        "hasRemoveAds", "full_version",
+        "hasRemoveAds", "full_version", "GotFullVersion", "got_full_version",
+        "IsPurchased", "isPurchased", "allUnlocked", "AllUnlocked",
+        "coloringUnlocked", "isColoringUnlocked", "UnlockAllColoring",
+        "UnlockAllLevels", "unlock_all_levels", "ShopOpened",
     };
 
     private PuzzlesKidsUnlockHelper() {}
@@ -40,11 +58,12 @@ public final class PuzzlesKidsUnlockHelper {
         if (ctx == null) return;
         Context app = ctx.getApplicationContext();
         for (String name : new String[] {
-            PKG + ".v2.playerprefs", PKG, "GameData", "Unity", "unity", "IAP", "iap"
+            PKG + ".v2.playerprefs", PKG, "GameData", "Unity", "unity", "IAP", "iap",
+            PKG + ".v2.playerprefs.xml"
         }) {
             try {
                 SharedPreferences.Editor ed =
-                        app.getSharedPreferences(name, Context.MODE_PRIVATE).edit();
+                        app.getSharedPreferences(name.replace(".xml", ""), Context.MODE_PRIVATE).edit();
                 for (String key : BOOL_KEYS) {
                     ed.putInt(key, 1);
                     ed.putBoolean(key, true);
@@ -55,18 +74,22 @@ public final class PuzzlesKidsUnlockHelper {
         try {
             File dir = new File(app.getApplicationInfo().dataDir, "shared_prefs");
             if (!dir.exists()) dir.mkdirs();
-            File f = new File(dir, PKG + ".v2.playerprefs.xml");
-            StringBuilder sb = new StringBuilder();
-            sb.append("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n");
-            for (String key : BOOL_KEYS) {
-                sb.append("    <int name=\"").append(key).append("\" value=\"1\" />\n");
-            }
-            sb.append("</map>\n");
-            try (FileOutputStream out = new FileOutputStream(f)) {
-                out.write(sb.toString().getBytes(StandardCharsets.UTF_8));
-            }
+            writePrefsXml(new File(dir, PKG + ".v2.playerprefs.xml"));
+            writePrefsXml(new File(dir, PKG + ".xml"));
         } catch (Throwable ignored) {}
         Log.i(TAG, "activate ok");
+    }
+
+    private static void writePrefsXml(File f) throws Exception {
+        StringBuilder sb = new StringBuilder();
+        sb.append("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n");
+        for (String key : BOOL_KEYS) {
+            sb.append("    <int name=\"").append(key).append("\" value=\"1\" />\n");
+        }
+        sb.append("</map>\n");
+        try (FileOutputStream out = new FileOutputStream(f)) {
+            out.write(sb.toString().getBytes(StandardCharsets.UTF_8));
+        }
     }
 
     public static List<Object> withSyntheticPurchases(List<Object> purchases) {

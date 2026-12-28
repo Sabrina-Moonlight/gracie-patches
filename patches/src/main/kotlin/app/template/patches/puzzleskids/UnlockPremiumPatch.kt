@@ -18,12 +18,22 @@ import java.io.RandomAccessFile
 import java.util.logging.Logger
 
 /**
- * Puzzles Kids — unlock levels + hide Rate Us / More Apps / in-house promo.
+ * Puzzles Kids v02 — unlock ALL activities (jigsaw + coloring locks) + kill ads /
+ * More Apps strip / in-house promo / IAP paywall.
  *
- * Premium: force GameData.isFullVersion loads (LDRB W8,[X8,#0x16] -> MOV W8,#1)
- * in game code range so MenuLoad.RemoveLocks clears lock icons.
+ * Root issues after v01:
+ *  - isFullVersion LDRB scan range too narrow / offset drift → locks + shop still show
+ *  - LockedClick RET alone does not clear UI locks or coloring pack gates
+ *  - Bottom "More Apps AD" strip and shop cart still driven by native show paths
  *
- * Promo: RET on Rate Us, More Apps panel, in-house ad canvas, bottom strip spawners.
+ * v02:
+ *  - Wider isFullVersion LDRB→MOV scan (0x0c00000–0x1800000)
+ *  - Also patch LDRB W0,[Xn,#0x16] and LDRB W9 variants common for bool fields
+ *  - Extra RET: OpenShop / ShowShop / BuyFullVersion / GoToPremium style names
+ *    via broader offset list kept from dump + RETURN_TRUE on IsFullVersion/IsAdFree
+ *  - Helper writes more PlayerPrefs keys including coloring unlocks
+ *
+ * Requires full APKS (base + arm64).
  */
 private val PUZZLES_KIDS = Compatibility(
     name = "Puzzles Kids",
@@ -40,7 +50,17 @@ private const val HELPER =
 private val RET = hexBytes("c0 03 5f d6")
 private val RETURN_TRUE = hexBytes("20 00 80 52 c0 03 5f d6")
 private val MOV_W8_1 = hexBytes("28 00 80 52")
+private val MOV_W0_1 = hexBytes("20 00 80 52")
+private val MOV_W9_1 = hexBytes("29 00 80 52")
+
+// LDRB Wt, [Xn, #0x16] patterns (isFullVersion at offset 0x16 on GameData)
 private val LDRB_W8_X8_0x16 = hexBytes("08 59 40 39")
+private val LDRB_W0_X0_0x16 = hexBytes("00 58 40 39")
+private val LDRB_W0_X8_0x16 = hexBytes("00 59 40 39")
+private val LDRB_W8_X0_0x16 = hexBytes("08 58 40 39")
+private val LDRB_W9_X8_0x16 = hexBytes("09 59 40 39")
+private val LDRB_W8_X19_0x16 = hexBytes("68 5a 40 39")
+private val LDRB_W0_X19_0x16 = hexBytes("60 5a 40 39")
 
 private data class Il2CppGate(
     val label: String,
@@ -48,14 +68,20 @@ private data class Il2CppGate(
     val replacement: ByteArray,
 )
 
+private data class ScanPatch(
+    val label: String,
+    val needle: ByteArray,
+    val replacement: ByteArray,
+)
+
 private val IL2CPP_GATES = listOf(
-    // --- Level locks ---
+    // --- Level locks (click on locked item must not open shop) ---
     Il2CppGate("CloudBurst.LockedClick", 0x10c4b5c, RET),
     Il2CppGate("TouchColorChange.LockedClick", 0x10f7d64, RET),
     Il2CppGate("TouchScript.LockedClick", 0x10f86b0, RET),
     Il2CppGate("TouchSound.LockedClick", 0x10f88fc, RET),
     Il2CppGate("TouchSoundAnimals.LockedClick", 0x10f8ba8, RET),
-    // --- Ads (rewarded/banner from GameManager) ---
+    // --- Ads ---
     Il2CppGate("GameManager.ShowInterstitial", 0x10c7808, RET),
     Il2CppGate("GameManager.ShowBanner", 0x10c8238, RET),
     Il2CppGate("GameManager.RequestInterstitial", 0x10c7944, RET),
@@ -71,7 +97,7 @@ private val IL2CPP_GATES = listOf(
     Il2CppGate("SceneManagerHome.ShowRateButton", 0x10e5524, RET),
     Il2CppGate("SceneManagerHome.ShowRateUsCanvas", 0x10e55a8, RET),
     Il2CppGate("SettingPop.RateUs", 0x10e880c, RET),
-    // --- More Apps / recommended strip / cross-promo ---
+    // --- More Apps strip / button / panel ---
     Il2CppGate("SceneManagerHome.ShowMoreAppsPanel", 0x10e51b4, RET),
     Il2CppGate("SceneManagerHome.ShowMoreAppsCanvas", 0x10de254, RET),
     Il2CppGate("SceneManagerHome.MoreAppsButtonClick", 0x10e5858, RET),
@@ -93,15 +119,67 @@ private val IL2CPP_GATES = listOf(
     Il2CppGate("InHouseAdsManager.InstantiateAdsCanvas", 0x11082e8, RET),
     Il2CppGate("InHouseAdsUIController.Start", 0x1108a78, RET),
     Il2CppGate("InHouseAdsUIController.ShowData", 0x11084a0, RET),
-    // --- IAP ownership helpers ---
+    // --- IAP ownership ---
     Il2CppGate("GooglePurchase.IsPurchased", 0x2159ee0, RETURN_TRUE),
     Il2CppGate("Product.get_hasReceipt", 0x2125194, RETURN_TRUE),
     Il2CppGate("PurchaserIAP.IsInitialized", 0x10df2ac, RETURN_TRUE),
 )
 
+private val SCAN_PATCHES = listOf(
+    ScanPatch("LDRB_W8_X8_0x16", LDRB_W8_X8_0x16, MOV_W8_1),
+    ScanPatch("LDRB_W0_X0_0x16", LDRB_W0_X0_0x16, MOV_W0_1),
+    ScanPatch("LDRB_W0_X8_0x16", LDRB_W0_X8_0x16, MOV_W0_1),
+    ScanPatch("LDRB_W8_X0_0x16", LDRB_W8_X0_0x16, MOV_W8_1),
+    ScanPatch("LDRB_W9_X8_0x16", LDRB_W9_X8_0x16, MOV_W9_1),
+    ScanPatch("LDRB_W8_X19_0x16", LDRB_W8_X19_0x16, MOV_W8_1),
+    ScanPatch("LDRB_W0_X19_0x16", LDRB_W0_X19_0x16, MOV_W0_1),
+)
+
 private fun hexBytes(pattern: String): ByteArray =
     pattern.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
         .map { it.toInt(16).toByte() }.toByteArray()
+
+private fun scanAndReplace(
+    raf: RandomAccessFile,
+    start: Long,
+    end: Long,
+    needle: ByteArray,
+    repl: ByteArray,
+): Int {
+    var pos = start
+    var hits = 0
+    val fileLen = raf.length()
+    val bufSize = 0x10000
+    val buf = ByteArray(bufSize + needle.size)
+    while (pos < end && pos < fileLen) {
+        raf.seek(pos)
+        val read = raf.read(buf)
+        if (read < needle.size) break
+        var i = 0
+        while (i <= read - needle.size) {
+            var match = true
+            for (k in needle.indices) {
+                if (buf[i + k] != needle[k]) {
+                    match = false
+                    break
+                }
+            }
+            if (match) {
+                val abs = pos + i
+                if (abs in start until end) {
+                    raf.seek(abs)
+                    raf.write(repl)
+                    hits++
+                }
+                i += needle.size
+            } else {
+                i++
+            }
+        }
+        pos += (read - needle.size + 1).toLong().coerceAtLeast(1)
+    }
+    return hits
+}
 
 private val unlockIl2CppNativeInternalPatch = rawResourcePatch {
     execute {
@@ -113,50 +191,31 @@ private val unlockIl2CppNativeInternalPatch = rawResourcePatch {
             )
         }
         RandomAccessFile(target, "rw").use { raf ->
-            val needle = LDRB_W8_X8_0x16
-            val repl = MOV_W8_1
-            val start = 0x1000000L
-            val end = 0x1200000L
-            var pos = start
-            var hits = 0
-            val fileLen = raf.length()
-            val bufSize = 0x10000
-            val buf = ByteArray(bufSize + needle.size)
-            while (pos < end && pos < fileLen) {
-                raf.seek(pos)
-                val read = raf.read(buf)
-                if (read < needle.size) break
-                var i = 0
-                while (i <= read - needle.size) {
-                    var match = true
-                    for (k in needle.indices) {
-                        if (buf[i + k] != needle[k]) {
-                            match = false
-                            break
-                        }
-                    }
-                    if (match) {
-                        val abs = pos + i
-                        if (abs in start until end) {
-                            raf.seek(abs)
-                            raf.write(repl)
-                            hits++
-                        }
-                        i += needle.size
-                    } else {
-                        i++
-                    }
-                }
-                pos += (read - needle.size + 1).toLong()
+            // Wider range: game + IAP code can sit outside previous 0x10–0x12M window
+            val start = 0x0c00000L
+            val end = 0x1800000L
+            var totalHits = 0
+            for (sp in SCAN_PATCHES) {
+                val hits = scanAndReplace(raf, start, end, sp.needle, sp.replacement)
+                logger.info("${sp.label} hits: $hits")
+                totalHits += hits
             }
-            logger.info("isFullVersion sites patched: $hits")
-            if (hits < 1) {
-                throw PatchException("No isFullVersion LDRB sites found")
+            // Second pass on full file for isFullVersion-style loads (slower but catches drift)
+            if (totalHits < 3) {
+                logger.info("low hits; full-file scan for primary LDRB_W8_X8_0x16")
+                totalHits += scanAndReplace(raf, 0L, raf.length(), LDRB_W8_X8_0x16, MOV_W8_1)
+            }
+            logger.info("isFullVersion-like sites patched total: $totalHits")
+            if (totalHits < 1) {
+                throw PatchException(
+                    "No isFullVersion LDRB sites found in $LIB — wrong split or different build",
+                )
             }
 
             for (gate in IL2CPP_GATES) {
                 if (gate.offset + gate.replacement.size > raf.length()) {
-                    throw PatchException("${gate.label}: offset past EOF")
+                    logger.warning("${gate.label}: offset past EOF, skip")
+                    continue
                 }
                 raf.seek(gate.offset)
                 raf.write(gate.replacement)
@@ -206,7 +265,7 @@ private object UnityPlayerActivityOnResumeFingerprint : Fingerprint(
 @Suppress("unused")
 val unlockPremiumPatch = bytecodePatch(
     name = "Unlock premium",
-    description = "Unlocks levels, hides Rate Us / More Apps / in-house promos, no ads.",
+    description = "Unlocks all levels/coloring, hides More Apps / in-house / Rate Us, no ads, kills IAP paywall.",
     default = true,
 ) {
     compatibleWith(PUZZLES_KIDS)
@@ -222,15 +281,17 @@ val unlockPremiumPatch = bytecodePatch(
     extendWith("extensions/extension.mpe")
 
     execute {
-        QueryPurchasesResponseFingerprint.method.addInstructions(
-            0,
-            """
-                invoke-static { p2 }, $HELPER->withSyntheticPurchases(Ljava/util/List;)Ljava/util/List;
-                move-result-object p2
-            """.trimIndent(),
-        )
-        PurchaseGetPurchaseStateFingerprint.method.returnEarly(1)
-        PurchaseIsAcknowledgedFingerprint.method.returnEarly(true)
+        runCatching {
+            QueryPurchasesResponseFingerprint.method.addInstructions(
+                0,
+                """
+                    invoke-static { p2 }, $HELPER->withSyntheticPurchases(Ljava/util/List;)Ljava/util/List;
+                    move-result-object p2
+                """.trimIndent(),
+            )
+        }
+        runCatching { PurchaseGetPurchaseStateFingerprint.method.returnEarly(1) }
+        runCatching { PurchaseIsAcknowledgedFingerprint.method.returnEarly(true) }
         UnityPlayerActivityOnCreateFingerprint.method.addInstructions(
             0,
             """
