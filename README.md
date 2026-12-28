@@ -3,25 +3,7 @@
 Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 <!-- PATCHES_START -->
-> **[v1.0.123](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.0.123)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;21 patches total
-<details>
-<summary>🌸 Pixels&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
-<br>
-
-**Package name:** `com.tribalfs.pixels`
-
-**🌻 Supported versions:**
-
-| 4.42 |
-| :---: |
-
-| 🌷&nbsp;Patch | 💐&nbsp;Description | 🪻&nbsp;Options |
-|----------|----------------|-----------|
-| [Disable PairIP license shutdown](#disable-pairip-license-shutdown) | Stops PairIP System.exit on open and delayed shutdown; fixes Application.attachBaseContext. |  |
-| [Unlock premium and hide ads](#unlock-premium-and-hide-ads) | Disables PairIP shutdown, forces purchases owned, skips ads without black placeholders. |  |
-
-</details>
-
+> **[v1.0.123](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.0.123)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;19 patches total
 <details>
 <summary>🌸 Quetta Browser&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
