@@ -18,8 +18,9 @@ import java.io.RandomAccessFile
 import java.util.logging.Logger
 
 /**
- * Puzzles Kids v03 — offsets from Il2CppDumper on build 500024 (arm64).
- * GameData.isFullVersion @ 0x16, isAdFree @ 0x17
+ * Puzzles Kids v04 — build 500024.
+ * FIX: Il2CppDumper Address is VA; file offset = VA - 0x4000 (PT_LOAD delta).
+ * v03 wrote at VA-as-file → corrupted wrong code → crash after splash.
  */
 private val PUZZLES_KIDS = Compatibility(
     name = "Puzzles Kids",
@@ -53,59 +54,60 @@ private val SCAN = listOf(
     hexBytes("28 58 40 39") to MOV_W8_1,
 )
 
-private data class Gate(val label: String, val offset: Long, val repl: ByteArray = RET)
+private data class Gate(val label: String, val fileOffset: Long, val repl: ByteArray = RET)
 
+/** File offsets = VA - 0x4000 for this ELF (verified prologues). */
 private val GATES = listOf(
-    Gate("CloudBurst.LockedClick", 0x10f72f4),
-    Gate("TouchColorChange.LockedClick", 0x112b9fc),
-    Gate("TouchScript.LockedClick", 0x112c348),
-    Gate("TouchSound.LockedClick", 0x112c594),
-    Gate("TouchSoundAnimals.LockedClick", 0x112c840),
-    Gate("GameManager.ShowInterstitial", 0x10f9ec0),
-    Gate("GameManager.ShowBanner", 0x10fa8ec),
-    Gate("GameManager.ShowUnityAd", 0x1106744),
-    Gate("GameManager.ShowUnityBanner", 0x11066a4),
-    Gate("AdmobIntegration.ShowBanner", 0x10f49c4),
-    Gate("AdmobIntegration.Showinterstitial", 0x10f487c),
-    Gate("GameManager.InAppFullVersionClick", 0x1105dc4),
-    Gate("GameManager.InAppRemoveAdsClick", 0x1105d14),
-    Gate("IapCanvas.BuyFullVersion", 0x10cd788),
-    Gate("SceneManagerHome.ShowIAPCanvas", 0x11193a4),
-    Gate("RateAndReviewManager.ShowIngameReview", 0x10f1160),
-    Gate("RateAndReviewManager.ShowIngameReviewPopup", 0x10f12bc),
-    Gate("RateAndReviewManager.OnEnable", 0x10f11c4),
-    Gate("RateUsStarClick.Start", 0x1116c3c),
-    Gate("RateUsStarClick.OnEnable", 0x1116c90),
-    Gate("RateUsStarClick.ShowStars", 0x1116d4c),
-    Gate("SceneManagerHome.ShowRateButton", 0x1118c8c),
-    Gate("SceneManagerHome.ShowRateUsCanvas", 0x1118f44),
-    Gate("SettingPop.RateUs", 0x111c344),
-    Gate("RateUsPopupUIController.Awake", 0x10f0d2c),
-    Gate("RateUsPopupUIController.OnPreLoadRateUsPage", 0x10f0edc),
-    Gate("SceneManagerHome.ShowMoreAppsPanel", 0x1118b08),
-    Gate("SceneManagerHome.ShowMoreAppsCanvas", 0x111161c),
-    Gate("SceneManagerHome.MoreAppsButtonClick", 0x11191fc),
-    Gate("MoreAppsCanvas.Start", 0x10d1390),
-    Gate("MoreApps.MoreAppsController.Awake", 0x1143bd8),
-    Gate("MoreApps.MoreAppsController.Start", 0x1143cd0),
-    Gate("MoreApps.MoreAppsController.EnableDisablePanel", 0x1143c54),
-    Gate("MoreApps.MoreAppsController.LoadData", 0x1143eec),
-    Gate("MoreApps.MoreAppsView.SpawnLogo", 0x114468c),
-    Gate("MoreApps.MoreAppsView.EnableScrollView", 0x1144ca8),
-    Gate("SettingPop.MoreApps", 0x111c238),
-    Gate("AdInHouse.ShowInHouseAdCanvas", 0x10f2fe4),
-    Gate("AdInHouse.LoadAd", 0x10f2ed8),
-    Gate("AdInHouseCanvas.Start", 0x10f3914),
-    Gate("SceneManagerHome.ShowInhouseAds", 0x11193f8),
-    Gate("SceneManagerHome.DownloadInhouseAd", 0x11195bc),
-    Gate("InHouseAds.InHouseAdsManager.LoadInhouseAds", 0x1145284),
-    Gate("InHouseAds.InHouseAdsManager.ShowInhouseAds", 0x11454fc),
-    Gate("InHouseAds.InHouseAdsManager.InstantiateAdsCanvas", 0x1145688),
-    Gate("InHouseAds.InHouseAdsUIController.Start", 0x1145e18),
-    Gate("InHouseAds.InHouseAdsUIController.ShowData", 0x1145840),
-    Gate("GooglePurchase.IsPurchased", 0x21cb810, RETURN_TRUE),
-    Gate("Product.get_hasReceipt", 0x2196ac4, RETURN_TRUE),
-    Gate("PurchaserIAP.IsInitialized", 0x11125cc, RETURN_TRUE),
+    Gate("CloudBurst.LockedClick", 0x10f32f4),
+    Gate("TouchColorChange.LockedClick", 0x11279fc),
+    Gate("TouchScript.LockedClick", 0x1128348),
+    Gate("TouchSound.LockedClick", 0x1128594),
+    Gate("TouchSoundAnimals.LockedClick", 0x1128840),
+    Gate("GameManager.ShowInterstitial", 0x10f5ec0),
+    Gate("GameManager.ShowBanner", 0x10f68ec),
+    Gate("GameManager.ShowUnityAd", 0x1102744),
+    Gate("GameManager.ShowUnityBanner", 0x11026a4),
+    Gate("AdmobIntegration.ShowBanner", 0x10f09c4),
+    Gate("AdmobIntegration.Showinterstitial", 0x10f087c),
+    Gate("GameManager.InAppFullVersionClick", 0x1101dc4),
+    Gate("GameManager.InAppRemoveAdsClick", 0x1101d14),
+    // IapCanvas.BuyFullVersion already RET stub — skip
+    Gate("SceneManagerHome.ShowIAPCanvas", 0x11153a4),
+    Gate("RateAndReviewManager.ShowIngameReview", 0x10ed160),
+    Gate("RateAndReviewManager.ShowIngameReviewPopup", 0x10ed2bc),
+    Gate("RateAndReviewManager.OnEnable", 0x10ed1c4),
+    Gate("RateUsStarClick.Start", 0x1112c3c),
+    Gate("RateUsStarClick.OnEnable", 0x1112c90),
+    Gate("RateUsStarClick.ShowStars", 0x1112d4c),
+    Gate("SceneManagerHome.ShowRateButton", 0x1114c8c),
+    Gate("SceneManagerHome.ShowRateUsCanvas", 0x1114f44),
+    Gate("SettingPop.RateUs", 0x1118344),
+    Gate("RateUsPopupUIController.Awake", 0x10ecd2c),
+    Gate("RateUsPopupUIController.OnPreLoadRateUsPage", 0x10ecedc),
+    Gate("SceneManagerHome.ShowMoreAppsPanel", 0x1114b08),
+    Gate("SceneManagerHome.ShowMoreAppsCanvas", 0x110d61c),
+    Gate("SceneManagerHome.MoreAppsButtonClick", 0x11151fc),
+    Gate("MoreAppsCanvas.Start", 0x10cd390),
+    Gate("MoreApps.MoreAppsController.Awake", 0x113fbd8),
+    Gate("MoreApps.MoreAppsController.Start", 0x113fcd0),
+    Gate("MoreApps.MoreAppsController.EnableDisablePanel", 0x113fc54),
+    Gate("MoreApps.MoreAppsController.LoadData", 0x113feec),
+    Gate("MoreApps.MoreAppsView.SpawnLogo", 0x114068c),
+    Gate("MoreApps.MoreAppsView.EnableScrollView", 0x1140ca8),
+    Gate("SettingPop.MoreApps", 0x1118238),
+    Gate("AdInHouse.ShowInHouseAdCanvas", 0x10eefe4),
+    Gate("AdInHouse.LoadAd", 0x10eeed8),
+    Gate("AdInHouseCanvas.Start", 0x10ef914),
+    Gate("SceneManagerHome.ShowInhouseAds", 0x11153f8),
+    Gate("SceneManagerHome.DownloadInhouseAd", 0x11155bc),
+    Gate("InHouseAds.InHouseAdsManager.LoadInhouseAds", 0x1141284),
+    Gate("InHouseAds.InHouseAdsManager.ShowInhouseAds", 0x11414fc),
+    Gate("InHouseAds.InHouseAdsManager.InstantiateAdsCanvas", 0x1141688),
+    Gate("InHouseAds.InHouseAdsUIController.Start", 0x1141e18),
+    Gate("InHouseAds.InHouseAdsUIController.ShowData", 0x1141840),
+    Gate("GooglePurchase.IsPurchased", 0x21c7810, RETURN_TRUE),
+    Gate("Product.get_hasReceipt", 0x2192ac4, RETURN_TRUE),
+    Gate("PurchaserIAP.IsInitialized", 0x110e5cc, RETURN_TRUE),
 )
 
 private fun hexBytes(pattern: String): ByteArray =
@@ -148,7 +150,7 @@ private val unlockIl2CppNativeInternalPatch = rawResourcePatch {
         val logger = Logger.getLogger("puzzleskids.il2cpp")
         val target = get(LIB, true)
         if (!target.exists()) {
-            throw PatchException("$LIB missing — patch full APKS (base + arm64), not base alone")
+            throw PatchException("$LIB missing — need full APKS with arm64 split")
         }
         RandomAccessFile(target, "rw").use { raf ->
             val start = 0x0c00000L
@@ -165,17 +167,29 @@ private val unlockIl2CppNativeInternalPatch = rawResourcePatch {
             if (total < 1) {
                 total += scanReplace(raf, 0L, raf.length(), SCAN[0].first, SCAN[0].second)
             }
-            logger.info("isFullVersion/isAdFree LDRB sites patched: $total")
+            logger.info("isFullVersion/isAdFree LDRB sites: $total")
             if (total < 1) throw PatchException("No isFullVersion LDRB sites found")
 
+            val ret = byteArrayOf(0xc0.toByte(), 0x03, 0x5f, 0xd6)
             for (g in GATES) {
-                if (g.offset + g.repl.size > raf.length()) {
+                if (g.fileOffset + g.repl.size > raf.length()) {
                     logger.warning("${g.label} past EOF, skip")
                     continue
                 }
-                raf.seek(g.offset)
+                // safety: only patch if looks like real prologue (not already garbage)
+                raf.seek(g.fileOffset)
+                val head = ByteArray(4)
+                raf.readFully(head)
+                val isRet = head.contentEquals(ret)
+                val looksCode = (head[3].toInt() and 0xff) in listOf(0xa9, 0xd1, 0xd6, 0xaa, 0xb4, 0x94, 0x14, 0xf8, 0xf9, 0xb9)
+                    || isRet
+                if (!looksCode) {
+                    logger.warning("${g.label} @ 0x${g.fileOffset.toString(16)} bad prolog ${head.joinToString(""){"%02x".format(it)}}, skip")
+                    continue
+                }
+                raf.seek(g.fileOffset)
                 raf.write(g.repl)
-                logger.info("gate ${g.label} @ 0x${g.offset.toString(16)}")
+                logger.info("gate ${g.label} @ file 0x${g.fileOffset.toString(16)}")
             }
         }
     }
@@ -221,7 +235,7 @@ private object UnityPlayerActivityOnResumeFingerprint : Fingerprint(
 @Suppress("unused")
 val unlockPremiumPatch = bytecodePatch(
     name = "Unlock premium",
-    description = "v03 dump 500024: unlock levels/coloring, kill ads/MoreApps/InHouse/RateUs, synthetic IAP.",
+    description = "v04 file-offset fixed (VA-0x4000): unlock + no ads, no crash from wrong writes.",
     default = true,
 ) {
     compatibleWith(PUZZLES_KIDS)
