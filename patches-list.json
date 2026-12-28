@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.109",
+  "version": "1.0.110",
   "patches": [
     {
       "name": "Clone app",
@@ -97,6 +97,38 @@
           "values": null
         }
       ]
+    },
+    {
+      "name": "Disable default tracking",
+      "description": "Flips the shipped defaults so Mixpanel analytics, the daily ping, crash reporting and the yt-proxy tunnel are off/blocked out of the box. Settings toggles are left in place; a user can still turn things back on.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "net.quetta.browser",
+          "name": "Quetta Browser",
+          "description": "Chromium-based browser published by Quetta Networks Limited.",
+          "apkFileType": "APKS_REQUIRED",
+          "appIconColor": null,
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "2.2.7",
+              "versionCodes": {
+                "ARM64_V8A": 1560295,
+                "ARMEABI_V7A": 1560295,
+                "X86_64": 1560295,
+                "X86": 1560295
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Hide ads",
