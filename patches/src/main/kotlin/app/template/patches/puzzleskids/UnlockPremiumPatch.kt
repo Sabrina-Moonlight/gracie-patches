@@ -18,11 +18,9 @@ import java.io.RandomAccessFile
 import java.util.logging.Logger
 
 /**
- * Puzzles Kids v06 — build 500024.
- * - File offsets = VA - 0x4000
- * - LDRB scan uses ALL encodings found for isFullVersion(#0x16)/isAdFree(#0x17)
- * - IsAlreadyGranted return true so IAP restore path unlocks
- * - Kotlin Byte-safe
+ * Puzzles Kids v07 — anti-crash.
+ * v06 RETd Awake/OnEnable/Start of managers → Unity lifecycle NRE → close on launch.
+ * v07: only RET show/click/ad paths; never lifecycle. LDRB scan kept for isFullVersion.
  */
 private val PUZZLES_KIDS = Compatibility(
     name = "Puzzles Kids",
@@ -46,7 +44,6 @@ private fun hexBytes(pattern: String): ByteArray =
         .map { it.toInt(16).toByte() }.toByteArray()
 
 private fun movW(reg: Int): ByteArray {
-    // MOVZ Wd, #1
     val insn = 0x52800020 or (reg and 0x1F)
     return byteArrayOf(
         (insn and 0xff).toByte(),
@@ -57,75 +54,81 @@ private fun movW(reg: Int): ByteArray {
 }
 
 private fun buildScans(): List<Scan> {
+    // Only encodings verified as isFullVersion(0x16)/isAdFree(0x17) loads in game range
     val patterns = listOf(
-        "69 5e 40 39", "2b 59 40 39", "2b 5d 40 39", "6d 59 40 39", "6d 5d 40 39",
-        "08 5d 40 39", "29 59 40 39", "88 5a 40 39", "88 5e 40 39", "68 5e 40 39",
-        "14 59 40 39", "08 59 40 39", "00 58 40 39", "00 59 40 39", "08 58 40 39",
-        "09 59 40 39", "68 5a 40 39", "60 5a 40 39", "28 59 40 39", "20 58 40 39",
-        "20 59 40 39", "28 58 40 39",
+        "08 5d 40 39", // W8 X8 #17
+        "29 59 40 39", // W9 X9 #16
+        "88 5a 40 39", // W8 X20 #16
+        "88 5e 40 39", // W8 X20 #17
+        "68 5e 40 39", // W8 X19 #17
+        "14 59 40 39", // W20 X8 #16
+        "08 59 40 39",
+        "00 59 40 39",
+        "09 59 40 39",
+        "28 59 40 39",
+        "20 59 40 39",
+        "2b 59 40 39",
+        "2b 5d 40 39",
+        "6d 59 40 39",
+        "6d 5d 40 39",
+        "69 5e 40 39",
     )
     return patterns.map { p ->
         val needle = hexBytes(p)
-        val w = ((needle[0].toInt() and 0xff)) or
+        val w = (needle[0].toInt() and 0xff) or
             ((needle[1].toInt() and 0xff) shl 8) or
             ((needle[2].toInt() and 0xff) shl 16) or
             ((needle[3].toInt() and 0xff) shl 24)
-        val rt = w and 0x1F
-        Scan(needle, movW(rt))
+        Scan(needle, movW(w and 0x1F))
     }
 }
 
+/** SAFE gates only: no Awake / OnEnable / controller Start lifecycle. */
 private val GATES = listOf(
+    // locks
     Gate("CloudBurst.LockedClick", 0x10f32f4),
     Gate("TouchColorChange.LockedClick", 0x11279fc),
     Gate("TouchScript.LockedClick", 0x1128348),
     Gate("TouchSound.LockedClick", 0x1128594),
     Gate("TouchSoundAnimals.LockedClick", 0x1128840),
+    // ads show
     Gate("GameManager.ShowInterstitial", 0x10f5ec0),
     Gate("GameManager.ShowBanner", 0x10f68ec),
     Gate("GameManager.ShowUnityAd", 0x1102744),
     Gate("GameManager.ShowUnityBanner", 0x11026a4),
     Gate("AdmobIntegration.ShowBanner", 0x10f09c4),
     Gate("AdmobIntegration.Showinterstitial", 0x10f087c),
+    // IAP open UI (not lifecycle)
     Gate("GameManager.InAppFullVersionClick", 0x1101dc4),
     Gate("GameManager.InAppRemoveAdsClick", 0x1101d14),
     Gate("SceneManagerHome.ShowIAPCanvas", 0x11153a4),
+    // rate us SHOW only (not OnEnable)
     Gate("RateAndReviewManager.ShowIngameReview", 0x10ed160),
     Gate("RateAndReviewManager.ShowIngameReviewPopup", 0x10ed2bc),
-    Gate("RateAndReviewManager.OnEnable", 0x10ed1c4),
-    Gate("RateUsStarClick.Start", 0x1112c3c),
-    Gate("RateUsStarClick.OnEnable", 0x1112c90),
     Gate("RateUsStarClick.ShowStars", 0x1112d4c),
     Gate("SceneManagerHome.ShowRateButton", 0x1114c8c),
     Gate("SceneManagerHome.ShowRateUsCanvas", 0x1114f44),
     Gate("SettingPop.RateUs", 0x1118344),
-    Gate("RateUsPopupUIController.Awake", 0x10ecd2c),
-    Gate("RateUsPopupUIController.OnPreLoadRateUsPage", 0x10ecedc),
+    // more apps SHOW / click only
     Gate("SceneManagerHome.ShowMoreAppsPanel", 0x1114b08),
     Gate("SceneManagerHome.ShowMoreAppsCanvas", 0x110d61c),
     Gate("SceneManagerHome.MoreAppsButtonClick", 0x11151fc),
-    Gate("MoreAppsCanvas.Start", 0x10cd390),
-    Gate("MoreApps.MoreAppsController.Awake", 0x113fbd8),
-    Gate("MoreApps.MoreAppsController.Start", 0x113fcd0),
-    Gate("MoreApps.MoreAppsController.EnableDisablePanel", 0x113fc54),
-    Gate("MoreApps.MoreAppsController.LoadData", 0x113feec),
     Gate("MoreApps.MoreAppsView.SpawnLogo", 0x114068c),
     Gate("MoreApps.MoreAppsView.EnableScrollView", 0x1140ca8),
     Gate("SettingPop.MoreApps", 0x1118238),
+    // in-house SHOW only
     Gate("AdInHouse.ShowInHouseAdCanvas", 0x10eefe4),
     Gate("AdInHouse.LoadAd", 0x10eeed8),
-    Gate("AdInHouseCanvas.Start", 0x10ef914),
     Gate("SceneManagerHome.ShowInhouseAds", 0x11153f8),
     Gate("SceneManagerHome.DownloadInhouseAd", 0x11155bc),
-    Gate("InHouseAds.InHouseAdsManager.LoadInhouseAds", 0x1141284),
     Gate("InHouseAds.InHouseAdsManager.ShowInhouseAds", 0x11414fc),
     Gate("InHouseAds.InHouseAdsManager.InstantiateAdsCanvas", 0x1141688),
-    Gate("InHouseAds.InHouseAdsUIController.Start", 0x1141e18),
     Gate("InHouseAds.InHouseAdsUIController.ShowData", 0x1141840),
+    // IAP ownership (return true) — not RET of void lifecycle
     Gate("GooglePurchase.IsPurchased", 0x21c7810, RETURN_TRUE),
     Gate("Product.get_hasReceipt", 0x2192ac4, RETURN_TRUE),
-    Gate("PurchaserIAP.IsInitialized", 0x110e5cc, RETURN_TRUE),
     Gate("PurchaserIAP.IsAlreadyGranted", 0x110f4b0, RETURN_TRUE),
+    // NOTE: IsInitialized NOT patched — returning true too early can break init order
 )
 
 private fun scanReplace(raf: RandomAccessFile, start: Long, end: Long, needle: ByteArray, repl: ByteArray): Int {
@@ -179,7 +182,7 @@ private val unlockIl2CppNativeInternalPatch = rawResourcePatch {
                 total += hits
             }
             logger.info("isFullVersion/isAdFree sites patched: $total")
-            if (total < 1) throw PatchException("No isFullVersion LDRB sites — wrong lib?")
+            if (total < 1) throw PatchException("No isFullVersion LDRB sites")
 
             val ret = byteArrayOf(0xc0.toByte(), 0x03.toByte(), 0x5f.toByte(), 0xd6.toByte())
             for (g in GATES) {
@@ -245,7 +248,7 @@ private object UnityPlayerActivityOnResumeFingerprint : Fingerprint(
 @Suppress("unused")
 val unlockPremiumPatch = bytecodePatch(
     name = "Unlock premium",
-    description = "v06: correct LDRB encodings for isFullVersion + file offsets + IsAlreadyGranted",
+    description = "v07: unlock + ads; no RET on Awake/OnEnable/Start lifecycle (anti-crash)",
     default = true,
 ) {
     compatibleWith(PUZZLES_KIDS)
