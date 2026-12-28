@@ -1,12 +1,10 @@
-# Quetta Browser patches
+# Quetta + build fix
 
 ## Changes
-- fix Quetta Browser: compila de nuevo (Editor smali + sin Clone duplicado)
-- feat Quetta Browser: Custom setup forzado (refresh, home limpia, privacidad, Brave, filtros)
-- fix Quetta Browser: tracking se escribe en OFF al abrir
+- fix build: plugin app.morphe.patches 2.1.0 → 2.1.2 (2.1.0 no existe en registry)
+- fix build: settings acepta secret GPR_KEY para leer GitHub Packages de MorpheApp
+- fix Quetta: sin CloneAppPatch duplicado; Editor smali escapado
+- feat Quetta: Custom setup + Disable default tracking forzados
 
-## Patches
-- Custom setup — home limpia, refresh, privacidad, Brave, filtros útiles
-- Disable default tracking — analytics y reportes apagados
-
-Usa el "Clone app" universal del repo (all/clone), no uno por app.
+## Si el Actions sigue sin encontrar el plugin
+Añade secret GPR_KEY (PAT con read:packages al registry MorpheApp). Ver release.yml.fragment.md
