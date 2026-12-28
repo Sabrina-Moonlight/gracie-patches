@@ -61,7 +61,14 @@ jobs:
           VERSION: ${{ steps.ver.outputs.version }}
         run: |
           set -e
-          MPP=$(ls patches/build/libs/patches-*.mpp | head -1)
+          # Prefer the real patches MPP, never javadoc/sources
+          MPP=$(ls patches/build/libs/patches-*.mpp 2>/dev/null | grep -v javadoc | grep -v sources | head -1)
+          if [ -z "$MPP" ]; then
+            echo "No patches-*.mpp (non-javadoc) found in patches/build/libs/"
+            ls -la patches/build/libs/ || true
+            exit 1
+          fi
+          echo "Publishing: $MPP"
           gh release create "v$VERSION" "$MPP" --title "v$VERSION" --generate-notes --target "$GITHUB_SHA"
 
       - name: Borrar releases y etiquetas anteriores
