@@ -18,22 +18,8 @@ import java.io.RandomAccessFile
 import java.util.logging.Logger
 
 /**
- * Puzzles Kids v02 — unlock ALL activities (jigsaw + coloring locks) + kill ads /
- * More Apps strip / in-house promo / IAP paywall.
- *
- * Root issues after v01:
- *  - isFullVersion LDRB scan range too narrow / offset drift → locks + shop still show
- *  - LockedClick RET alone does not clear UI locks or coloring pack gates
- *  - Bottom "More Apps AD" strip and shop cart still driven by native show paths
- *
- * v02:
- *  - Wider isFullVersion LDRB→MOV scan (0x0c00000–0x1800000)
- *  - Also patch LDRB W0,[Xn,#0x16] and LDRB W9 variants common for bool fields
- *  - Extra RET: OpenShop / ShowShop / BuyFullVersion / GoToPremium style names
- *    via broader offset list kept from dump + RETURN_TRUE on IsFullVersion/IsAdFree
- *  - Helper writes more PlayerPrefs keys including coloring unlocks
- *
- * Requires full APKS (base + arm64).
+ * Puzzles Kids v03 — offsets from Il2CppDumper on build 500024 (arm64).
+ * GameData.isFullVersion @ 0x16, isAdFree @ 0x17
  */
 private val PUZZLES_KIDS = Compatibility(
     name = "Puzzles Kids",
@@ -53,99 +39,80 @@ private val MOV_W8_1 = hexBytes("28 00 80 52")
 private val MOV_W0_1 = hexBytes("20 00 80 52")
 private val MOV_W9_1 = hexBytes("29 00 80 52")
 
-// LDRB Wt, [Xn, #0x16] patterns (isFullVersion at offset 0x16 on GameData)
-private val LDRB_W8_X8_0x16 = hexBytes("08 59 40 39")
-private val LDRB_W0_X0_0x16 = hexBytes("00 58 40 39")
-private val LDRB_W0_X8_0x16 = hexBytes("00 59 40 39")
-private val LDRB_W8_X0_0x16 = hexBytes("08 58 40 39")
-private val LDRB_W9_X8_0x16 = hexBytes("09 59 40 39")
-private val LDRB_W8_X19_0x16 = hexBytes("68 5a 40 39")
-private val LDRB_W0_X19_0x16 = hexBytes("60 5a 40 39")
-
-private data class Il2CppGate(
-    val label: String,
-    val offset: Long,
-    val replacement: ByteArray,
+private val SCAN = listOf(
+    hexBytes("08 59 40 39") to MOV_W8_1,
+    hexBytes("00 58 40 39") to MOV_W0_1,
+    hexBytes("00 59 40 39") to MOV_W0_1,
+    hexBytes("08 58 40 39") to MOV_W8_1,
+    hexBytes("09 59 40 39") to MOV_W9_1,
+    hexBytes("68 5a 40 39") to MOV_W8_1,
+    hexBytes("60 5a 40 39") to MOV_W0_1,
+    hexBytes("28 59 40 39") to MOV_W8_1,
+    hexBytes("20 58 40 39") to MOV_W0_1,
+    hexBytes("20 59 40 39") to MOV_W0_1,
+    hexBytes("28 58 40 39") to MOV_W8_1,
 )
 
-private data class ScanPatch(
-    val label: String,
-    val needle: ByteArray,
-    val replacement: ByteArray,
-)
+private data class Gate(val label: String, val offset: Long, val repl: ByteArray = RET)
 
-private val IL2CPP_GATES = listOf(
-    // --- Level locks (click on locked item must not open shop) ---
-    Il2CppGate("CloudBurst.LockedClick", 0x10c4b5c, RET),
-    Il2CppGate("TouchColorChange.LockedClick", 0x10f7d64, RET),
-    Il2CppGate("TouchScript.LockedClick", 0x10f86b0, RET),
-    Il2CppGate("TouchSound.LockedClick", 0x10f88fc, RET),
-    Il2CppGate("TouchSoundAnimals.LockedClick", 0x10f8ba8, RET),
-    // --- Ads ---
-    Il2CppGate("GameManager.ShowInterstitial", 0x10c7808, RET),
-    Il2CppGate("GameManager.ShowBanner", 0x10c8238, RET),
-    Il2CppGate("GameManager.RequestInterstitial", 0x10c7944, RET),
-    Il2CppGate("GameManager.ShowUnityBanner", 0x10d39a8, RET),
-    Il2CppGate("GameManager.ShowUnityAd", 0x10d3a48, RET),
-    // --- Rate Us ---
-    Il2CppGate("RateAndReviewManager.ShowIngameReview", 0x10be8f4, RET),
-    Il2CppGate("RateAndReviewManager.ShowIngameReviewPopup", 0x10bea48, RET),
-    Il2CppGate("RateAndReviewManager.OnEnable", 0x10be950, RET),
-    Il2CppGate("RateUsStarClick.Start", 0x10e340c, RET),
-    Il2CppGate("RateUsStarClick.OnEnable", 0x10e3460, RET),
-    Il2CppGate("RateUsStarClick.ShowStars", 0x10e351c, RET),
-    Il2CppGate("SceneManagerHome.ShowRateButton", 0x10e5524, RET),
-    Il2CppGate("SceneManagerHome.ShowRateUsCanvas", 0x10e55a8, RET),
-    Il2CppGate("SettingPop.RateUs", 0x10e880c, RET),
-    // --- More Apps strip / button / panel ---
-    Il2CppGate("SceneManagerHome.ShowMoreAppsPanel", 0x10e51b4, RET),
-    Il2CppGate("SceneManagerHome.ShowMoreAppsCanvas", 0x10de254, RET),
-    Il2CppGate("SceneManagerHome.MoreAppsButtonClick", 0x10e5858, RET),
-    Il2CppGate("SceneManagerHome.ShowInhouseAds", 0x10e5a54, RET),
-    Il2CppGate("SceneManagerHome.DownloadInhouseAd", 0x10e5c18, RET),
-    Il2CppGate("MoreAppsCanvas.Start", 0x109ecd8, RET),
-    Il2CppGate("MoreAppsController.Awake", 0x1106afc, RET),
-    Il2CppGate("MoreAppsController.Start", 0x1106bf4, RET),
-    Il2CppGate("MoreAppsController.EnableDisablePanel", 0x1106b78, RET),
-    Il2CppGate("MoreAppsController.LoadData", 0x1106e10, RET),
-    Il2CppGate("MoreAppsView.SpawnLogo", 0x11075b0, RET),
-    Il2CppGate("MoreAppsView.EnableScrollView", 0x1107bcc, RET),
-    // --- In-house "Try our new Game" ---
-    Il2CppGate("AdInHouse.ShowInHouseAdCanvas", 0x10c0760, RET),
-    Il2CppGate("AdInHouse.LoadAd", 0x10c0654, RET),
-    Il2CppGate("AdInHouseCanvas.Start", 0x10c1090, RET),
-    Il2CppGate("InHouseAdsManager.LoadInhouseAds", 0x1107ee4, RET),
-    Il2CppGate("InHouseAdsManager.ShowInhouseAds", 0x110815c, RET),
-    Il2CppGate("InHouseAdsManager.InstantiateAdsCanvas", 0x11082e8, RET),
-    Il2CppGate("InHouseAdsUIController.Start", 0x1108a78, RET),
-    Il2CppGate("InHouseAdsUIController.ShowData", 0x11084a0, RET),
-    // --- IAP ownership ---
-    Il2CppGate("GooglePurchase.IsPurchased", 0x2159ee0, RETURN_TRUE),
-    Il2CppGate("Product.get_hasReceipt", 0x2125194, RETURN_TRUE),
-    Il2CppGate("PurchaserIAP.IsInitialized", 0x10df2ac, RETURN_TRUE),
-)
-
-private val SCAN_PATCHES = listOf(
-    ScanPatch("LDRB_W8_X8_0x16", LDRB_W8_X8_0x16, MOV_W8_1),
-    ScanPatch("LDRB_W0_X0_0x16", LDRB_W0_X0_0x16, MOV_W0_1),
-    ScanPatch("LDRB_W0_X8_0x16", LDRB_W0_X8_0x16, MOV_W0_1),
-    ScanPatch("LDRB_W8_X0_0x16", LDRB_W8_X0_0x16, MOV_W8_1),
-    ScanPatch("LDRB_W9_X8_0x16", LDRB_W9_X8_0x16, MOV_W9_1),
-    ScanPatch("LDRB_W8_X19_0x16", LDRB_W8_X19_0x16, MOV_W8_1),
-    ScanPatch("LDRB_W0_X19_0x16", LDRB_W0_X19_0x16, MOV_W0_1),
+private val GATES = listOf(
+    Gate("CloudBurst.LockedClick", 0x10f72f4),
+    Gate("TouchColorChange.LockedClick", 0x112b9fc),
+    Gate("TouchScript.LockedClick", 0x112c348),
+    Gate("TouchSound.LockedClick", 0x112c594),
+    Gate("TouchSoundAnimals.LockedClick", 0x112c840),
+    Gate("GameManager.ShowInterstitial", 0x10f9ec0),
+    Gate("GameManager.ShowBanner", 0x10fa8ec),
+    Gate("GameManager.ShowUnityAd", 0x1106744),
+    Gate("GameManager.ShowUnityBanner", 0x11066a4),
+    Gate("AdmobIntegration.ShowBanner", 0x10f49c4),
+    Gate("AdmobIntegration.Showinterstitial", 0x10f487c),
+    Gate("GameManager.InAppFullVersionClick", 0x1105dc4),
+    Gate("GameManager.InAppRemoveAdsClick", 0x1105d14),
+    Gate("IapCanvas.BuyFullVersion", 0x10cd788),
+    Gate("SceneManagerHome.ShowIAPCanvas", 0x11193a4),
+    Gate("RateAndReviewManager.ShowIngameReview", 0x10f1160),
+    Gate("RateAndReviewManager.ShowIngameReviewPopup", 0x10f12bc),
+    Gate("RateAndReviewManager.OnEnable", 0x10f11c4),
+    Gate("RateUsStarClick.Start", 0x1116c3c),
+    Gate("RateUsStarClick.OnEnable", 0x1116c90),
+    Gate("RateUsStarClick.ShowStars", 0x1116d4c),
+    Gate("SceneManagerHome.ShowRateButton", 0x1118c8c),
+    Gate("SceneManagerHome.ShowRateUsCanvas", 0x1118f44),
+    Gate("SettingPop.RateUs", 0x111c344),
+    Gate("RateUsPopupUIController.Awake", 0x10f0d2c),
+    Gate("RateUsPopupUIController.OnPreLoadRateUsPage", 0x10f0edc),
+    Gate("SceneManagerHome.ShowMoreAppsPanel", 0x1118b08),
+    Gate("SceneManagerHome.ShowMoreAppsCanvas", 0x111161c),
+    Gate("SceneManagerHome.MoreAppsButtonClick", 0x11191fc),
+    Gate("MoreAppsCanvas.Start", 0x10d1390),
+    Gate("MoreApps.MoreAppsController.Awake", 0x1143bd8),
+    Gate("MoreApps.MoreAppsController.Start", 0x1143cd0),
+    Gate("MoreApps.MoreAppsController.EnableDisablePanel", 0x1143c54),
+    Gate("MoreApps.MoreAppsController.LoadData", 0x1143eec),
+    Gate("MoreApps.MoreAppsView.SpawnLogo", 0x114468c),
+    Gate("MoreApps.MoreAppsView.EnableScrollView", 0x1144ca8),
+    Gate("SettingPop.MoreApps", 0x111c238),
+    Gate("AdInHouse.ShowInHouseAdCanvas", 0x10f2fe4),
+    Gate("AdInHouse.LoadAd", 0x10f2ed8),
+    Gate("AdInHouseCanvas.Start", 0x10f3914),
+    Gate("SceneManagerHome.ShowInhouseAds", 0x11193f8),
+    Gate("SceneManagerHome.DownloadInhouseAd", 0x11195bc),
+    Gate("InHouseAds.InHouseAdsManager.LoadInhouseAds", 0x1145284),
+    Gate("InHouseAds.InHouseAdsManager.ShowInhouseAds", 0x11454fc),
+    Gate("InHouseAds.InHouseAdsManager.InstantiateAdsCanvas", 0x1145688),
+    Gate("InHouseAds.InHouseAdsUIController.Start", 0x1145e18),
+    Gate("InHouseAds.InHouseAdsUIController.ShowData", 0x1145840),
+    Gate("GooglePurchase.IsPurchased", 0x21cb810, RETURN_TRUE),
+    Gate("Product.get_hasReceipt", 0x2196ac4, RETURN_TRUE),
+    Gate("PurchaserIAP.IsInitialized", 0x11125cc, RETURN_TRUE),
 )
 
 private fun hexBytes(pattern: String): ByteArray =
     pattern.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
         .map { it.toInt(16).toByte() }.toByteArray()
 
-private fun scanAndReplace(
-    raf: RandomAccessFile,
-    start: Long,
-    end: Long,
-    needle: ByteArray,
-    repl: ByteArray,
-): Int {
+private fun scanReplace(raf: RandomAccessFile, start: Long, end: Long, needle: ByteArray, repl: ByteArray): Int {
     var pos = start
     var hits = 0
     val fileLen = raf.length()
@@ -159,10 +126,7 @@ private fun scanAndReplace(
         while (i <= read - needle.size) {
             var match = true
             for (k in needle.indices) {
-                if (buf[i + k] != needle[k]) {
-                    match = false
-                    break
-                }
+                if (buf[i + k] != needle[k]) { match = false; break }
             }
             if (match) {
                 val abs = pos + i
@@ -172,9 +136,7 @@ private fun scanAndReplace(
                     hits++
                 }
                 i += needle.size
-            } else {
-                i++
-            }
+            } else i++
         }
         pos += (read - needle.size + 1).toLong().coerceAtLeast(1)
     }
@@ -186,40 +148,34 @@ private val unlockIl2CppNativeInternalPatch = rawResourcePatch {
         val logger = Logger.getLogger("puzzleskids.il2cpp")
         val target = get(LIB, true)
         if (!target.exists()) {
-            throw PatchException(
-                "$LIB missing. Patch the full APKS (base + arm64), not base.apk alone.",
-            )
+            throw PatchException("$LIB missing — patch full APKS (base + arm64), not base alone")
         }
         RandomAccessFile(target, "rw").use { raf ->
-            // Wider range: game + IAP code can sit outside previous 0x10–0x12M window
             val start = 0x0c00000L
-            val end = 0x1800000L
-            var totalHits = 0
-            for (sp in SCAN_PATCHES) {
-                val hits = scanAndReplace(raf, start, end, sp.needle, sp.replacement)
-                logger.info("${sp.label} hits: $hits")
-                totalHits += hits
+            val end = 0x1300000L
+            var total = 0
+            val seen = mutableSetOf<String>()
+            for ((needle, repl) in SCAN) {
+                val key = needle.joinToString("") { "%02x".format(it) }
+                if (!seen.add(key)) continue
+                val hits = scanReplace(raf, start, end, needle, repl)
+                if (hits > 0) logger.info("scan $key: $hits")
+                total += hits
             }
-            // Second pass on full file for isFullVersion-style loads (slower but catches drift)
-            if (totalHits < 3) {
-                logger.info("low hits; full-file scan for primary LDRB_W8_X8_0x16")
-                totalHits += scanAndReplace(raf, 0L, raf.length(), LDRB_W8_X8_0x16, MOV_W8_1)
+            if (total < 1) {
+                total += scanReplace(raf, 0L, raf.length(), SCAN[0].first, SCAN[0].second)
             }
-            logger.info("isFullVersion-like sites patched total: $totalHits")
-            if (totalHits < 1) {
-                throw PatchException(
-                    "No isFullVersion LDRB sites found in $LIB — wrong split or different build",
-                )
-            }
+            logger.info("isFullVersion/isAdFree LDRB sites patched: $total")
+            if (total < 1) throw PatchException("No isFullVersion LDRB sites found")
 
-            for (gate in IL2CPP_GATES) {
-                if (gate.offset + gate.replacement.size > raf.length()) {
-                    logger.warning("${gate.label}: offset past EOF, skip")
+            for (g in GATES) {
+                if (g.offset + g.repl.size > raf.length()) {
+                    logger.warning("${g.label} past EOF, skip")
                     continue
                 }
-                raf.seek(gate.offset)
-                raf.write(gate.replacement)
-                logger.info("patched ${gate.label} @ 0x${gate.offset.toString(16)}")
+                raf.seek(g.offset)
+                raf.write(g.repl)
+                logger.info("gate ${g.label} @ 0x${g.offset.toString(16)}")
             }
         }
     }
@@ -265,11 +221,10 @@ private object UnityPlayerActivityOnResumeFingerprint : Fingerprint(
 @Suppress("unused")
 val unlockPremiumPatch = bytecodePatch(
     name = "Unlock premium",
-    description = "Unlocks all levels/coloring, hides More Apps / in-house / Rate Us, no ads, kills IAP paywall.",
+    description = "v03 dump 500024: unlock levels/coloring, kill ads/MoreApps/InHouse/RateUs, synthetic IAP.",
     default = true,
 ) {
     compatibleWith(PUZZLES_KIDS)
-
     dependsOn(
         extractApkCertificatePatch,
         spoofFirebaseCertHashPatch,
@@ -277,9 +232,7 @@ val unlockPremiumPatch = bytecodePatch(
         spoofSignatureVerificationPatch,
         unlockIl2CppNativeInternalPatch,
     )
-
     extendWith("extensions/extension.mpe")
-
     execute {
         runCatching {
             QueryPurchasesResponseFingerprint.method.addInstructions(
