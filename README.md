@@ -3,7 +3,7 @@
 Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 <!-- PATCHES_START -->
-> **[v1.1.1](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.1.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;19 patches total
+> **[v1.1.0](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.1.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;19 patches total
 <details open>
 <summary>🌸 Quetta Browser&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
@@ -17,7 +17,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 | 🌷&nbsp;Patch | 💐&nbsp;Description | 🪻&nbsp;Options |
 |----------|----------------|-----------|
-| [Disable default tracking](#disable-default-tracking) | Forces Mixpanel analytics, daily ping, crash reporting and the yt-proxy tunnel off by default, and keeps Setup / Help improve Quetta toggles visually OFF even when prefs were previously enabled. |  |
+| [Disable default tracking](#disable-default-tracking) | Turns off analytics, crash reports and related data sharing by default, and keeps the Setup and Help improve switches off. |  |
 
 </details>
 
@@ -251,7 +251,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 | 🌷&nbsp;Patch | 💐&nbsp;Description | 🪻&nbsp;Options |
 |----------|----------------|-----------|
-| [Clone app](#clone-app) | Installs the app as a numbered clone.Pick a clone number (1–50). Each number is a different package (app.clone1, app.clone2…). On update, re-apply the same number on each clone. | • Clone number<br>• Custom package (optional)<br>• Update permissions<br>• Update providers |
+| [Clone app](#clone-app) | Installs a second copy of the app with its own data.Pick a clone number (1–50). Each number is a different package (app.clone1, app.clone2…). On update, re-apply the same number on each clone. | • Clone number<br>• Custom package (optional)<br>• Update permissions<br>• Update providers |
 | [Randomize device identity](#randomize-device-identity) | Gives each clone a random device identity.each time the patch is applied. Useful so every clone has a different identity. |  |
 | [Request unrestricted battery](#request-unrestricted-battery) | Asks for unrestricted battery when the app starts. |  |
 

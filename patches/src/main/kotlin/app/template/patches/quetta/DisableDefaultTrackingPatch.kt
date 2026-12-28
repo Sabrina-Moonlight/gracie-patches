@@ -16,18 +16,14 @@ import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 /**
- * Quetta Browser — Disable default tracking (forced UI off)
+ * Quetta Browser — privacy defaults + setup/help toggles off
  *
- * Forces Setup + Help improve Quetta toggles OFF and flips shipped defaults
- * so Mixpanel / daily ping / crash reporting stay disabled and yt-proxy is
- * blocked. UI may stay non-functional for re-enabling those features.
- *
- * A) Lft;->a (base) — shared const/4 v2, 0x1 for
- *    cloak_report_{crash,daily,analytics}_enable → 0x0
- * B) Lmdq;->b (split_chrome) — cloak_block_yt_proxy default 0x0 → 0x1 (blocked)
- * C) Lrm5;->a — welcome selected-view const/4 after analytics key → 0x0
- * D) Luc5;->u1 — Help improve page shared const/4 v4, 0x1 → 0x0
- * E) Lx7o;->f — setup/services sheet shared const/4 v11, 0x1 → 0x0
+ * A) Lft;->a — shared const/4 default for crash/daily/analytics → 0
+ * B) Lwn1;->b — crash-enable getBoolean default → 0 (welcome left check)
+ * C) Lmdq;->b — yt-proxy blocked by default
+ * D) Lrm5;->a — welcome analytics selected-state default → 0
+ * E) Luc5;->u1 — Help improve shared const true → 0
+ * F) Lx7o;->f — setup sheet shared const true → 0
  */
 private val QUETTA_BROWSER = Compatibility(
     packageName = "net.quetta.browser",
@@ -47,6 +43,14 @@ private val ftReportFlagsFingerprint = Fingerprint(
         "cloak_report_daily_enable",
         "cloak_report_analytics_enable",
     ),
+)
+
+private val wn1CrashDefaultFingerprint = Fingerprint(
+    definingClass = "Lwn1;",
+    name = "b",
+    returnType = "Z",
+    parameters = listOf("Landroid/content/Context;"),
+    strings = listOf("cloak_report_crash_enable"),
 )
 
 private val mdqYtProxyGateFingerprint = Fingerprint(
@@ -136,15 +140,14 @@ private fun List<BuilderInstruction>.firstConstTrueForRegister(register: Int): I
 @Suppress("unused")
 val quettaDisableDefaultTrackingPatch = bytecodePatch(
     name = "Disable default tracking",
-    description = "Forces Mixpanel analytics, daily ping, crash reporting and the " +
-        "yt-proxy tunnel off by default, and keeps Setup / Help improve Quetta " +
-        "toggles visually OFF even when prefs were previously enabled.",
+    description = "Turns off analytics, crash reports and related data sharing by default, " +
+        "and keeps the Setup and Help improve switches off.",
     default = true,
 ) {
     compatibleWith(QUETTA_BROWSER)
 
     execute {
-        // A) Base report-flag defaults — shared const/4 v2, 0x1 after crash key
+        // A) Base report-flag defaults — shared const/4 after crash key
         ftReportFlagsFingerprint.method.apply {
             val defaultIndex = instructions.defaultValueIndexAfterKey("cloak_report_crash_enable")
             if (defaultIndex == -1) {
@@ -158,7 +161,21 @@ val quettaDisableDefaultTrackingPatch = bytecodePatch(
             replaceInstruction(defaultIndex, "const/4 v$register, 0x0")
         }
 
-        // B) yt-proxy blocked by default (false → true)
+        // B) wn1.b — crash toggle default used by welcome left check (Diagnostic Data)
+        wn1CrashDefaultFingerprint.method.apply {
+            val defaultIndex = instructions.defaultValueIndexAfterKey("cloak_report_crash_enable")
+            if (defaultIndex == -1) {
+                throw PatchException("cloak_report_crash_enable key not found in Lwn1;->b")
+            }
+            val ins = instructions[defaultIndex]
+            if (ins.opcode != Opcode.CONST_4) {
+                throw PatchException("expected const/4 after cloak_report_crash_enable in Lwn1;->b")
+            }
+            val register = (ins as OneRegisterInstruction).registerA
+            replaceInstruction(defaultIndex, "const/4 v$register, 0x0")
+        }
+
+        // C) yt-proxy blocked by default
         mdqYtProxyGateFingerprint.method.apply {
             val defaultIndex = instructions.defaultValueIndexAfterKey("cloak_block_yt_proxy")
             if (defaultIndex == -1) {
@@ -168,7 +185,7 @@ val quettaDisableDefaultTrackingPatch = bytecodePatch(
             replaceInstruction(defaultIndex, "const/4 v$register, 0x1")
         }
 
-        // C) Welcome / setup selected views
+        // D) Welcome analytics selected view
         rm5WelcomeFlagsFingerprint.method.apply {
             val idx = instructions.constTrueNearKey("cloak_report_analytics_enable")
             if (idx == -1) {
@@ -178,7 +195,7 @@ val quettaDisableDefaultTrackingPatch = bytecodePatch(
             replaceInstruction(idx, "const/4 v$register, 0x0")
         }
 
-        // D) Help improve Quetta — shared v4 true used as getBoolean default
+        // E) Help improve Quetta page
         uc5HelpImproveFingerprint.method.apply {
             val idx = instructions.firstConstTrueForRegister(4)
             if (idx == -1) {
@@ -187,7 +204,7 @@ val quettaDisableDefaultTrackingPatch = bytecodePatch(
             replaceInstruction(idx, "const/4 v4, 0x0")
         }
 
-        // E) Setup / services sheet — shared v11 true used as getBoolean default
+        // F) Setup / services sheet
         x7oSetupSheetFingerprint.method.apply {
             val idx = instructions.firstConstTrueForRegister(11)
             if (idx == -1) {
