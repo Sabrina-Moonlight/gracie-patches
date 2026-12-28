@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-28T21:13:34",
-  "description": "## [1.1.6](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.1.5...v1.1.6) (2026-12-28)\n\n### Features\n\n* **Themezy:** Unlock icons, widgets and wallpapers. Hide ads.",
-  "download_url": "https://github.com/Sabrina-Moonlight/gracie-patches/releases/download/v1.1.6/patches-1.1.6.mpp",
+  "created_at": "2026-12-28T21:16:18",
+  "description": "## [1.2.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.1.6...v1.2.0) (2026-12-28)\n\n### ✨ New Features\n\n* update patches from uploaded ZIP ([bf79898](https://github.com/Sabrina-Moonlight/gracie-patches/commit/bf798986bad36c6cdfda1c7637337309f8115a59))",
+  "download_url": "https://github.com/Sabrina-Moonlight/gracie-patches/releases/download/v1.2.0/patches-1.2.0.mpp",
   "signature_download_url": "",
-  "version": "1.1.6"
+  "version": "1.2.0"
 }
