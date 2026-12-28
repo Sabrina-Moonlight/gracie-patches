@@ -1,7 +1,6 @@
 group = "app.template"
 
 patches {
-    // TODO: Update this section with your project details.
     about {
         name = "Gracie's Patches"
         description = "Patches for apps I like"
@@ -13,26 +12,25 @@ patches {
     }
 }
 
-// Separate configuration so gson is available at runtime for the
-// generatePatchesList task but never bundled into the APK.
-val patchListGeneratorClasspath = configurations.create("patchListGeneratorClasspath")
+val patchListGeneratorClasspath: Configuration by configurations.creating
 
 dependencies {
     compileOnly(libs.gson)
+    implementation(libs.morphe.patches.library)
     patchListGeneratorClasspath(libs.gson)
 }
 
 tasks {
+    // Without buildAndroid the MPP only has JVM .class files; Morphe needs DEX.
+    build { dependsOn("buildAndroid") }
+
     register<JavaExec>("generatePatchesList") {
         description = "Build patch with patch list"
-
         dependsOn(build)
-
         classpath = sourceSets["main"].runtimeClasspath + patchListGeneratorClasspath
         mainClass.set("util.PatchListGeneratorKt")
     }
 
-    // Used by gradle-semantic-release-plugin.
     publish {
         dependsOn("generatePatchesList")
     }

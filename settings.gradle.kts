@@ -4,20 +4,49 @@ pluginManagement {
     repositories {
         gradlePluginPortal()
         google()
-        mavenCentral()
+        maven {
+            name = "GitHubPackages"
+            url = uri("https://maven.pkg.github.com/MorpheApp/registry")
+            credentials {
+                username = providers.gradleProperty("gpr.user").orNull
+                    ?: System.getenv("GITHUB_ACTOR")
+                    ?: "gpr"
+                password = providers.gradleProperty("gpr.key").orNull
+                    ?: System.getenv("GPR_KEY")
+                    ?: System.getenv("GITHUB_TOKEN")
+            }
+        }
         maven { url = uri("https://jitpack.io") }
     }
 }
 
 plugins {
-    id("software.morphe.patches") version "2.3.1"
+    id("app.morphe.patches") version "2.1.2"
 }
 
 dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
     repositories {
         mavenCentral()
         google()
+        maven {
+            name = "GitHubPackages"
+            url = uri("https://maven.pkg.github.com/MorpheApp/registry")
+            credentials {
+                username = providers.gradleProperty("gpr.user").orNull
+                    ?: System.getenv("GITHUB_ACTOR")
+                    ?: "gpr"
+                password = providers.gradleProperty("gpr.key").orNull
+                    ?: System.getenv("GPR_KEY")
+                    ?: System.getenv("GITHUB_TOKEN")
+            }
+        }
         maven { url = uri("https://jitpack.io") }
+    }
+}
+
+configure<app.morphe.patches.gradle.SettingsExtension> {
+    patchesProjectPath = ":patches"
+    extensions {
+        projectsPath = ":extensions"
     }
 }

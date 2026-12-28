@@ -1,9 +1,13 @@
 [versions]
-morphe-patcher = "2.9.2"
-morphe-patches-library = "2.4.1"
+morphe-patcher = "2.6.0"
+morphe-patches-library = "2.3.1"
+#noinspection GradleDependency
+smali = "5a5249e22f"
 gson = "2.15.0"
 
 [libraries]
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
-morphe-patcher = { module = "io.github.morpheapp:morphe-patcher", version.ref = "morphe-patcher" }
-morphe-patches-library = { module = "io.github.morpheapp:morphe-patches-library", version.ref = "morphe-patches-library" }
+morphe-patches-library = { module = "app.morphe:morphe-patches-library", version.ref = "morphe-patches-library" }
+# Gradle plugins adds the dependency during build; listed for dependabot.
+#noinspection UnusedVersionCatalogEntry
+morphe-patcher = { module = "app.morphe:morphe-patcher", version.ref = "morphe-patcher" }
