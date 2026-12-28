@@ -3,8 +3,26 @@
 Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 <!-- PATCHES_START -->
-> **[v1.0.113](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.0.113)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;20 patches total
-<details open>
+> **[v1.0.114](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.0.114)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;21 patches total
+<details>
+<summary>🌸 Pixels&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
+<br>
+
+**Package name:** `com.tribalfs.pixels`
+
+**🌻 Supported versions:**
+
+| 4.42 |
+| :---: |
+
+| 🌷&nbsp;Patch | 💐&nbsp;Description | 🪻&nbsp;Options |
+|----------|----------------|-----------|
+| [Disable PairIP license shutdown](#disable-pairip-license-shutdown) | Stops PairIP checkLicense and the delayed System.exit that closes the app after sideload. |  |
+| [Unlock premium and hide ads](#unlock-premium-and-hide-ads) | Disables PairIP shutdown, forces purchases owned, skips ads without black placeholders. |  |
+
+</details>
+
+<details>
 <summary>🌸 Quetta Browser&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -21,7 +39,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details open>
+<details>
 <summary>🌸 Quick Settings&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -38,7 +56,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details open>
+<details>
 <summary>🌸 Orientation Control&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -55,7 +73,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details open>
+<details>
 <summary>🌸 Themezy&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
 <br>
 
@@ -73,7 +91,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details open>
+<details>
 <summary>🌸 Fun For Toddlers&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -90,7 +108,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details open>
+<details>
 <summary>🌸 Puzzle For Children&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -102,7 +120,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details open>
+<details>
 <summary>🌸 Aesthetic Widgets&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -119,7 +137,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details open>
+<details>
 <summary>🌸 Glassix: Glass Widgets & Theme&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -136,7 +154,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details open>
+<details>
 <summary>🌸 Glass Widgets&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -153,7 +171,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details open>
+<details>
 <summary>🌸 Kids Learning Games&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -170,7 +188,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details open>
+<details>
 <summary>🌸 Minimal Widgets&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -187,7 +205,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details open>
+<details>
 <summary>🌸 Puzzles Kids&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -199,24 +217,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details open>
-<summary>🌸 Pixels&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
-<br>
-
-**Package name:** `com.tribalfs.pixels`
-
-**🌻 Supported versions:**
-
-| 4.42 |
-| :---: |
-
-| 🌷&nbsp;Patch | 💐&nbsp;Description | 🪻&nbsp;Options |
-|----------|----------------|-----------|
-| [Unlock premium and hide ads](#unlock-premium-and-hide-ads) | Forces Play Billing purchases to look owned, skips ad init, and avoids banner placeholders. |  |
-
-</details>
-
-<details open>
+<details>
 <summary>🌸 Screen Recording App&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -233,7 +234,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details open>
+<details>
 <summary>🌸 Hamster Escape&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -245,7 +246,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details open>
+<details>
 <summary>🌸 Kids doctor games&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -262,7 +263,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details open>
+<details>
 <summary>🌼 Universal&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
 <br>
 
