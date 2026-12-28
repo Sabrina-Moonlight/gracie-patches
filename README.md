@@ -3,7 +3,7 @@
 Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 <!-- PATCHES_START -->
-> **[v1.1.0](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.1.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;19 patches total
+> **[v1.1.1](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.1.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;19 patches total
 <details open>
 <summary>🌸 Quetta Browser&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
@@ -17,7 +17,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 | 🌷&nbsp;Patch | 💐&nbsp;Description | 🪻&nbsp;Options |
 |----------|----------------|-----------|
-| [Disable default tracking](#disable-default-tracking) | Flips the shipped defaults so Mixpanel analytics, the daily ping, crash reporting and the yt-proxy tunnel are off/blocked out of the box. Settings toggles are left in place; a user can still turn things back on. |  |
+| [Disable default tracking](#disable-default-tracking) | Forces Mixpanel analytics, daily ping, crash reporting and the yt-proxy tunnel off by default, and keeps Setup / Help improve Quetta toggles visually OFF even when prefs were previously enabled. |  |
 
 </details>
 

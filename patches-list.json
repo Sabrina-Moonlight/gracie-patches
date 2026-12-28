@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "patches": [
     {
       "name": "Clone app",
@@ -100,7 +100,7 @@
     },
     {
       "name": "Disable default tracking",
-      "description": "Flips the shipped defaults so Mixpanel analytics, the daily ping, crash reporting and the yt-proxy tunnel are off/blocked out of the box. Settings toggles are left in place; a user can still turn things back on.",
+      "description": "Forces Mixpanel analytics, daily ping, crash reporting and the yt-proxy tunnel off by default, and keeps Setup / Help improve Quetta toggles visually OFF even when prefs were previously enabled.",
       "default": true,
       "category": null,
       "compatiblePackages": [
