@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.119",
+  "version": "1.0.120",
   "patches": [
     {
       "name": "Clone app",
@@ -496,7 +496,7 @@
     },
     {
       "name": "Unlock premium",
-      "description": "v04 file-offset fixed (VA-0x4000): unlock + no ads, no crash from wrong writes.",
+      "description": "v06: correct LDRB encodings for isFullVersion + file offsets + IsAlreadyGranted",
       "default": true,
       "category": null,
       "compatiblePackages": [
