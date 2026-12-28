@@ -3,8 +3,8 @@
 Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 <!-- PATCHES_START -->
-> **[v1.0.123](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.0.123)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;19 patches total
-<details>
+> **[v1.1.0](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.1.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;19 patches total
+<details open>
 <summary>🌸 Quetta Browser&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -21,7 +21,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details>
+<details open>
 <summary>🌸 Quick Settings&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -38,7 +38,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details>
+<details open>
 <summary>🌸 Orientation Control&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -55,7 +55,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details>
+<details open>
 <summary>🌸 Themezy&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
 <br>
 
@@ -73,7 +73,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details>
+<details open>
 <summary>🌸 Fun For Toddlers&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -90,7 +90,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details>
+<details open>
 <summary>🌸 Puzzle For Children&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -102,7 +102,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details>
+<details open>
 <summary>🌸 Aesthetic Widgets&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -119,7 +119,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details>
+<details open>
 <summary>🌸 Glassix: Glass Widgets & Theme&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -136,7 +136,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details>
+<details open>
 <summary>🌸 Glass Widgets&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -153,7 +153,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details>
+<details open>
 <summary>🌸 Kids Learning Games&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -170,7 +170,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details>
+<details open>
 <summary>🌸 Minimal Widgets&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -187,7 +187,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details>
+<details open>
 <summary>🌸 Puzzles Kids&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -199,7 +199,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details>
+<details open>
 <summary>🌸 Screen Recording App&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -216,7 +216,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details>
+<details open>
 <summary>🌸 Hamster Escape&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -228,7 +228,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details>
+<details open>
 <summary>🌸 Kids doctor games&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -245,7 +245,7 @@ Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 </details>
 
-<details>
+<details open>
 <summary>🌼 Universal&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
 <br>
 
