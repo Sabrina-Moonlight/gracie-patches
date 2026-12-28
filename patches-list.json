@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.117",
+  "version": "1.0.118",
   "patches": [
     {
       "name": "Clone app",
@@ -496,7 +496,7 @@
     },
     {
       "name": "Unlock premium",
-      "description": "Unlocks all levels/coloring, hides More Apps / in-house / Rate Us, no ads, kills IAP paywall.",
+      "description": "v03 dump 500024: unlock levels/coloring, kill ads/MoreApps/InHouse/RateUs, synthetic IAP.",
       "default": true,
       "category": null,
       "compatiblePackages": [
