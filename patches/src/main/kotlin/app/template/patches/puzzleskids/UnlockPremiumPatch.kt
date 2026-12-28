@@ -18,9 +18,8 @@ import java.io.RandomAccessFile
 import java.util.logging.Logger
 
 /**
- * Puzzles Kids v07 — anti-crash.
- * v06 RETd Awake/OnEnable/Start of managers → Unity lifecycle NRE → close on launch.
- * v07: only RET show/click/ad paths; never lifecycle. LDRB scan kept for isFullVersion.
+ * Puzzles Kids v09 — exact field sites + global LDRB scan + safe show/click RET.
+ * No lifecycle RET. Soft helper.
  */
 private val PUZZLES_KIDS = Compatibility(
     name = "Puzzles Kids",
@@ -36,8 +35,7 @@ private const val HELPER = "Lapp/template/extension/shared/PuzzlesKidsUnlockHelp
 private val RET = hexBytes("c0 03 5f d6")
 private val RETURN_TRUE = hexBytes("20 00 80 52 c0 03 5f d6")
 
-private data class Scan(val needle: ByteArray, val repl: ByteArray)
-private data class Gate(val label: String, val fileOffset: Long, val repl: ByteArray = RET)
+private data class Site(val label: String, val fileOffset: Long, val repl: ByteArray)
 
 private fun hexBytes(pattern: String): ByteArray =
     pattern.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
@@ -53,114 +51,64 @@ private fun movW(reg: Int): ByteArray {
     )
 }
 
-private fun buildScans(): List<Scan> {
-    // Only encodings verified as isFullVersion(0x16)/isAdFree(0x17) loads in game range
-    val patterns = listOf(
-        "08 5d 40 39", // W8 X8 #17
-        "29 59 40 39", // W9 X9 #16
-        "88 5a 40 39", // W8 X20 #16
-        "88 5e 40 39", // W8 X20 #17
-        "68 5e 40 39", // W8 X19 #17
-        "14 59 40 39", // W20 X8 #16
-        "08 59 40 39",
-        "00 59 40 39",
-        "09 59 40 39",
-        "28 59 40 39",
-        "20 59 40 39",
-        "2b 59 40 39",
-        "2b 5d 40 39",
-        "6d 59 40 39",
-        "6d 5d 40 39",
-        "69 5e 40 39",
-    )
-    return patterns.map { p ->
-        val needle = hexBytes(p)
-        val w = (needle[0].toInt() and 0xff) or
-            ((needle[1].toInt() and 0xff) shl 8) or
-            ((needle[2].toInt() and 0xff) shl 16) or
-            ((needle[3].toInt() and 0xff) shl 24)
-        Scan(needle, movW(w and 0x1F))
-    }
-}
-
-/** SAFE gates only: no Awake / OnEnable / controller Start lifecycle. */
-private val GATES = listOf(
-    // locks
-    Gate("CloudBurst.LockedClick", 0x10f32f4),
-    Gate("TouchColorChange.LockedClick", 0x11279fc),
-    Gate("TouchScript.LockedClick", 0x1128348),
-    Gate("TouchSound.LockedClick", 0x1128594),
-    Gate("TouchSoundAnimals.LockedClick", 0x1128840),
-    // ads show
-    Gate("GameManager.ShowInterstitial", 0x10f5ec0),
-    Gate("GameManager.ShowBanner", 0x10f68ec),
-    Gate("GameManager.ShowUnityAd", 0x1102744),
-    Gate("GameManager.ShowUnityBanner", 0x11026a4),
-    Gate("AdmobIntegration.ShowBanner", 0x10f09c4),
-    Gate("AdmobIntegration.Showinterstitial", 0x10f087c),
-    // IAP open UI (not lifecycle)
-    Gate("GameManager.InAppFullVersionClick", 0x1101dc4),
-    Gate("GameManager.InAppRemoveAdsClick", 0x1101d14),
-    Gate("SceneManagerHome.ShowIAPCanvas", 0x11153a4),
-    // rate us SHOW only (not OnEnable)
-    Gate("RateAndReviewManager.ShowIngameReview", 0x10ed160),
-    Gate("RateAndReviewManager.ShowIngameReviewPopup", 0x10ed2bc),
-    Gate("RateUsStarClick.ShowStars", 0x1112d4c),
-    Gate("SceneManagerHome.ShowRateButton", 0x1114c8c),
-    Gate("SceneManagerHome.ShowRateUsCanvas", 0x1114f44),
-    Gate("SettingPop.RateUs", 0x1118344),
-    // more apps SHOW / click only
-    Gate("SceneManagerHome.ShowMoreAppsPanel", 0x1114b08),
-    Gate("SceneManagerHome.ShowMoreAppsCanvas", 0x110d61c),
-    Gate("SceneManagerHome.MoreAppsButtonClick", 0x11151fc),
-    Gate("MoreApps.MoreAppsView.SpawnLogo", 0x114068c),
-    Gate("MoreApps.MoreAppsView.EnableScrollView", 0x1140ca8),
-    Gate("SettingPop.MoreApps", 0x1118238),
-    // in-house SHOW only
-    Gate("AdInHouse.ShowInHouseAdCanvas", 0x10eefe4),
-    Gate("AdInHouse.LoadAd", 0x10eeed8),
-    Gate("SceneManagerHome.ShowInhouseAds", 0x11153f8),
-    Gate("SceneManagerHome.DownloadInhouseAd", 0x11155bc),
-    Gate("InHouseAds.InHouseAdsManager.ShowInhouseAds", 0x11414fc),
-    Gate("InHouseAds.InHouseAdsManager.InstantiateAdsCanvas", 0x1141688),
-    Gate("InHouseAds.InHouseAdsUIController.ShowData", 0x1141840),
-    // IAP ownership (return true) — not RET of void lifecycle
-    Gate("GooglePurchase.IsPurchased", 0x21c7810, RETURN_TRUE),
-    Gate("Product.get_hasReceipt", 0x2192ac4, RETURN_TRUE),
-    Gate("PurchaserIAP.IsAlreadyGranted", 0x110f4b0, RETURN_TRUE),
-    // NOTE: IsInitialized NOT patched — returning true too early can break init order
+private val FIELD_SITES = listOf(
+    Site("MenuLoad.isFullVersion", 0x10edc14, movW(9)),
+    Site("GameManagerIAP.isFullVersion", 0x1101e04, movW(8)),
+    Site("Purchaser.isAdFree_a", 0x110f540, movW(8)),
+    Site("Purchaser.isFullVersion_b", 0x110f5ac, movW(8)),
+    Site("Purchaser.isAdFree_c", 0x110f87c, movW(8)),
+    Site("Purchaser.isFullVersion_d", 0x110fc9c, movW(9)),
+    Site("Purchaser.isFullVersion_e", 0x1110dc8, movW(9)),
+    Site("Purchaser.isFullVersion_f", 0x1111a74, movW(9)),
 )
 
-private fun scanReplace(raf: RandomAccessFile, start: Long, end: Long, needle: ByteArray, repl: ByteArray): Int {
-    var pos = start
-    var hits = 0
-    val fileLen = raf.length()
-    val bufSize = 0x10000
-    val buf = ByteArray(bufSize + needle.size)
-    while (pos < end && pos < fileLen) {
-        raf.seek(pos)
-        val read = raf.read(buf)
-        if (read < needle.size) break
-        var i = 0
-        while (i <= read - needle.size) {
-            var match = true
-            for (k in needle.indices) {
-                if (buf[i + k] != needle[k]) { match = false; break }
-            }
-            if (match) {
-                val abs = pos + i
-                if (abs in start until end) {
-                    raf.seek(abs)
-                    raf.write(repl)
-                    hits++
-                }
-                i += needle.size
-            } else i++
-        }
-        pos += (read - needle.size + 1).toLong().coerceAtLeast(1)
-    }
-    return hits
-}
+private val EXPECTED = mapOf(
+    0x10edc14L to "29594039",
+    0x1101e04L to "885a4039",
+    0x110f540L to "885e4039",
+    0x110f5acL to "885a4039",
+    0x110f87cL to "685e4039",
+    0x110fc9cL to "29594039",
+    0x1110dc8L to "29594039",
+    0x1111a74L to "29594039",
+)
+
+private val GATES = listOf(
+    Site("CloudBurst.LockedClick", 0x10f32f4, RET),
+    Site("TouchColorChange.LockedClick", 0x11279fc, RET),
+    Site("TouchScript.LockedClick", 0x1128348, RET),
+    Site("TouchSound.LockedClick", 0x1128594, RET),
+    Site("TouchSoundAnimals.LockedClick", 0x1128840, RET),
+    Site("GameManager.ShowInterstitial", 0x10f5ec0, RET),
+    Site("GameManager.ShowBanner", 0x10f68ec, RET),
+    Site("GameManager.ShowUnityAd", 0x1102744, RET),
+    Site("GameManager.ShowUnityBanner", 0x11026a4, RET),
+    Site("AdmobIntegration.ShowBanner", 0x10f09c4, RET),
+    Site("AdmobIntegration.Showinterstitial", 0x10f087c, RET),
+    Site("GameManager.InAppFullVersionClick", 0x1101dc4, RET),
+    Site("GameManager.InAppRemoveAdsClick", 0x1101d14, RET),
+    Site("SceneManagerHome.ShowIAPCanvas", 0x11153a4, RET),
+    Site("SceneManagerHome.ShowMoreAppsPanel", 0x1114b08, RET),
+    Site("SceneManagerHome.ShowMoreAppsCanvas", 0x110d61c, RET),
+    Site("SceneManagerHome.MoreAppsButtonClick", 0x11151fc, RET),
+    Site("SceneManagerHome.ShowInhouseAds", 0x11153f8, RET),
+    Site("AdInHouse.ShowInHouseAdCanvas", 0x10eefe4, RET),
+    Site("RateAndReviewManager.ShowIngameReview", 0x10ed160, RET),
+    Site("RateAndReviewManager.ShowIngameReviewPopup", 0x10ed2bc, RET),
+    Site("SceneManagerHome.ShowRateUsCanvas", 0x1114f44, RET),
+    Site("GooglePurchase.IsPurchased", 0x21c7810, RETURN_TRUE),
+    Site("Product.get_hasReceipt", 0x2192ac4, RETURN_TRUE),
+    Site("PurchaserIAP.IsAlreadyGranted", 0x110f4b0, RETURN_TRUE),
+)
+
+private val SCAN_PATTERNS = listOf(
+    "08 5d 40 39", "29 59 40 39", "88 5a 40 39", "88 5e 40 39",
+    "68 5e 40 39", "14 59 40 39", "08 59 40 39", "00 59 40 39",
+    "09 59 40 39", "28 59 40 39", "20 59 40 39", "2b 59 40 39",
+    "2b 5d 40 39", "6d 59 40 39", "6d 5d 40 39", "69 5e 40 39",
+    "08 58 40 39", "00 58 40 39", "28 58 40 39", "20 58 40 39",
+    "68 5a 40 39", "60 5a 40 39",
+)
 
 private val unlockIl2CppNativeInternalPatch = rawResourcePatch {
     execute {
@@ -170,39 +118,84 @@ private val unlockIl2CppNativeInternalPatch = rawResourcePatch {
             throw PatchException("$LIB missing — full APKS required")
         }
         RandomAccessFile(target, "rw").use { raf ->
-            val start = 0x0c00000L
-            val end = 0x1300000L
-            var total = 0
-            val seen = mutableSetOf<String>()
-            for (sc in buildScans()) {
-                val key = sc.needle.joinToString("") { "%02x".format(it) }
-                if (!seen.add(key)) continue
-                val hits = scanReplace(raf, start, end, sc.needle, sc.repl)
-                if (hits > 0) logger.info("LDRB $key -> MOV: $hits")
-                total += hits
+            var fields = 0
+            for (s in FIELD_SITES) {
+                if (s.fileOffset + 4 > raf.length()) continue
+                raf.seek(s.fileOffset)
+                val head = ByteArray(4)
+                raf.readFully(head)
+                val got = head.joinToString("") { "%02x".format(it) }
+                val expect = EXPECTED[s.fileOffset]
+                if (expect != null && got != expect) {
+                    logger.warning("${s.label}: expected $expect got $got — skip")
+                    continue
+                }
+                raf.seek(s.fileOffset)
+                raf.write(s.repl)
+                fields++
+                logger.info("field ${s.label}")
             }
-            logger.info("isFullVersion/isAdFree sites patched: $total")
-            if (total < 1) throw PatchException("No isFullVersion LDRB sites")
+            logger.info("field sites: $fields")
+            if (fields < 1) throw PatchException("No field sites matched")
+
+            // GLOBAL LDRB scan in game range
+            var scanHits = 0
+            val scanStart = 0x0c00000L
+            val scanEnd = 0x1300000L
+            val seen = mutableSetOf<String>()
+            for (pat in SCAN_PATTERNS) {
+                if (!seen.add(pat)) continue
+                val needle = hexBytes(pat)
+                val w = (needle[0].toInt() and 0xff) or
+                    ((needle[1].toInt() and 0xff) shl 8) or
+                    ((needle[2].toInt() and 0xff) shl 16) or
+                    ((needle[3].toInt() and 0xff) shl 24)
+                val repl = movW(w and 0x1F)
+                var pos = scanStart
+                val bufSize = 0x10000
+                val buf = ByteArray(bufSize + 4)
+                while (pos < scanEnd && pos < raf.length()) {
+                    raf.seek(pos)
+                    val read = raf.read(buf)
+                    if (read < 4) break
+                    var i = 0
+                    while (i <= read - 4) {
+                        if (buf[i] == needle[0] && buf[i + 1] == needle[1] &&
+                            buf[i + 2] == needle[2] && buf[i + 3] == needle[3]
+                        ) {
+                            val abs = pos + i
+                            if (abs in scanStart until scanEnd) {
+                                raf.seek(abs)
+                                raf.write(repl)
+                                scanHits++
+                            }
+                            i += 4
+                        } else {
+                            i++
+                        }
+                    }
+                    pos += (read - 3).toLong().coerceAtLeast(1)
+                }
+            }
+            logger.info("global LDRB scan hits: $scanHits")
 
             val ret = byteArrayOf(0xc0.toByte(), 0x03.toByte(), 0x5f.toByte(), 0xd6.toByte())
             for (g in GATES) {
-                if (g.fileOffset + g.repl.size > raf.length()) {
-                    logger.warning("${g.label} past EOF, skip")
-                    continue
-                }
+                if (g.fileOffset + g.repl.size > raf.length()) continue
                 raf.seek(g.fileOffset)
                 val head = ByteArray(4)
                 raf.readFully(head)
-                val isRet = head.contentEquals(ret)
                 val b3 = head[3].toInt() and 0xff
-                val looksCode = b3 in listOf(0xa9, 0xd1, 0xd6, 0xaa, 0xb4, 0x94, 0x14, 0xf8, 0xf9, 0xb9, 0x6d) || isRet
-                if (!looksCode) {
-                    logger.warning("${g.label} bad prolog, skip")
+                val ok = b3 in listOf(0xa9, 0xd1, 0xd6, 0xaa, 0xb4, 0xf8, 0xf9, 0xb9, 0x6d) ||
+                    head.contentEquals(ret)
+                if (!ok) {
+                    logger.warning("${g.label} bad prolog — skip")
                     continue
                 }
+                if (head.contentEquals(ret) && g.repl.contentEquals(ret)) continue
                 raf.seek(g.fileOffset)
                 raf.write(g.repl)
-                logger.info("gate ${g.label} @ 0x${g.fileOffset.toString(16)}")
+                logger.info("gate ${g.label}")
             }
         }
     }
@@ -238,17 +231,10 @@ private object UnityPlayerActivityOnCreateFingerprint : Fingerprint(
     parameters = listOf("Landroid/os/Bundle;"),
 )
 
-private object UnityPlayerActivityOnResumeFingerprint : Fingerprint(
-    definingClass = "Lcom/unity3d/player/UnityPlayerActivity;",
-    name = "onResume",
-    returnType = "V",
-    parameters = emptyList(),
-)
-
 @Suppress("unused")
 val unlockPremiumPatch = bytecodePatch(
     name = "Unlock premium",
-    description = "v07: unlock + ads; no RET on Awake/OnEnable/Start lifecycle (anti-crash)",
+    description = "v09: exact fields + global LDRB scan + safe gates",
     default = true,
 ) {
     compatibleWith(PUZZLES_KIDS)
@@ -278,13 +264,5 @@ val unlockPremiumPatch = bytecodePatch(
                 invoke-static { p0 }, $HELPER->activate(Landroid/content/Context;)V
             """.trimIndent(),
         )
-        runCatching {
-            UnityPlayerActivityOnResumeFingerprint.method.addInstructions(
-                0,
-                """
-                    invoke-static { p0 }, $HELPER->activate(Landroid/content/Context;)V
-                """.trimIndent(),
-            )
-        }
     }
 }
