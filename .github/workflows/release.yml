@@ -8,15 +8,16 @@ jobs:
     name: Compilar MPP y publicar Release
     permissions:
       contents: write
+      packages: read
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Setup Java
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '21'
@@ -38,6 +39,8 @@ jobs:
       - name: Compilar y generar lista de patches
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_ACTOR: ${{ github.actor }}
+          GPR_KEY: ${{ secrets.GPR_KEY }}
           MORPHE_SIGNING_KEY: ${{ secrets.MORPHE_SIGNING_KEY }}
         run: ./gradlew :patches:buildAndroid :patches:generatePatchesList --no-daemon --stacktrace
 
