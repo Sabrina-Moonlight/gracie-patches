@@ -1,44 +1,28 @@
-# Pixels — unlock premium + hide ads + PairIP crash fix
+# Pixels — stop close-on-open (PairIP) + premium/ads
 
-Package: `com.tribalfs.pixels`  
-Version: 4.42 (versionCode 321)
+## Root cause of immediate close
 
-## Crash on open — intentional PairIP, not a random bug
+`LicenseClient$1.run` (static `exitAction`) calls **`System.exit(0)`**.
 
-Manifest Application class: `com.pairip.application.Application`
+Triggered when license fails on sideload:
+- `createCloseAppIntentOrExitIfAppInBackground` if app not foreground → **immediate** exit
+- `scheduleAppShutdown` → exit after 30s
+- `LicenseActivity.exitApp` → exit
 
-`attachBaseContext` calls:
+Also `Application.attachBaseContext` must call **`PixelsApp.attachBaseContext`**, not recursive self-super, and must **not** call `checkLicense`.
 
-```
-LicenseClient.checkLicense(Context)
-```
+## Manual minimum (apktool)
 
-Sideload / non-Play install → license fails → `startErrorDialogActivity` /
-`startPaywallActivity` → **`scheduleAppShutdown`** schedules **System.exit** after
-**30000 ms**. Can also close via error UI. Anti-tamper by design.
+1. `com/pairip/application/Application.smali` → `Application_attachBaseContext.smali`
+2. `LicenseClient$1.smali` method `run` → return-void
+3. `LicenseClient.checkLicense` → return-void
+4. `LicenseClient.scheduleAppShutdown` → return-void
+5. `LicenseActivity.exitApp` → return-void
 
-## Fix
+## Morphe
 
-New `DisablePairipPatch.kt` (dependsOn of unlock patch):
-
-- `checkLicense` / `initializeLicenseCheck` → return-void  
-- bind / retry / repeated check → return-void  
-- handleError / processResponse / startPaywall / startErrorDialog → return-void  
-- **`scheduleAppShutdown` → return-void** (blocks delayed exit)  
-- `isLocalCheckPassed` → true  
-- optional SignatureCheck / StartupLauncher → return-void  
-
-## Premium + ads
-
-- Purchase state / acknowledged forced  
-- Synthetic purchases (`PixelsUnlockHelper`)  
-- MobileAds.initialize no-op  
-- BannerAddPreference bind no-op  
-
-## Manual smali
-
-See `smali_snippets/pixels/LicenseClient_*.smali` plus previous Purchase / MobileAds / Banner snippets.
+`DisablePairipPatch` + `UnlockPremiumAndHideAdsPatch` (dependsOn disable).
 
 ## Verify
 
-App must stay open past 30 seconds. Then check premium limits and no black banner.
+Stay open > 30s. No `System.exit` in logcat from LicenseClient.

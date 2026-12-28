@@ -1,4 +1,3 @@
-# com/android/billingclient/api/Purchase.smali
 .method public isAcknowledged()Z
     .locals 1
     const/4 v0, 0x1

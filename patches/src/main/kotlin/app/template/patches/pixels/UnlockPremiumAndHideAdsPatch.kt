@@ -27,17 +27,6 @@ import app.template.patches.shared.signature.spoofSignatureVerificationPatch
  *  4. MobileAds.initialize no-op
  *  5. BannerAddPreference.bind no-op
  */
-internal val PIXELS = Compatibility(
-    name = "Pixels",
-    packageName = "com.tribalfs.pixels",
-    apkFileType = ApkFileType.APK,
-    appIconColor = 0x3F51B5,
-    targets = listOf(
-        AppTarget(version = "4.42", versionCode = 321),
-        AppTarget(version = null),
-    ),
-)
-
 private const val HELPER =
     "Lapp/template/extension/shared/PixelsUnlockHelper;"
 
@@ -88,7 +77,7 @@ val unlockPremiumAndHideAdsPatch = bytecodePatch(
     description = "Disables PairIP shutdown, forces purchases owned, skips ads without black placeholders.",
     default = true,
 ) {
-    compatibleWith(PIXELS)
+    compatibleWith(PIXELS_COMPAT)
 
     dependsOn(
         disablePairipPatch,
