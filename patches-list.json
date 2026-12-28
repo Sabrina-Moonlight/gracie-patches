@@ -1,10 +1,10 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "patches": [
     {
       "name": "Clone app",
-      "description": "Installs the app as a numbered clone.Pick a clone number (1–50). Each number is a different package (app.clone1, app.clone2…). On update, re-apply the same number on each clone.",
+      "description": "Installs a second copy of the app with its own data. Pick a number (1–50). Use the same number again when you update that copy.",
       "default": false,
       "category": null,
       "compatiblePackages": null,
@@ -100,7 +100,7 @@
     },
     {
       "name": "Disable default tracking",
-      "description": "Forces Mixpanel analytics, daily ping, crash reporting and the yt-proxy tunnel off by default, and keeps Setup / Help improve Quetta toggles visually OFF even when prefs were previously enabled.",
+      "description": "Turns off analytics, crash reports and related data sharing by default, and keeps the Setup and Help improve switches off.",
       "default": true,
       "category": null,
       "compatiblePackages": [
