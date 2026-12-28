@@ -16,20 +16,18 @@ import app.template.patches.shared.signature.spoofSignatureVerificationPatch
 /**
  * Pixels (com.tribalfs.pixels) 4.42 (vc 321).
  *
- * Premium unlocks: unlimited custom resolutions, resolution shortcuts,
- * Tasker/Automate integration, QS tile, remove ads.
+ * Crash on open was intentional PairIP: Application.attachBaseContext →
+ * LicenseClient.checkLicense → fail on non-Play install → scheduleAppShutdown
+ * (System.exit after 30s). Fixed by disablePairipPatch dependency.
  *
- * Gate is Play Billing purchase state (PairIP + heavy R8). Strategy:
+ * Billing / ads:
  *  1. Purchase.getPurchaseState() → 1 (PURCHASED)
  *  2. Purchase.isAcknowledged() → true
- *  3. Inject synthetic purchases into onQueryPurchasesResponse list
- *  4. No-op MobileAds.initialize / AdView load paths that leave black boxes
- *  5. BannerAddPreference.bind → no-op (no banner container load)
- *  6. PairIP license checks skipped via shared depends (if present)
- *
- * Does not require arm64 split for these DEX hooks.
+ *  3. Synthetic purchases on onQueryPurchasesResponse
+ *  4. MobileAds.initialize no-op
+ *  5. BannerAddPreference.bind no-op
  */
-private val PIXELS = Compatibility(
+internal val PIXELS = Compatibility(
     name = "Pixels",
     packageName = "com.tribalfs.pixels",
     apkFileType = ApkFileType.APK,
@@ -59,10 +57,6 @@ private object PurchaseAcknowledgedFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC),
 )
 
-/**
- * BillingClient query path that delivers List&lt;Purchase&gt; to the app.
- * Signature varies by Billing library version; match by defining class + name.
- */
 private object QueryPurchasesResponseFingerprint : Fingerprint(
     definingClass = "Lcom/android/billingclient/api/PurchasesResponseListener;",
     name = "onQueryPurchasesResponse",
@@ -91,12 +85,13 @@ private object BannerAddPreferenceBindFingerprint : Fingerprint(
 @Suppress("unused")
 val unlockPremiumAndHideAdsPatch = bytecodePatch(
     name = "Unlock premium and hide ads",
-    description = "Forces Play Billing purchases to look owned, skips ad init, and avoids banner placeholders.",
+    description = "Disables PairIP shutdown, forces purchases owned, skips ads without black placeholders.",
     default = true,
 ) {
     compatibleWith(PIXELS)
 
     dependsOn(
+        disablePairipPatch,
         extractApkCertificatePatch,
         spoofFirebaseCertHashPatch,
         spoofInstallSourcePatch,
@@ -106,7 +101,6 @@ val unlockPremiumAndHideAdsPatch = bytecodePatch(
     extendWith("extensions/extension.mpe")
 
     execute {
-        // Billing ownership
         runCatching { PurchaseStateFingerprint.method.returnEarly(1) }
         runCatching { PurchaseAcknowledgedFingerprint.method.returnEarly(true) }
         runCatching {
@@ -119,10 +113,7 @@ val unlockPremiumAndHideAdsPatch = bytecodePatch(
             )
         }
 
-        // Ads: skip GMA init (no network ad fill → less chance of black boxes)
         runCatching { MobileAdsInitializeFingerprint.method.returnEarly() }
-
-        // Banner preference: do not attach ad into preference layout
         runCatching { BannerAddPreferenceBindFingerprint.method.returnEarly() }
     }
 }
