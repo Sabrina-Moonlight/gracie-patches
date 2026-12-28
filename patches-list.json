@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.110",
+  "version": "1.0.111",
   "patches": [
     {
       "name": "Clone app",
@@ -230,6 +230,33 @@
       "default": false,
       "category": null,
       "compatiblePackages": null,
+      "options": []
+    },
+    {
+      "name": "Unlock all levels",
+      "description": "Forces purchase flag true so every puzzle pack is available.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.tappyhappy.puzzleforchildren",
+          "name": "Puzzle For Children",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#FF9800",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
       "options": []
     },
     {
