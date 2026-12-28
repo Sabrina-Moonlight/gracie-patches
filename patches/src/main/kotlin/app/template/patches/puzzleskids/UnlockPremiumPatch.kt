@@ -170,7 +170,7 @@ private val unlockIl2CppNativeInternalPatch = rawResourcePatch {
             logger.info("isFullVersion/isAdFree LDRB sites: $total")
             if (total < 1) throw PatchException("No isFullVersion LDRB sites found")
 
-            val ret = byteArrayOf(0xc0.toByte(), 0x03, 0x5f, 0xd6)
+            val ret = byteArrayOf(0xc0.toByte(), 0x03.toByte(), 0x5f.toByte(), 0xd6.toByte())
             for (g in GATES) {
                 if (g.fileOffset + g.repl.size > raf.length()) {
                     logger.warning("${g.label} past EOF, skip")
