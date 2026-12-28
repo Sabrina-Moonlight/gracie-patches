@@ -3,7 +3,7 @@
 Parches para Morphe. La lista de abajo se actualiza sola en cada publicación.
 
 <!-- PATCHES_START -->
-> **[v1.0.115](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.0.115)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;21 patches total
+> **[v1.0.116](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.0.116)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;21 patches total
 <details>
 <summary>🌸 Pixels&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
 <br>
