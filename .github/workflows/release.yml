@@ -62,7 +62,8 @@ jobs:
           GPR_KEY: ${{ secrets.GPR_KEY }}
           GITHUB_ACTOR: ${{ github.actor }}
           MORPHE_SIGNING_KEY: ${{ secrets.MORPHE_SIGNING_KEY }}
-        run: ./gradlew :patches:buildAndroid :patches:generatePatchesList --no-daemon --stacktrace
+        run: ./gradlew :patches:buildAndroid :patches:generatePatchesList --no-daemon --stacktrace \
+          -Pgpr.user="${GITHUB_ACTOR}" -Pgpr.key="${GPR_KEY}"
 
       - name: Actualizar lista y bundle
         env:
