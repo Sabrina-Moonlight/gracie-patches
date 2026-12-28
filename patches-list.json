@@ -1,13 +1,12 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.1.4",
+  "version": "1.1.3",
   "patches": [
     {
       "name": "Clone app",
       "description": "Installs a second copy of the app with its own data. Pick a number (1–50). Use the same number again when you update that copy.",
       "default": false,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": null,
       "options": [
         {
@@ -101,10 +100,9 @@
     },
     {
       "name": "Custom setup",
-      "description": "Home limpia, barra refresh, privacidad, Brave y filtros útiles activos.",
+      "description": "Cleans home shortcuts, refresh on the address bar, privacy defaults, Brave search when available, and turns on Brave, AdGuard URL Tracking, Quetta Android and Bypass Paywalls filters.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "net.quetta.browser",
@@ -137,7 +135,6 @@
       "description": "Turns off analytics, crash reports and related data sharing by default, and keeps the Setup and Help improve switches off.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "net.quetta.browser",
@@ -170,13 +167,6 @@
       "description": "Hides ads.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "RawResourcePatch",
-        "BytecodePatch",
-        "BytecodePatch",
-        "BytecodePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "it.simonesestito.ntiles",
@@ -204,12 +194,6 @@
       "description": "Hides ads.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "RawResourcePatch",
-        "BytecodePatch",
-        "BytecodePatch",
-        "BytecodePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "net.mm2d.android.orientationfaker",
@@ -237,13 +221,6 @@
       "description": "Hides ads.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "RawResourcePatch",
-        "BytecodePatch",
-        "BytecodePatch",
-        "BytecodePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.themezy.theme.iconwidgets",
@@ -276,7 +253,6 @@
       "description": "Gives each clone a random device identity.each time the patch is applied. Useful so every clone has a different identity.",
       "default": false,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": null,
       "options": []
     },
@@ -285,9 +261,6 @@
       "description": "Asks for unrestricted battery when the app starts.",
       "default": false,
       "category": null,
-      "dependencies": [
-        "ResourcePatch"
-      ],
       "compatiblePackages": null,
       "options": []
     },
@@ -296,12 +269,6 @@
       "description": "Forces purchase flag true so every content pack is available.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "RawResourcePatch",
-        "BytecodePatch",
-        "BytecodePatch",
-        "BytecodePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.tappyhappy.funfortoddlers",
@@ -341,12 +308,6 @@
       "description": "Forces purchase flag true so every puzzle pack is available.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "RawResourcePatch",
-        "BytecodePatch",
-        "BytecodePatch",
-        "BytecodePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.tappyhappy.puzzleforchildren",
@@ -374,12 +335,6 @@
       "description": "Unlocks premium features.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "RawResourcePatch",
-        "BytecodePatch",
-        "BytecodePatch",
-        "BytecodePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.remi.widget",
@@ -407,12 +362,6 @@
       "description": "Unlocks premium features.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "RawResourcePatch",
-        "BytecodePatch",
-        "BytecodePatch",
-        "BytecodePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.saban.glassy.glasswidgets.themes",
@@ -445,14 +394,6 @@
       "description": "Unlocks premium features.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "BytecodePatch",
-        "RawResourcePatch",
-        "BytecodePatch",
-        "BytecodePatch",
-        "BytecodePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.jndapp.glass.widgets",
@@ -485,13 +426,6 @@
       "description": "Unlocks levels and hides lock icons via CheckFullVersion unlock loop.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "RawResourcePatch",
-        "BytecodePatch",
-        "BytecodePatch",
-        "BytecodePatch",
-        "RawResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.joongly.kids.learning.games",
@@ -531,13 +465,6 @@
       "description": "Unlocks premium features.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "RawResourcePatch",
-        "BytecodePatch",
-        "BytecodePatch",
-        "BytecodePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.jndapp.minimal.widgets",
@@ -565,13 +492,6 @@
       "description": "v09: exact fields + global LDRB scan + safe gates",
       "default": true,
       "category": null,
-      "dependencies": [
-        "RawResourcePatch",
-        "BytecodePatch",
-        "BytecodePatch",
-        "BytecodePatch",
-        "RawResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.gamesforkids.animals.puzzles.jigsaw",
@@ -599,13 +519,6 @@
       "description": "Unlocks premium content.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "RawResourcePatch",
-        "BytecodePatch",
-        "BytecodePatch",
-        "BytecodePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.themezy.theme.iconwidgets",
@@ -638,13 +551,6 @@
       "description": "Unlocks pro features.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "RawResourcePatch",
-        "BytecodePatch",
-        "BytecodePatch",
-        "BytecodePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "de.twokit.screen.recording.app",
@@ -672,13 +578,6 @@
       "description": "Unlocks No Ads, skins, and trails; suppresses the weekly subscription paywall.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "RawResourcePatch",
-        "BytecodePatch",
-        "BytecodePatch",
-        "BytecodePatch",
-        "RawResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "gg.sunday.hamsterescape",
@@ -706,13 +605,6 @@
       "description": "Unlocks the full subscription.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "RawResourcePatch",
-        "RawResourcePatch",
-        "BytecodePatch",
-        "BytecodePatch",
-        "BytecodePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.bimiboo.kids.doctor.games",

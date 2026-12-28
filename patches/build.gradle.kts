@@ -12,7 +12,7 @@ patches {
     }
 }
 
-val patchListGeneratorClasspath: Configuration by configurations.creating
+val patchListGeneratorClasspath = configurations.create("patchListGeneratorClasspath")
 
 dependencies {
     compileOnly(libs.gson)
@@ -21,7 +21,6 @@ dependencies {
 }
 
 tasks {
-    // Without buildAndroid the MPP only has JVM .class files; Morphe needs DEX.
     build { dependsOn("buildAndroid") }
 
     register<JavaExec>("generatePatchesList") {
