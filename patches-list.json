@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.29.0",
+  "version": "1.30.0",
   "patches": [
     {
       "name": "Clone app",
@@ -371,7 +371,7 @@
     },
     {
       "name": "Unlock premium",
-      "description": "Desbloquea Lifetime Pro y desactiva PairIP y analytics.",
+      "description": "Desbloquea Lifetime Pro, muestra plan Pro y apaga analytics/crash en UI.",
       "default": true,
       "category": null,
       "compatiblePackages": [

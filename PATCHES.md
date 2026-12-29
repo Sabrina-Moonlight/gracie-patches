@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.29.0** (`main`) · **19 patches** across **16 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.30.0** (`main`) · **19 patches** across **16 apps** · back to [README](README.md)
 
 ---
 
@@ -50,7 +50,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock premium** | Desbloquea Lifetime Pro y desactiva PairIP y analytics. |
+| **Unlock premium** | Desbloquea Lifetime Pro, muestra plan Pro y apaga analytics/crash en UI. |
 
 ---
 
