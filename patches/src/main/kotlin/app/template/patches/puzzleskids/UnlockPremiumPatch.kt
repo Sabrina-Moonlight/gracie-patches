@@ -18,11 +18,10 @@ import java.io.RandomAccessFile
 import java.util.logging.Logger
 
 /**
- * Puzzles Kids 500024 — unlock full version + ad-free.
- *
- * v06: targeted native only (okish/Bonfire style). No full-SO LDRB scan
- * (that caused SIGSEGV on UnityMain). Three unique GameData field-load
- * sites become MOV Wt,#1. Plus billing + PlayerPrefs helper.
+ * Puzzles Kids 500024 — full unlock.
+ * v07: 13 unique native anchors (isFullVersion / isAdFree field loads → MOV #1)
+ * + PlayerPrefs helper + billing synthetic purchases + cert/installer spoof.
+ * No broad SO scan (that caused SIGSEGV).
  */
 private val PUZZLES_KIDS = Compatibility(
     name = "Puzzles Kids",
@@ -36,7 +35,6 @@ private const val LIB = "lib/arm64-v8a/libil2cpp.so"
 private const val HELPER =
     "Lapp/template/extension/shared/PuzzlesKidsUnlockHelper;"
 
-/** One verified write: original bytes must match exactly once. */
 private data class Anchor(
     val label: String,
     val fileOffset: Long,
@@ -44,46 +42,20 @@ private data class Anchor(
     val replaceHex: String,
 )
 
-// LDRB Wt,[Xn,#0x16/#0x17] sites that appear as isFullVersion/isAdFree pairs
-// (unique 12-byte windows in this build). MOVZ Wt,#1 keeps the same Wt.
 private val ANCHORS = listOf(
-    // isFullVersion load (Wt=11) then cmp
-    Anchor(
-        label = "GameData.isFullVersion load A",
-        fileOffset = 0x106a280L,
-        verifyHex = "2b594039",
-        replaceHex = "2b008052", // movz w11, #1
-    ),
-    Anchor(
-        label = "GameData.isAdFree load A",
-        fileOffset = 0x106a294L,
-        verifyHex = "2b5d4039",
-        replaceHex = "2b008052", // movz w11, #1
-    ),
-    Anchor(
-        label = "GameData.isFullVersion load B",
-        fileOffset = 0x106db90L,
-        verifyHex = "6d594039",
-        replaceHex = "6d008052", // movz w13, #1
-    ),
-    Anchor(
-        label = "GameData.isAdFree load B",
-        fileOffset = 0x106dba4L,
-        verifyHex = "6d5d4039",
-        replaceHex = "6d008052", // movz w13, #1
-    ),
-    Anchor(
-        label = "GameData.isFullVersion load C",
-        fileOffset = 0x1114b60L,
-        verifyHex = "09594039",
-        replaceHex = "29008052", // movz w9, #1
-    ),
-    Anchor(
-        label = "GameData.isAdFree load C",
-        fileOffset = 0x1114b68L,
-        verifyHex = "085d4039",
-        replaceHex = "08008052", // movz w8, #1
-    ),
+    Anchor("fullA", 0x106a280L, "2b5940397f01206b", "2b0080527f01206b"),
+    Anchor("adA",   0x106a294L, "2b5d40397f01206b", "2b0080527f01206b"),
+    Anchor("fullB", 0x106db90L, "6d594039bf01206b", "2d008052bf01206b"),
+    Anchor("adB",   0x106dba4L, "6d5d4039bf01206b", "2d008052bf01206b"),
+    Anchor("getC",  0x110f5acL, "885a40391f010071", "280080521f010071"),
+    Anchor("adD",   0x110f87cL, "685e403968000034", "2800805268000034"),
+    Anchor("fullD", 0x110f884L, "685a403988010034", "2800805288010034"),
+    Anchor("fullE", 0x1114b60L, "09594039a9010034", "29008052a9010034"),
+    Anchor("fullF", 0x10c95f0L, "08594039a8010034", "28008052a8010034"),
+    Anchor("adF",   0x10c8e78L, "085d403928020034", "2800805228020034"),
+    Anchor("fullG", 0x10edb34L, "0859403968020034", "2800805268020034"),
+    Anchor("fullH", 0x1101e04L, "885a403988000034", "2800805288000034"),
+    Anchor("fullI", 0x1105accL, "0859403988000034", "2800805288000034"),
 )
 
 private fun hexToBytes(hex: String): ByteArray {
@@ -109,7 +81,7 @@ private fun applyAnchors(raf: RandomAccessFile, logger: Logger) {
         if (!got.contentEquals(verify)) {
             throw PatchException(
                 "${a.label}: expected ${a.verifyHex} at 0x${a.fileOffset.toString(16)}, " +
-                    "got ${got.joinToString("") { "%02x".format(it) }} — wrong APK build?",
+                    "got ${got.joinToString("") { "%02x".format(it) }}",
             )
         }
         raf.seek(a.fileOffset)
@@ -173,7 +145,7 @@ private object UnityPlayerActivityOnResumeFingerprint : Fingerprint(
 @Suppress("unused")
 val unlockPremiumPatch = bytecodePatch(
     name = "Unlock premium",
-    description = "Unlocks levels and removes ads by forcing full-version and ad-free flags.",
+    description = "Unlocks all activities and removes ads.",
     default = true,
 ) {
     compatibleWith(PUZZLES_KIDS)

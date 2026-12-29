@@ -1,7 +1,3 @@
-/*
- * Copyright (C) 2026 Sabrina-Moonlight / Gracie Patches
- * SPDX-License-Identifier: GPL-3.0-only
- */
 package app.template.extension.shared;
 
 import android.content.Context;
@@ -25,13 +21,17 @@ public final class PuzzlesKidsUnlockHelper {
 
     private static final String[] PRODUCT_IDS = new String[] {
         "full_version", "full_version_playpass", "remove_ads", "upgrade_version",
+        "com.gamesforkids.animals.puzzles.jigsaw.full_version",
+        "com.gamesforkids.animals.puzzles.jigsaw.remove_ads",
+        "fullversion", "noads", "premium", "unlock_all",
     };
 
     private static final String[] BOOL_KEYS = new String[] {
         "isFullVersion", "isAdFree", "is_full_version", "is_ad_free",
         "FullVersion", "AdFree", "RemoveAds", "remove_ads", "no_ads", "NoAds",
         "premium", "isPremium", "unlocked", "isUnlocked", "hasFullVersion",
-        "hasRemoveAds", "full_version",
+        "hasRemoveAds", "full_version", "HasFullVersion", "IsUnlocked",
+        "IAPFullVersion", "IAPRemoveAds", "OfferOpen",
     };
 
     private PuzzlesKidsUnlockHelper() {}
@@ -39,31 +39,42 @@ public final class PuzzlesKidsUnlockHelper {
     public static void activate(Context ctx) {
         if (ctx == null) return;
         Context app = ctx.getApplicationContext();
-        for (String name : new String[] {
-            PKG + ".v2.playerprefs", PKG, "GameData", "Unity", "unity", "IAP", "iap"
-        }) {
+        String[] prefsNames = new String[] {
+            PKG + ".v2.playerprefs", PKG, "GameData", "Unity", "unity",
+            "IAP", "iap", PKG + ".playerprefs", "com.unity3d.player.prefs",
+        };
+        for (String name : prefsNames) {
             try {
                 SharedPreferences.Editor ed =
                         app.getSharedPreferences(name, Context.MODE_PRIVATE).edit();
                 for (String key : BOOL_KEYS) {
                     ed.putInt(key, 1);
                     ed.putBoolean(key, true);
+                    ed.putString(key, "1");
                 }
+                ed.putInt("timesPlayed", 99);
                 ed.apply();
             } catch (Throwable ignored) {}
         }
         try {
             File dir = new File(app.getApplicationInfo().dataDir, "shared_prefs");
             if (!dir.exists()) dir.mkdirs();
-            File f = new File(dir, PKG + ".v2.playerprefs.xml");
-            StringBuilder sb = new StringBuilder();
-            sb.append("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n");
-            for (String key : BOOL_KEYS) {
-                sb.append("    <int name=\"").append(key).append("\" value=\"1\" />\n");
-            }
-            sb.append("</map>\n");
-            try (FileOutputStream out = new FileOutputStream(f)) {
-                out.write(sb.toString().getBytes(StandardCharsets.UTF_8));
+            for (String fname : new String[] {
+                PKG + ".v2.playerprefs.xml",
+                PKG + ".playerprefs.xml",
+                "GameData.xml",
+            }) {
+                File f = new File(dir, fname);
+                StringBuilder sb = new StringBuilder();
+                sb.append("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n");
+                for (String key : BOOL_KEYS) {
+                    sb.append("    <int name=\"").append(key).append("\" value=\"1\" />\n");
+                }
+                sb.append("    <int name=\"timesPlayed\" value=\"99\" />\n");
+                sb.append("</map>\n");
+                try (FileOutputStream out = new FileOutputStream(f)) {
+                    out.write(sb.toString().getBytes(StandardCharsets.UTF_8));
+                }
             }
         } catch (Throwable ignored) {}
         Log.i(TAG, "activate ok");
