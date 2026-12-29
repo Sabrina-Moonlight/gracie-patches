@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.28.0** (`main`) · **18 patches** across **15 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.29.0** (`main`) · **19 patches** across **16 apps** · back to [README](README.md)
 
 ---
 
@@ -41,6 +41,16 @@
 | Patch | Details |
 |---|---|
 | **Unlock premium** | Desbloquea premium y desactiva analytics. Incluye bypass PairIP. |
+
+---
+
+## GlassOS Widgets (com.dci.dev.oswidgets)
+
+**Supported versions:** `1.0.27`
+
+| Patch | Details |
+|---|---|
+| **Unlock premium** | Desbloquea Lifetime Pro y desactiva PairIP y analytics. |
 
 ---
 

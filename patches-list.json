@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.28.0",
+  "version": "1.29.0",
   "patches": [
     {
       "name": "Clone app",
@@ -362,6 +362,38 @@
               },
               "isExperimental": false,
               "minSdk": 30,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Unlock premium",
+      "description": "Desbloquea Lifetime Pro y desactiva PairIP y analytics.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.dci.dev.oswidgets",
+          "name": "GlassOS Widgets",
+          "description": null,
+          "apkFileType": "APKS_REQUIRED",
+          "appIconColor": "#2196F3",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.0.27",
+              "versionCodes": {
+                "ARM64_V8A": 10027,
+                "ARMEABI_V7A": 10027,
+                "X86_64": 10027,
+                "X86": 10027
+              },
+              "isExperimental": false,
+              "minSdk": 32,
               "description": null
             }
           ]
