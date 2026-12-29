@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.26.0",
+  "version": "1.27.0",
   "patches": [
     {
       "name": "Clone app",
@@ -198,6 +198,45 @@
       "default": false,
       "category": null,
       "compatiblePackages": null,
+      "options": []
+    },
+    {
+      "name": "Unlock all categories",
+      "description": "Desbloquea todas las categorías.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.tappyhappy.peekaboo",
+          "name": "Peekaboo Kids",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#4CAF50",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.25",
+              "versionCodes": {
+                "ARM64_V8A": 25,
+                "ARMEABI_V7A": 25,
+                "X86_64": 25,
+                "X86": 25
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
       "options": []
     },
     {

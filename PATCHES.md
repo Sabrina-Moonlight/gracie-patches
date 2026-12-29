@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.26.0** (`main`) · **17 patches** across **14 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.27.0** (`main`) · **18 patches** across **15 apps** · back to [README](README.md)
 
 ---
 
@@ -81,6 +81,16 @@
 | Patch | Details |
 |---|---|
 | **Hide ads and disable tracking** | Hides ads and turns off analytics tracking. |
+
+---
+
+## Peekaboo Kids (com.tappyhappy.peekaboo)
+
+**Supported versions:** `1.25`
+
+| Patch | Details |
+|---|---|
+| **Unlock all categories** | Desbloquea todas las categorías. |
 
 ---
 
