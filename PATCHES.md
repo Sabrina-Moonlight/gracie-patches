@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.35.0** (`main`) · **20 patches** across **17 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.36.0** (`main`) · **21 patches** across **18 apps** · back to [README](README.md)
 
 ---
 
@@ -51,6 +51,16 @@
 | Patch | Details |
 |---|---|
 | **Unlock premium** | Unlocks Lifetime Pro, shows the Pro plan in the UI, and turns off analytics and crash reporting. |
+
+---
+
+## Icon Changer Themes (com.eco.iconchanger.themes)
+
+**Supported versions:** `1.1.52`
+
+| Patch | Details |
+|---|---|
+| **Unlock premium, hide ads and tracking** | Unlocks premium, removes ads and paywall screens, and disables analytics tracking. |
 
 ---
 
