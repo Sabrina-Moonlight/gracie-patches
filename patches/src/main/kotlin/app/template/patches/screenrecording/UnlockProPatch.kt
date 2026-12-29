@@ -25,32 +25,48 @@ private val SCREEN_RECORDING_APP = Compatibility(
     targets = listOf(AppTarget(version = "1.13")),
 )
 
-private object CheckLicenseFingerprint : Fingerprint(
+private object ScreenRecordingCheckLicenseFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
     returnType = "V",
     parameters = listOf("Landroid/content/Context;"),
     strings = listOf("Cannot check license with null context."),
 )
 
-private object InitializeLicenseCheckFingerprint : Fingerprint(
+private object ScreenRecordingInitializeLicenseCheckFingerprint : Fingerprint(
     definingClass = "Lcom/pairip/licensecheck/LicenseClient;",
     name = "initializeLicenseCheck",
     returnType = "V",
     parameters = listOf(),
 )
 
-private object BindToLicensingServiceFingerprint : Fingerprint(
+private object ScreenRecordingBindToLicensingServiceFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PRIVATE),
     returnType = "V",
     parameters = listOf("Z"),
     strings = listOf("Connecting to the main licensing service..."),
 )
 
-private object IsLocalCheckPassedFingerprint : Fingerprint(
+private object ScreenRecordingIsLocalCheckPassedFingerprint : Fingerprint(
     definingClass = "Lcom/pairip/licensecheck/LicenseClient;",
     name = "isLocalCheckPassed",
     accessFlags = listOf(AccessFlags.PRIVATE, AccessFlags.STATIC),
     returnType = "Z",
+    parameters = listOf(),
+)
+
+private object ScreenRecordingVerifyIntegrityFingerprint : Fingerprint(
+    definingClass = "Lcom/pairip/SignatureCheck;",
+    name = "verifyIntegrity",
+    returnType = "V",
+    parameters = listOf("Landroid/content/Context;"),
+    strings = listOf("Apk signature is invalid."),
+)
+
+private object ScreenRecordingStartupLauncherFingerprint : Fingerprint(
+    definingClass = "Lcom/pairip/StartupLauncher;",
+    name = "launch",
+    isStatic = true,
+    returnType = "V",
     parameters = listOf(),
 )
 
@@ -128,10 +144,12 @@ val unlockProPatch = bytecodePatch(
 
     execute {
         // --- PairIP ---
-        runCatching { CheckLicenseFingerprint.method.returnEarly() }
-        runCatching { InitializeLicenseCheckFingerprint.method.returnEarly() }
-        runCatching { BindToLicensingServiceFingerprint.method.returnEarly() }
-        runCatching { IsLocalCheckPassedFingerprint.method.returnEarly(true) }
+        runCatching { ScreenRecordingCheckLicenseFingerprint.method.returnEarly() }
+        runCatching { ScreenRecordingInitializeLicenseCheckFingerprint.method.returnEarly() }
+        runCatching { ScreenRecordingBindToLicensingServiceFingerprint.method.returnEarly() }
+        runCatching { ScreenRecordingIsLocalCheckPassedFingerprint.method.returnEarly(true) }
+        runCatching { ScreenRecordingVerifyIntegrityFingerprint.method.returnEarly() }
+        runCatching { ScreenRecordingStartupLauncherFingerprint.method.returnEarly() }
 
         // --- Constructor (flag central g) ---
         val ctor = IapPurchasedProConstructorFingerprint.method
