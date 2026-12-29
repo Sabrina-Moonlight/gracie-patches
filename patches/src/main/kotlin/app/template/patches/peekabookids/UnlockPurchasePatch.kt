@@ -55,7 +55,7 @@ private object PeekabooPurchaseFlagFingerprint : Fingerprint(
 @Suppress("unused")
 val unlockPurchasePatch = bytecodePatch(
     name = "Unlock all categories",
-    description = "Desbloquea todas las categorías.",
+    description = "Unlocks every category so all content is available without purchase.",
     default = true,
 ) {
     compatibleWith(PEEKABOO_KIDS)

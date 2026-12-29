@@ -72,7 +72,7 @@ private object AppForChildrenJ1PurchaseGateFingerprint : Fingerprint(
 @Suppress("unused")
 val unlockAllPuzzlesPatch = bytecodePatch(
     name = "Unlock all puzzles",
-    description = "Desbloquea todos los puzzles.",
+    description = "Unlocks every puzzle so the whole set is available without purchase.",
     default = true,
 ) {
     compatibleWith(APP_FOR_CHILDREN)

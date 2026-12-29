@@ -136,7 +136,7 @@ private object GlassOsAppMeasurementLogEventFingerprint : Fingerprint(
 @Suppress("unused")
 val unlockPremiumPatch = bytecodePatch(
     name = "Unlock premium",
-    description = "Desbloquea Lifetime Pro y desactiva PairIP y analytics.",
+    description = "Unlocks Lifetime Pro and turns off PairIP and analytics.",
     default = true,
 ) {
     compatibleWith(GLASSOS_WIDGETS)

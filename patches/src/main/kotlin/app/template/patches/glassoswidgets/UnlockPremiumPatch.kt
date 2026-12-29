@@ -188,7 +188,7 @@ private object GlassOsSettingsModelCtorFingerprint : Fingerprint(
 @Suppress("unused")
 val unlockPremiumPatch = bytecodePatch(
     name = "Unlock premium",
-    description = "Desbloquea Lifetime Pro, muestra plan Pro y apaga analytics/crash en UI.",
+    description = "Unlocks Lifetime Pro, shows the Pro plan in the UI, and turns off analytics and crash reporting.",
     default = true,
 ) {
     compatibleWith(GLASSOS_WIDGETS)
