@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.23.0** (`main`) · **17 patches** across **14 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.24.0** (`main`) · **17 patches** across **14 apps** · back to [README](README.md)
 
 ---
 
@@ -20,7 +20,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock all levels** | Unlocks all content packs. |
+| **Unlock all levels** | Unlocks all levels. |
 
 ---
 
@@ -88,7 +88,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock all levels** | Forces purchase flag true so every puzzle pack is available. |
+| **Unlock all levels** | Unlocks all levels. |
 
 ---
 
