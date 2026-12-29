@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "patches": [
     {
       "name": "Clone app",
@@ -158,8 +158,8 @@
       "options": []
     },
     {
-      "name": "Hide ads",
-      "description": "Hides ads.",
+      "name": "Hide ads and disable tracking",
+      "description": "Hides ads and turns off analytics tracking.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -173,7 +173,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "7.10.3",
+              "version": "7.11.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,

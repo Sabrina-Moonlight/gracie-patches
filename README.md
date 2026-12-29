@@ -3,7 +3,7 @@
 Patches for apps I like. Use with [Morphe](https://github.com/MorpheApp).
 
 <!-- PATCHES_START -->
-> **[v1.5.0](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.5.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**17 patches** across **14 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.6.0](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.6.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**17 patches** across **14 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
@@ -14,7 +14,7 @@ Patches for apps I like. Use with [Morphe](https://github.com/MorpheApp).
 | 5 | [**Kids doctor games**](PATCHES.md#kids-doctor-games-combimibookidsdoctorgames) | 1 | `1.12` | [`com.bimiboo.kids.doctor.games`](https://play.google.com/store/apps/details?id=com.bimiboo.kids.doctor.games) |
 | 6 | [**Kids Learning Games**](PATCHES.md#kids-learning-games-comjoonglykidslearninggames) | 1 | `1.29` | [`com.joongly.kids.learning.games`](https://play.google.com/store/apps/details?id=com.joongly.kids.learning.games) |
 | 7 | [**Minimal Widgets**](PATCHES.md#minimal-widgets-comjndappminimalwidgets) | 1 | `2.2.11` | [`com.jndapp.minimal.widgets`](https://play.google.com/store/apps/details?id=com.jndapp.minimal.widgets) |
-| 8 | [**Orientation Control**](PATCHES.md#orientation-control-netmm2dandroidorientationfaker) | 1 | `7.10.3` | [`net.mm2d.android.orientationfaker`](https://play.google.com/store/apps/details?id=net.mm2d.android.orientationfaker) |
+| 8 | [**Orientation Control**](PATCHES.md#orientation-control-netmm2dandroidorientationfaker) | 1 | `7.11.2` | [`net.mm2d.android.orientationfaker`](https://play.google.com/store/apps/details?id=net.mm2d.android.orientationfaker) |
 | 9 | [**Puzzle For Children**](PATCHES.md#puzzle-for-children-comtappyhappypuzzleforchildren) | 1 | — | [`com.tappyhappy.puzzleforchildren`](https://play.google.com/store/apps/details?id=com.tappyhappy.puzzleforchildren) |
 | 10 | [**Puzzles Kids**](PATCHES.md#puzzles-kids-comgamesforkidsanimalspuzzlesjigsaw) | 1 | — | [`com.gamesforkids.animals.puzzles.jigsaw`](https://play.google.com/store/apps/details?id=com.gamesforkids.animals.puzzles.jigsaw) |
 | 11 | [**Quetta Browser**](PATCHES.md#quetta-browser-netquettabrowser) | 1 | `2.2.7` | [`net.quetta.browser`](https://play.google.com/store/apps/details?id=net.quetta.browser) |

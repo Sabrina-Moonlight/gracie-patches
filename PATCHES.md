@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.5.0** (`main`) · **17 patches** across **14 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.6.0** (`main`) · **17 patches** across **14 apps** · back to [README](README.md)
 
 ---
 
@@ -76,11 +76,11 @@
 
 ## Orientation Control (net.mm2d.android.orientationfaker)
 
-**Supported versions:** `7.10.3`
+**Supported versions:** `7.11.2`
 
 | Patch | Details |
 |---|---|
-| **Hide ads** | Hides ads. |
+| **Hide ads and disable tracking** | Hides ads and turns off analytics tracking. |
 
 ---
 
