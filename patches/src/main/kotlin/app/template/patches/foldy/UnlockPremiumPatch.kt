@@ -3,11 +3,11 @@ package app.template.patches.foldy
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
+import app.morphe.patcher.extensions.InstructionExtensions.removeInstructions
 import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
-import app.morphe.patcher.util.addFreeRegisters
 import app.morphe.patcher.util.returnEarly
 import app.template.patches.shared.cert.extractApkCertificatePatch
 import app.template.patches.shared.installer.spoofInstallSourcePatch
@@ -19,8 +19,8 @@ import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 /**
  * Foldy — app.foldy.widgets — 1.0.11 (12)
  *
- * v10: pro.json cold-start + settings merge + PairIP full + ads +
- * synthetic IAP ownership (Lgy.d → always OK + foldy_pro PlatformPurchase).
+ * v11: register fix — only temporary registers (t0..). No hardcoded vN in injects.
+ * Synthetic IAP: wipe Lgy.d body then inject foldy_pro PlatformPurchase list.
  */
 private val FOLDY = Compatibility(
     name = "Foldy",
@@ -156,41 +156,40 @@ val unlockPremiumPatch = bytecodePatch(
             settingsMethod.addInstructions(
                 i,
                 """
-                const-string v1, "pro"
-                const/4 v0, 0x1
-                invoke-virtual {v$reg, v1, v0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Z)Lorg/json/JSONObject;
+                const-string t0, "pro"
+                const/4 t1, 0x1
+                invoke-virtual {v$reg, t0, t1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Z)Lorg/json/JSONObject;
                 move-result-object v$reg
                 """.trimIndent(),
             )
         }
 
-        // B. Cold-start pro.json + settings.json
-        val (checkLicense, _) = FoldyCheckLicenseFingerprint.method.addFreeRegisters(4)
-        checkLicense.addInstructions(
+        // B. Cold-start pro.json + settings.json (t-registers only)
+        FoldyCheckLicenseFingerprint.method.addInstructions(
             0,
             """
             if-nez p0, :done
             invoke-virtual {p0}, Landroid/content/Context;->getFilesDir()Ljava/io/File;
-            move-result-object v0
-            new-instance v1, Ljava/io/File;
-            const-string v2, "foldy"
-            invoke-direct {v1, v0, v2}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
-            invoke-virtual {v1}, Ljava/io/File;->mkdirs()Z
-            new-instance v3, Ljava/io/File;
-            const-string v2, "pro.json"
-            invoke-direct {v3, v1, v2}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
-            const-string v2, "{\"active\":true,\"productId\":\"foldy_pro\",\"purchaseDate\":\"2020-01-01T00:00:00.000Z\"}"
-            invoke-static {v3, v2}, Lkt;->p(Ljava/io/File;Ljava/lang/String;)V
-            new-instance v3, Ljava/io/File;
-            const-string v2, "pro.json"
-            invoke-direct {v3, v0, v2}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
-            const-string v2, "{\"active\":true,\"productId\":\"foldy_pro\",\"purchaseDate\":\"2020-01-01T00:00:00.000Z\"}"
-            invoke-static {v3, v2}, Lkt;->p(Ljava/io/File;Ljava/lang/String;)V
-            new-instance v3, Ljava/io/File;
-            const-string v2, "settings.json"
-            invoke-direct {v3, v1, v2}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
-            const-string v2, "{\"pro\":true}"
-            invoke-static {v3, v2}, Lkt;->p(Ljava/io/File;Ljava/lang/String;)V
+            move-result-object t0
+            new-instance t1, Ljava/io/File;
+            const-string t2, "foldy"
+            invoke-direct {t1, t0, t2}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+            invoke-virtual {t1}, Ljava/io/File;->mkdirs()Z
+            new-instance t3, Ljava/io/File;
+            const-string t2, "pro.json"
+            invoke-direct {t3, t1, t2}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+            const-string t2, "{\"active\":true,\"productId\":\"foldy_pro\",\"purchaseDate\":\"2020-01-01T00:00:00.000Z\"}"
+            invoke-static {t3, t2}, Lkt;->p(Ljava/io/File;Ljava/lang/String;)V
+            new-instance t3, Ljava/io/File;
+            const-string t2, "pro.json"
+            invoke-direct {t3, t0, t2}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+            const-string t2, "{\"active\":true,\"productId\":\"foldy_pro\",\"purchaseDate\":\"2020-01-01T00:00:00.000Z\"}"
+            invoke-static {t3, t2}, Lkt;->p(Ljava/io/File;Ljava/lang/String;)V
+            new-instance t3, Ljava/io/File;
+            const-string t2, "settings.json"
+            invoke-direct {t3, t1, t2}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+            const-string t2, "{\"pro\":true}"
+            invoke-static {t3, t2}, Lkt;->p(Ljava/io/File;Ljava/lang/String;)V
             :done
             return-void
             """.trimIndent(),
@@ -210,8 +209,8 @@ val unlockPremiumPatch = bytecodePatch(
             FoldyIsLocalCheckPassedFingerprint.method.addInstructions(
                 0,
                 """
-                const/4 v0, 0x1
-                return v0
+                const/4 t0, 0x1
+                return t0
                 """.trimIndent(),
             )
         }
@@ -219,53 +218,51 @@ val unlockPremiumPatch = bytecodePatch(
         // D. Ads
         runCatching { FoldyMobileAdsInitializeFingerprint.method.returnEarly() }
 
-        // E. Synthetic IAP ownership for queryPurchasesAsync
-        // Lgy.d(BillingResult, List) → PlatformPurchase list to Flutter
-        // Ly20 ctor: orderId, packageName, purchaseTime, purchaseToken, signature,
-        //   products, isAutoRenewing, originalJson, developerPayload, isAcknowledged,
-        //   quantity, purchaseState, accountIdentifiers, pendingPurchaseUpdate
-        val (gy, _) = FoldyQueryPurchasesSuccessFingerprint.method.addFreeRegisters(20)
+        // E. Synthetic IAP — wipe Lgy.d then inject with t-registers only.
+        // t* makes TemporaryRegisters add free locals (fixes "Not enough free registers").
+        val gy = FoldyQueryPurchasesSuccessFingerprint.method
+        gy.removeInstructions(gy.instructions.count())
         gy.addInstructions(
             0,
             """
-            new-instance v0, Ljava/util/ArrayList;
-            invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
-            const-string v1, "foldy_pro"
-            invoke-virtual {v0, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
-            new-instance v2, Lorg/json/JSONObject;
-            invoke-direct {v2}, Lorg/json/JSONObject;-><init>()V
-            const-string v3, "productId"
-            invoke-virtual {v2, v3, v1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
-            invoke-virtual {v2}, Lorg/json/JSONObject;->toString()Ljava/lang/String;
-            move-result-object v3
-            new-instance v4, Ly20;
-            const-string v5, "GPA.FOLDY-PRO-1"
-            const-string v6, "app.foldy.widgets"
-            const-wide v7, 0x17d78400L
-            const-string v9, "foldy-pro-token"
-            const-string v10, "sig"
-            move-object v11, v0
-            const/4 v12, 0x0
-            move-object v13, v3
-            const-string v14, ""
-            const/4 v15, 0x1
-            const-wide/16 v16, 0x1
-            sget-object v18, Lb30;->m:Lb30;
-            const/16 v19, 0x0
-            const/16 v20, 0x0
-            invoke-direct/range {v4 .. v20}, Ly20;-><init>(Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/util/List;ZLjava/lang/String;Ljava/lang/String;ZJLb30;Lx10;Lp20;)V
-            new-instance v0, Ljava/util/ArrayList;
-            invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
-            invoke-virtual {v0, v4}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
-            new-instance v1, Le20;
-            sget-object v2, Ld20;->n:Ld20;
-            const-string v3, ""
-            const-wide/16 v7, 0x0
-            invoke-direct {v1, v2, v3, v7, v8}, Le20;-><init>(Ld20;Ljava/lang/String;J)V
-            new-instance v2, Lc30;
-            invoke-direct {v2, v1, v0}, Lc30;-><init>(Le20;Ljava/util/List;)V
-            iget-object v0, p0, Lgy;->a:Liy;
-            invoke-static {v2, v0}, Lb70;->a(Ljava/lang/Object;Ljava/lang/Object;)V
+            new-instance t0, Ljava/util/ArrayList;
+            invoke-direct {t0}, Ljava/util/ArrayList;-><init>()V
+            const-string t1, "foldy_pro"
+            invoke-virtual {t0, t1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+            new-instance t2, Lorg/json/JSONObject;
+            invoke-direct {t2}, Lorg/json/JSONObject;-><init>()V
+            const-string t3, "productId"
+            invoke-virtual {t2, t3, t1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+            invoke-virtual {t2}, Lorg/json/JSONObject;->toString()Ljava/lang/String;
+            move-result-object t3
+            new-instance t4, Ly20;
+            const-string t5, "GPA.FOLDY-PRO-1"
+            const-string t6, "app.foldy.widgets"
+            const-wide t7, 0x17d78400L
+            const-string t9, "foldy-pro-token"
+            const-string t10, "sig"
+            move-object t11, t0
+            const/4 t12, 0x0
+            move-object t13, t3
+            const-string t14, ""
+            const/4 t15, 0x1
+            const-wide/16 t16, 0x1
+            sget-object t18, Lb30;->m:Lb30;
+            const/4 t19, 0x0
+            const/4 t20, 0x0
+            invoke-direct/range {t4 .. t20}, Ly20;-><init>(Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/util/List;ZLjava/lang/String;Ljava/lang/String;ZJLb30;Lx10;Lp20;)V
+            new-instance t0, Ljava/util/ArrayList;
+            invoke-direct {t0}, Ljava/util/ArrayList;-><init>()V
+            invoke-virtual {t0, t4}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+            new-instance t1, Le20;
+            sget-object t2, Ld20;->n:Ld20;
+            const-string t3, ""
+            const-wide/16 t7, 0x0
+            invoke-direct {t1, t2, t3, t7, t8}, Le20;-><init>(Ld20;Ljava/lang/String;J)V
+            new-instance t2, Lc30;
+            invoke-direct {t2, t1, t0}, Lc30;-><init>(Le20;Ljava/util/List;)V
+            iget-object t0, p0, Lgy;->a:Liy;
+            invoke-static {t2, t0}, Lb70;->a(Ljava/lang/Object;Ljava/lang/Object;)V
             return-void
             """.trimIndent(),
         )
