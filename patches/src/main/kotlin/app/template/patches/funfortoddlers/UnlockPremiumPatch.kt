@@ -52,7 +52,7 @@ private object PurchaseFlagFingerprint : Fingerprint(
 @Suppress("unused")
 val unlockPremiumPatch = bytecodePatch(
     name = "Unlock all levels",
-    description = "Unlocks all content packs.",
+    description = "Unlocks all levels.",
     default = true,
 ) {
     compatibleWith(FUN_FOR_TODDLERS)
