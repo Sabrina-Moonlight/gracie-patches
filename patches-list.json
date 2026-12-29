@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.37.0",
+  "version": "1.38.0",
   "patches": [
     {
       "name": "Clone app",
@@ -553,6 +553,38 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Unlock premium and remove ads",
+      "description": "Unlocks premium, removes ads, and disables PairIP license checks.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "app.foldy.widgets",
+          "name": "Foldy",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#5C6BC0",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.0.11",
+              "versionCodes": {
+                "ARM64_V8A": 12,
+                "ARMEABI_V7A": 12,
+                "X86_64": 12,
+                "X86": 12
+              },
+              "isExperimental": false,
+              "minSdk": 32,
               "description": null
             }
           ]

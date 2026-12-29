@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.37.0** (`main`) · **21 patches** across **18 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.38.0** (`main`) · **22 patches** across **19 apps** · back to [README](README.md)
 
 ---
 
@@ -21,6 +21,16 @@
 | Patch | Details |
 |---|---|
 | **Unlock all puzzles** | Unlocks every puzzle so the whole set is available without purchase. |
+
+---
+
+## Foldy (app.foldy.widgets)
+
+**Supported versions:** `1.0.11`
+
+| Patch | Details |
+|---|---|
+| **Unlock premium and remove ads** | Unlocks premium, removes ads, and disables PairIP license checks. |
 
 ---
 
