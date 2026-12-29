@@ -2,6 +2,7 @@ package app.template.patches.glassoswidgets
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
@@ -11,17 +12,17 @@ import app.template.patches.shared.cert.extractApkCertificatePatch
 import app.template.patches.shared.firebase.spoofFirebaseCertHashPatch
 import app.template.patches.shared.installer.spoofInstallSourcePatch
 import app.template.patches.shared.signature.spoofSignatureVerificationPatch
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 /**
  * GlassOS Widgets — com.dci.dev.oswidgets
- * Confirmed APK: versionName 1.0.27, versionCode 10027, minSdk 32.
- * PairIP Application wraps IosApplication.
+ * APK: versionName 1.0.27, versionCode 10027, minSdk 32.
  *
- * Premium (smali this build):
- * - Lha3.a(Lx51)Z — isUnlocked (Lv51 / Lw51); callers: ww5, yw5, wd7, d3, p05
- * - Lt51.d()Z — gate add-widget (false only if locked + not owned + not trial)
- * - Ll54.f()Z — prefs "owned"=="true" (Lifetime Pro); used by t51.d, ps5, s86, messaging
- * PairIP LicenseClient + AppMeasurement analytics.
+ * FREE PLAN badge uses instance-of Lv51 on billing state flow (not only ha3.a).
+ * Force state to Lv51("debug_unlock") so Settings shows LIFETIME PRO.
+ * Crash reporting: force DataStore key default off + analytics nop.
  */
 private val GLASSOS_WIDGETS = Compatibility(
     name = "GlassOS Widgets",
@@ -33,9 +34,9 @@ private val GLASSOS_WIDGETS = Compatibility(
     ),
 )
 
-// --- Premium gates (smali confirmed 1.0.27) ---
+// --- Premium / billing state ---
 
-/** public static final a(Lx51)Z — unlocked if Lv51 or Lw51. */
+/** public static final a(Lx51)Z — isUnlocked. */
 private object GlassOsIsUnlockedFingerprint : Fingerprint(
     definingClass = "Lha3;",
     name = "a",
@@ -44,7 +45,7 @@ private object GlassOsIsUnlockedFingerprint : Fingerprint(
     isStatic = true,
 )
 
-/** public final d()Z on billing manager. */
+/** public final d()Z — can add pro widgets. */
 private object GlassOsBillingGateFingerprint : Fingerprint(
     definingClass = "Lt51;",
     name = "d",
@@ -52,7 +53,7 @@ private object GlassOsBillingGateFingerprint : Fingerprint(
     parameters = emptyList(),
 )
 
-/** public final f()Z — SharedPreferences owned. Strings in method body. */
+/** public final f()Z — prefs owned. */
 private object GlassOsOwnedFingerprint : Fingerprint(
     definingClass = "Ll54;",
     name = "f",
@@ -61,7 +62,33 @@ private object GlassOsOwnedFingerprint : Fingerprint(
     strings = listOf("owned", "true"),
 )
 
-// --- PairIP — same pattern as glassifywidgets (soft-fail; no isStatic on private) ---
+/**
+ * Lt51.c(List, Z)V — applies purchase list to state flow.
+ * Force Lv51("debug_unlock") so UI shows LIFETIME PRO (instance-of Lv51).
+ */
+private object GlassOsApplyPurchasesFingerprint : Fingerprint(
+    definingClass = "Lt51;",
+    name = "c",
+    returnType = "V",
+    parameters = listOf("Ljava/util/List;", "Z"),
+)
+
+/** Settings composable — const-string FREE PLAN / LIFETIME PRO. */
+private object GlassOsSettingsPlanLabelFingerprint : Fingerprint(
+    definingClass = "Lp05;",
+    name = "d",
+    returnType = "V",
+    parameters = listOf(
+        "Lx51;",
+        "Ld03;",
+        "Lw42;",
+        "Lg62;",
+        "I",
+    ),
+    strings = listOf("FREE PLAN", "LIFETIME PRO"),
+)
+
+// --- PairIP ---
 
 private object GlassOsPairipCheckLicenseFingerprint : Fingerprint(
     definingClass = "Lcom/pairip/licensecheck/LicenseClient;",
@@ -120,7 +147,7 @@ private object GlassOsPairipProcessResponseFingerprint : Fingerprint(
     parameters = listOf("I", "Landroid/os/Bundle;"),
 )
 
-// --- Analytics ---
+// --- Analytics / crash ---
 
 private object GlassOsAppMeasurementLogEventFingerprint : Fingerprint(
     definingClass = "Lcom/google/android/gms/measurement/AppMeasurement;",
@@ -133,10 +160,35 @@ private object GlassOsAppMeasurementLogEventFingerprint : Fingerprint(
     ),
 )
 
+/**
+ * Settings prefs load (Lhh) defaults crash_reporting_enabled to true when null.
+ * Soft-patch: force Boolean.FALSE whenever key string is written via Lqg path is hard;
+ * nop measurement is primary. Also force owned prefs + plan label.
+ */
+
+/** Settings model Lpg — h=crashReportingEnabled, g=debugProOverride. */
+private object GlassOsSettingsModelCtorFingerprint : Fingerprint(
+    definingClass = "Lpg;",
+    name = "<init>",
+    returnType = "V",
+    parameters = listOf(
+        "Z",
+        "Z",
+        "J",
+        "Llh;",
+        "Lxa5;",
+        "Z",
+        "Z",
+        "Z",
+        "J",
+        "I",
+    ),
+)
+
 @Suppress("unused")
 val unlockPremiumPatch = bytecodePatch(
     name = "Unlock premium",
-    description = "Desbloquea Lifetime Pro y desactiva PairIP y analytics.",
+    description = "Desbloquea Lifetime Pro, muestra plan Pro y apaga analytics/crash en UI.",
     default = true,
 ) {
     compatibleWith(GLASSOS_WIDGETS)
@@ -149,7 +201,7 @@ val unlockPremiumPatch = bytecodePatch(
     )
 
     execute {
-        // PairIP — soft-fail (same approach as glassify on this kit)
+        // PairIP — soft-fail
         runCatching { GlassOsPairipCheckLicenseFingerprint.method.returnEarly() }
         runCatching { GlassOsPairipInitializeLicenseCheckFingerprint.method.returnEarly() }
         runCatching { GlassOsPairipScheduleAppShutdownFingerprint.method.returnEarly() }
@@ -167,10 +219,62 @@ val unlockPremiumPatch = bytecodePatch(
             )
         }
 
-        // Premium multicapa — hard match (methods exist and are called)
+        // Gates
         GlassOsIsUnlockedFingerprint.method.returnEarly(true)
         GlassOsBillingGateFingerprint.method.returnEarly(true)
         GlassOsOwnedFingerprint.method.returnEarly(true)
+
+        // Force billing state → Lv51("debug_unlock") so Settings shows LIFETIME PRO
+        GlassOsApplyPurchasesFingerprint.method.addInstructions(
+            0,
+            """
+                new-instance v0, Lv51;
+                const-string v1, "debug_unlock"
+                invoke-direct {v0, v1}, Lv51;-><init>(Ljava/lang/String;)V
+                iget-object v1, p0, Lt51;->f:Lh45;
+                const/4 v2, 0x0
+                invoke-virtual {v1, v2, v0}, Lh45;->j(Ljava/lang/Object;Ljava/lang/Object;)Z
+                return-void
+            """,
+        )
+
+        // Settings screen: force plan state to unlocked before compose
+        runCatching {
+            GlassOsSettingsPlanLabelFingerprint.method.addInstructions(
+                0,
+                """
+                    new-instance v0, Lv51;
+                    const-string v1, "debug_unlock"
+                    invoke-direct {v0, v1}, Lv51;-><init>(Ljava/lang/String;)V
+                    move-object/from16 p0, v0
+                """,
+            )
+        }
+
+        // Belt: any remaining "FREE PLAN" label → "LIFETIME PRO"
+        runCatching {
+            val method = GlassOsSettingsPlanLabelFingerprint.method
+            val impl = method.implementation ?: return@runCatching
+            impl.instructions.forEachIndexed { index, instruction ->
+                if (instruction.opcode != Opcode.CONST_STRING) return@forEachIndexed
+                val str = (instruction as? ReferenceInstruction)?.reference as? StringReference
+                    ?: return@forEachIndexed
+                if (str.string == "FREE PLAN") {
+                    method.replaceInstruction(index, """const-string v5, "LIFETIME PRO"""")
+                }
+            }
+        }
+
+
+        // Visual: Crash Reporting toggle OFF + debug pro ON in settings model
+        // (UI reads Lpg.h / Lpg.g; force so the switch looks off even if code is nop)
+        GlassOsSettingsModelCtorFingerprint.method.addInstructions(
+            0,
+            """
+                const/4 p8, 0x1
+                const/4 p9, 0x0
+            """,
+        )
 
         // Analytics
         runCatching { GlassOsAppMeasurementLogEventFingerprint.method.returnEarly() }
