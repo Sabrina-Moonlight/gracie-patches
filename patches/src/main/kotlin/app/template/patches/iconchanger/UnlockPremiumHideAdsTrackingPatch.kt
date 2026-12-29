@@ -67,6 +67,30 @@ private object IconChangerCustomBannerKFingerprint : Fingerprint(
     parameters = listOf("Lun1;"),
 )
 
+/** Primary ctor — force GONE so layout reserves no space. */
+private object IconChangerCustomBannerCtorFingerprint : Fingerprint(
+    definingClass = "Lcom/eco/iconchanger/theme/widget/views/CustomBannersView;",
+    name = "<init>",
+    returnType = "V",
+    parameters = listOf("Landroid/content/Context;", "Landroid/util/AttributeSet;"),
+)
+
+/** onMeasure — report zero height so list gaps collapse. */
+private object IconChangerCustomBannerOnMeasureFingerprint : Fingerprint(
+    definingClass = "Lcom/eco/iconchanger/theme/widget/views/CustomBannersView;",
+    name = "onMeasure",
+    returnType = "V",
+    parameters = listOf("I", "I"),
+)
+
+/** Bind/load path l(Loc6;Z) — no-op. */
+private object IconChangerCustomBannerBindFingerprint : Fingerprint(
+    definingClass = "Lcom/eco/iconchanger/theme/widget/views/CustomBannersView;",
+    name = "l",
+    returnType = "V",
+    parameters = listOf("Loc6;", "Z"),
+)
+
 private object IconChangerEcoInterstitialOnCreateFingerprint : Fingerprint(
     definingClass = "Lcom/eco/ads/interstitial/EcoInterstitialAdActivity;",
     name = "onCreate",
@@ -147,8 +171,8 @@ private object IconChangerTikTokInitFingerprint : Fingerprint(
     isStatic = true,
     returnType = "V",
     parameters = listOf(
-        "Lcom/tiktok/TikTokBusinessSdk\$TTConfig;",
-        "Lcom/tiktok/TikTokBusinessSdk\$TTInitCallback;",
+        "Lcom/tiktok/TikTokBusinessSdk${'$'}TTConfig;",
+        "Lcom/tiktok/TikTokBusinessSdk${'$'}TTInitCallback;",
     ),
 )
 
@@ -158,7 +182,7 @@ private object IconChangerTikTokInitNoCbFingerprint : Fingerprint(
     name = "initializeSdk",
     isStatic = true,
     returnType = "V",
-    parameters = listOf("Lcom/tiktok/TikTokBusinessSdk\$TTConfig;"),
+    parameters = listOf("Lcom/tiktok/TikTokBusinessSdk${'$'}TTConfig;"),
 )
 
 val unlockPremiumHideAdsTrackingPatch = bytecodePatch(
@@ -181,9 +205,31 @@ val unlockPremiumHideAdsTrackingPatch = bytecodePatch(
         IconChangerHibIsUserProFingerprint.method.returnEarly(true)
         runCatching { IconChangerPurchaseValidFingerprint.method.returnEarly(true) }
 
-        // Banners — no load
+        // Banners — no load + collapse placeholder gap (no "Ad" empty strip)
         runCatching { IconChangerCustomBannerLoadFingerprint.method.returnEarly() }
         runCatching { IconChangerCustomBannerKFingerprint.method.returnEarly() }
+        runCatching { IconChangerCustomBannerBindFingerprint.method.returnEarly() }
+        runCatching {
+            // End of ctor (.locals 0): clobber p1 for GONE (8). Safe after all setup.
+            IconChangerCustomBannerCtorFingerprint.method.addInstructions(
+                IconChangerCustomBannerCtorFingerprint.method.implementation!!.instructions.size - 1,
+                """
+                    const/16 p1, 0x8
+                    invoke-virtual {p0, p1}, Landroid/view/View;->setVisibility(I)V
+                """,
+            )
+        }
+        runCatching {
+            // Collapse space: zero measured size
+            IconChangerCustomBannerOnMeasureFingerprint.method.addInstructions(
+                0,
+                """
+                    const/4 v0, 0x0
+                    invoke-virtual {p0, v0, v0}, Landroid/view/View;->setMeasuredDimension(II)V
+                    return-void
+                """,
+            )
+        }
 
         // Full-screen ad + listapp + main paywall → finish immediately
         fun finishOnCreate(fp: Fingerprint) {
