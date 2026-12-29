@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.14.0",
+  "version": "1.15.0",
   "patches": [
     {
       "name": "Clone app",
@@ -398,7 +398,7 @@
     },
     {
       "name": "Unlock premium",
-      "description": "Unlocks levels, hides ads, Rate Us, More Apps and in-house promos.",
+      "description": "Unlocks levels and removes ads by forcing full version flags.",
       "default": true,
       "category": null,
       "compatiblePackages": [
