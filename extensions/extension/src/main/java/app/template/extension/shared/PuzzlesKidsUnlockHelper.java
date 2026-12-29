@@ -31,7 +31,8 @@ public final class PuzzlesKidsUnlockHelper {
         "FullVersion", "AdFree", "RemoveAds", "remove_ads", "no_ads", "NoAds",
         "premium", "isPremium", "unlocked", "isUnlocked", "hasFullVersion",
         "hasRemoveAds", "full_version", "HasFullVersion", "IsUnlocked",
-        "IAPFullVersion", "IAPRemoveAds", "OfferOpen",
+        "IAPFullVersion", "IAPRemoveAds", "OfferOpen", "Purchased", "purchased",
+        "CheckPurchaseStatus", "BuyFullVersion",
     };
 
     private PuzzlesKidsUnlockHelper() {}
@@ -42,6 +43,7 @@ public final class PuzzlesKidsUnlockHelper {
         String[] prefsNames = new String[] {
             PKG + ".v2.playerprefs", PKG, "GameData", "Unity", "unity",
             "IAP", "iap", PKG + ".playerprefs", "com.unity3d.player.prefs",
+            PKG + ".v2.playerprefs.xml",
         };
         for (String name : prefsNames) {
             try {

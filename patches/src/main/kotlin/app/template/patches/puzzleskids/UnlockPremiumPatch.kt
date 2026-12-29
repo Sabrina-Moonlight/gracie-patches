@@ -18,10 +18,11 @@ import java.io.RandomAccessFile
 import java.util.logging.Logger
 
 /**
- * Puzzles Kids 500024 — full unlock.
- * v07: 13 unique native anchors (isFullVersion / isAdFree field loads → MOV #1)
- * + PlayerPrefs helper + billing synthetic purchases + cert/installer spoof.
- * No broad SO scan (that caused SIGSEGV).
+ * Puzzles Kids 500024 — unlock + kill ads v10.
+ *
+ * Native: 23 gates: MOV#1 + NOP CBZ on locked branches on GameData isFullVersion (0x16) / isAdFree (0x17).
+ * Java: synthetic purchases, PlayerPrefs, returnEarly on Unity/GMA show+load ads.
+ * Spoof: cert / installer / signature / firebase.
  */
 private val PUZZLES_KIDS = Compatibility(
     name = "Puzzles Kids",
@@ -43,19 +44,29 @@ private data class Anchor(
 )
 
 private val ANCHORS = listOf(
-    Anchor("fullA", 0x106a280L, "2b5940397f01206b", "2b0080527f01206b"),
-    Anchor("adA",   0x106a294L, "2b5d40397f01206b", "2b0080527f01206b"),
-    Anchor("fullB", 0x106db90L, "6d594039bf01206b", "2d008052bf01206b"),
-    Anchor("adB",   0x106dba4L, "6d5d4039bf01206b", "2d008052bf01206b"),
-    Anchor("getC",  0x110f5acL, "885a40391f010071", "280080521f010071"),
-    Anchor("adD",   0x110f87cL, "685e403968000034", "2800805268000034"),
-    Anchor("fullD", 0x110f884L, "685a403988010034", "2800805288010034"),
-    Anchor("fullE", 0x1114b60L, "09594039a9010034", "29008052a9010034"),
-    Anchor("fullF", 0x10c95f0L, "08594039a8010034", "28008052a8010034"),
-    Anchor("adF",   0x10c8e78L, "085d403928020034", "2800805228020034"),
-    Anchor("fullG", 0x10edb34L, "0859403968020034", "2800805268020034"),
-    Anchor("fullH", 0x1101e04L, "885a403988000034", "2800805288000034"),
-    Anchor("fullI", 0x1105accL, "0859403988000034", "2800805288000034"),
+    Anchor("g0", 0x10c8e78L, "085d403928020034", "280080521f2003d5"),
+    Anchor("g1", 0x10c95f0L, "08594039a8010034", "280080521f2003d5"),
+    Anchor("g2", 0x10edb34L, "0859403968020034", "280080521f2003d5"),
+    Anchor("g3", 0x10edc14L, "2959403929020035", "2900805229020035"),
+    Anchor("g4", 0x10f692cL, "085d403948050035", "2800805248050035"),
+    Anchor("g5", 0x1101e04L, "885a403988000034", "280080521f2003d5"),
+    Anchor("g6", 0x1105accL, "0859403988000034", "280080521f2003d5"),
+    Anchor("g7", 0x110f5acL, "885a40391f010071", "280080521f010071"),
+    Anchor("g8", 0x110f87cL, "685e403968000034", "280080521f2003d5"),
+    Anchor("g9", 0x110f884L, "685a403988010034", "280080521f2003d5"),
+    Anchor("g10", 0x110fc9cL, "29594039e9080034", "290080521f2003d5"),
+    Anchor("g11", 0x1110dc8L, "2959403909090034", "290080521f2003d5"),
+    Anchor("g12", 0x1111a74L, "29594039690d0034", "290080521f2003d5"),
+    Anchor("g13", 0x1114b60L, "09594039a9010034", "290080521f2003d5"),
+    Anchor("g14", 0x1114c40L, "0959403969000035", "2900805269000035"),
+    Anchor("g15", 0x113d500L, "0859403968030035", "2800805268030035"),
+    Anchor("g16", 0x113ea1cL, "08594039a8feff34", "280080521f2003d5"),
+    Anchor("g17", 0x114d72cL, "085940391f010071", "280080521f010071"),
+    Anchor("g18", 0x1afd0b0L, "895e40391f410071", "290080521f410071"),
+    Anchor("g19", 0x106a280L, "2b5940397f01206b", "2b0080527f01206b"),
+    Anchor("g20", 0x106a294L, "2b5d40397f01206b", "2b0080527f01206b"),
+    Anchor("g21", 0x106db90L, "6d594039bf01206b", "2d008052bf01206b"),
+    Anchor("g22", 0x106dba4L, "6d5d4039bf01206b", "2d008052bf01206b"),
 )
 
 private fun hexToBytes(hex: String): ByteArray {
@@ -71,7 +82,7 @@ private fun applyAnchors(raf: RandomAccessFile, logger: Logger) {
     for (a in ANCHORS) {
         val verify = hexToBytes(a.verifyHex)
         val replace = hexToBytes(a.replaceHex)
-        require(replace.size == verify.size) { "${a.label}: size mismatch" }
+        require(replace.size == verify.size)
         if (a.fileOffset + verify.size > size) {
             throw PatchException("${a.label}: offset past EOF")
         }
@@ -86,7 +97,7 @@ private fun applyAnchors(raf: RandomAccessFile, logger: Logger) {
         }
         raf.seek(a.fileOffset)
         raf.write(replace)
-        logger.info("patched ${a.label} @ 0x${a.fileOffset.toString(16)}")
+        logger.info("patched ${a.label}")
     }
 }
 
@@ -95,13 +106,9 @@ private val unlockIl2CppNativeInternalPatch = rawResourcePatch {
         val logger = Logger.getLogger("puzzleskids.il2cpp")
         val target = get(LIB, true)
         if (!target.exists()) {
-            throw PatchException(
-                "$LIB missing. Use full APKS (base + arm64), not base.apk alone.",
-            )
+            throw PatchException("$LIB missing. Use full APKS (base + arm64).")
         }
-        RandomAccessFile(target, "rw").use { raf ->
-            applyAnchors(raf, logger)
-        }
+        RandomAccessFile(target, "rw").use { raf -> applyAnchors(raf, logger) }
     }
 }
 
@@ -142,10 +149,75 @@ private object UnityPlayerActivityOnResumeFingerprint : Fingerprint(
     parameters = emptyList(),
 )
 
+// Google Mobile Ads Unity plugin — kill show/load
+private object UnityInterstitialShowFingerprint : Fingerprint(
+    definingClass = "Lcom/google/unity/ads/Interstitial;",
+    name = "show",
+    returnType = "V",
+    parameters = emptyList(),
+    accessFlags = listOf(AccessFlags.PUBLIC),
+)
+
+private object UnityInterstitialLoadFingerprint : Fingerprint(
+    definingClass = "Lcom/google/unity/ads/Interstitial;",
+    name = "loadAd",
+    returnType = "V",
+    parameters = listOf("Ljava/lang/String;", "Lcom/google/android/gms/ads/AdRequest;"),
+    accessFlags = listOf(AccessFlags.PUBLIC),
+)
+
+private object UnityBannerLoadFingerprint : Fingerprint(
+    definingClass = "Lcom/google/unity/ads/Banner;",
+    name = "loadAd",
+    returnType = "V",
+    parameters = listOf("Lcom/google/android/gms/ads/AdRequest;"),
+    accessFlags = listOf(AccessFlags.PUBLIC),
+)
+
+private object UnityRewardedShowFingerprint : Fingerprint(
+    definingClass = "Lcom/google/unity/ads/UnityRewardedAd;",
+    name = "show",
+    returnType = "V",
+    parameters = emptyList(),
+    accessFlags = listOf(AccessFlags.PUBLIC),
+)
+
+private object UnityRewardedLoadFingerprint : Fingerprint(
+    definingClass = "Lcom/google/unity/ads/UnityRewardedAd;",
+    name = "loadAd",
+    returnType = "V",
+    parameters = listOf("Ljava/lang/String;", "Lcom/google/android/gms/ads/AdRequest;"),
+    accessFlags = listOf(AccessFlags.PUBLIC),
+)
+
+private object UnityAppOpenShowFingerprint : Fingerprint(
+    definingClass = "Lcom/google/unity/ads/UnityAppOpenAd;",
+    name = "show",
+    returnType = "V",
+    parameters = emptyList(),
+    accessFlags = listOf(AccessFlags.PUBLIC),
+)
+
+private object UnityAppOpenLoadFingerprint : Fingerprint(
+    definingClass = "Lcom/google/unity/ads/UnityAppOpenAd;",
+    name = "loadAd",
+    returnType = "V",
+    parameters = listOf("Ljava/lang/String;", "Lcom/google/android/gms/ads/AdRequest;"),
+    accessFlags = listOf(AccessFlags.PUBLIC),
+)
+
+private object UnityRewardedInterstitialShowFingerprint : Fingerprint(
+    definingClass = "Lcom/google/unity/ads/UnityRewardedInterstitialAd;",
+    name = "show",
+    returnType = "V",
+    parameters = emptyList(),
+    accessFlags = listOf(AccessFlags.PUBLIC),
+)
+
 @Suppress("unused")
 val unlockPremiumPatch = bytecodePatch(
-    name = "Unlock premium",
-    description = "Unlocks all activities and removes ads.",
+    name = "Unlock premium and hide ads",
+    description = "Unlocks all activities, removes ads and in-house promos.",
     default = true,
 ) {
     compatibleWith(PUZZLES_KIDS)
@@ -170,12 +242,8 @@ val unlockPremiumPatch = bytecodePatch(
                 """.trimIndent(),
             )
         }
-        runCatching {
-            PurchaseGetPurchaseStateFingerprint.method.returnEarly(1)
-        }
-        runCatching {
-            PurchaseIsAcknowledgedFingerprint.method.returnEarly(true)
-        }
+        runCatching { PurchaseGetPurchaseStateFingerprint.method.returnEarly(1) }
+        runCatching { PurchaseIsAcknowledgedFingerprint.method.returnEarly(true) }
         runCatching {
             UnityPlayerActivityOnCreateFingerprint.method.addInstructions(
                 0,
@@ -191,6 +259,20 @@ val unlockPremiumPatch = bytecodePatch(
                     invoke-static { p0 }, $HELPER->activate(Landroid/content/Context;)V
                 """.trimIndent(),
             )
+        }
+
+        // Ads: no-op show/load at Java plugin layer (AdMob + Unity mediation)
+        listOf(
+            UnityInterstitialShowFingerprint,
+            UnityInterstitialLoadFingerprint,
+            UnityBannerLoadFingerprint,
+            UnityRewardedShowFingerprint,
+            UnityRewardedLoadFingerprint,
+            UnityAppOpenShowFingerprint,
+            UnityAppOpenLoadFingerprint,
+            UnityRewardedInterstitialShowFingerprint,
+        ).forEach { fp ->
+            runCatching { fp.method.returnEarly() }
         }
     }
 }
