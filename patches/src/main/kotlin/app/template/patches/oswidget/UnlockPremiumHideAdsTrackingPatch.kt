@@ -21,9 +21,8 @@ private val OS_WIDGET = Compatibility(
 )
 
 /**
- * o29.f()Z — reads SharedPreferences "oswidget_entitlement" key "premium".
- * Confirmed smali Lo29; string "premium" + getBoolean. Returning true unlocks
- * premium widgets and gates that consult entitlement.
+ * o29.f()Z — SharedPreferences "oswidget_entitlement" key "premium".
+ * Confirmed smali Lo29; string "premium".
  */
 private object OsWidgetIsPremiumFingerprint : Fingerprint(
     definingClass = "Lo29;",
@@ -34,9 +33,7 @@ private object OsWidgetIsPremiumFingerprint : Fingerprint(
 )
 
 /**
- * ez3.b()Lcc0; — starts RewardedAd load (ad unit ca-app-pub-.../1351221947).
- * Early return null stops rewarded load; callers must handle null.
- * Confirmed via string "Rewarded not loaded" / load path in same class tree.
+ * ez3.b()Lcc0; — rewarded load. Return empty cc0 without network load.
  */
 private object OsWidgetRewardedLoadFingerprint : Fingerprint(
     definingClass = "Lez3;",
@@ -46,8 +43,7 @@ private object OsWidgetRewardedLoadFingerprint : Fingerprint(
 )
 
 /**
- * vw6.h(Context, String, String, Bundle)V — reflective Firebase/AppMeasurement
- * logEventInternal. Early return drops analytics events.
+ * vw6.h — reflective AppMeasurement logEventInternal.
  */
 private object OsWidgetFirebaseLogEventFingerprint : Fingerprint(
     definingClass = "Lvw6;",
@@ -61,7 +57,6 @@ private object OsWidgetFirebaseLogEventFingerprint : Fingerprint(
     ),
 )
 
-/** PairIP LicenseClient.checkLicense(Context)V — entry from attachBaseContext. */
 private object OsWidgetPairipCheckLicenseFingerprint : Fingerprint(
     definingClass = "Lcom/pairip/licensecheck/LicenseClient;",
     name = "checkLicense",
@@ -71,7 +66,6 @@ private object OsWidgetPairipCheckLicenseFingerprint : Fingerprint(
     strings = listOf("Cannot check license with null context."),
 )
 
-/** PairIP LicenseClient.initializeLicenseCheck()V. */
 private object OsWidgetPairipInitLicenseFingerprint : Fingerprint(
     definingClass = "Lcom/pairip/licensecheck/LicenseClient;",
     name = "initializeLicenseCheck",
@@ -79,12 +73,26 @@ private object OsWidgetPairipInitLicenseFingerprint : Fingerprint(
     parameters = listOf(),
 )
 
-/** PairIP delayed System.exit path. */
 private object OsWidgetPairipScheduleShutdownFingerprint : Fingerprint(
     definingClass = "Lcom/pairip/licensecheck/LicenseClient;",
     name = "scheduleAppShutdown",
     returnType = "V",
     parameters = listOf(),
+)
+
+/**
+ * k98.w(FFF)F — Kotlin coerceIn for floats.
+ * Pet screen crashes: max 0.0 < min 1.22e-4 → IllegalArgumentException.
+ * Confirmed crash stack + exception string in this method.
+ * Replace body: if max < min return min; else normal clamp. Never throws.
+ */
+private object OsWidgetCoerceFloatFingerprint : Fingerprint(
+    definingClass = "Lk98;",
+    name = "w",
+    isStatic = true,
+    returnType = "F",
+    parameters = listOf("F", "F", "F"),
+    strings = listOf("Cannot coerce value to an empty range: maximum "),
 )
 
 @Suppress("unused")
@@ -103,11 +111,8 @@ val unlockPremiumHideAdsTrackingPatch = bytecodePatch(
     )
 
     execute {
-        // Premium entitlement always on
         OsWidgetIsPremiumFingerprint.method.returnEarly(true)
 
-        // Stop rewarded ad network load but still return a real cc0
-        // so callers (t4) never NPE on null. Confirmed: t4 does cc0VarB.F(this).
         runCatching {
             OsWidgetRewardedLoadFingerprint.method.addInstructions(
                 0,
@@ -119,14 +124,32 @@ val unlockPremiumHideAdsTrackingPatch = bytecodePatch(
             )
         }
 
-        // Firebase / AppMeasurement logEvent path off
         runCatching {
             OsWidgetFirebaseLogEventFingerprint.method.returnEarly()
         }
 
-        // PairIP license + delayed exit
         OsWidgetPairipCheckLicenseFingerprint.method.returnEarly()
         runCatching { OsWidgetPairipInitLicenseFingerprint.method.returnEarly() }
         runCatching { OsWidgetPairipScheduleShutdownFingerprint.method.returnEarly() }
+
+        // Pet (and any UI) coerceIn: never throw on inverted range
+        OsWidgetCoerceFloatFingerprint.method.addInstructions(
+            0,
+            """
+                cmpl-float v0, p1, p2
+                if-gtz v0, :swap_ok
+                return p1
+                :swap_ok
+                cmpg-float v0, p0, p1
+                if-gez v0, :hi
+                return p1
+                :hi
+                cmpl-float v0, p0, p2
+                if-lez v0, :mid
+                return p2
+                :mid
+                return p0
+            """,
+        )
     }
 }
