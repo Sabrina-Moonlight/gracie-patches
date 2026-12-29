@@ -18,12 +18,11 @@ import java.io.RandomAccessFile
 import java.util.logging.Logger
 
 /**
- * Puzzles Kids 500024 — unlock levels + hide ads pressure via GameData flags.
+ * Puzzles Kids 500024 — unlock full version + ad-free.
  *
- * Safe native patch only: every LDRB of GameData.isFullVersion (imm #0x16) and
- * isAdFree (#0x17) becomes MOV Wt,#1. Fixed offsets into mid-function code were
- * removed (they caused SIGILL / crash on start).
- * Plus billing synthetic purchases + PlayerPrefs force via helper.
+ * v06: targeted native only (okish/Bonfire style). No full-SO LDRB scan
+ * (that caused SIGSEGV on UnityMain). Three unique GameData field-load
+ * sites become MOV Wt,#1. Plus billing + PlayerPrefs helper.
  */
 private val PUZZLES_KIDS = Compatibility(
     name = "Puzzles Kids",
@@ -37,42 +36,85 @@ private const val LIB = "lib/arm64-v8a/libil2cpp.so"
 private const val HELPER =
     "Lapp/template/extension/shared/PuzzlesKidsUnlockHelper;"
 
-private fun patchFieldLoads(raf: RandomAccessFile, logger: Logger) {
-    // Code section scan window used by this build (arm64 text roughly 0x0e00000–0x1800000)
-    val start = 0x0e00000L
-    val end = minOf(0x1800000L, raf.length())
-    var hits16 = 0
-    var hits17 = 0
-    val word = ByteArray(4)
-    var pos = start
-    while (pos + 3 < end) {
-        raf.seek(pos)
-        if (raf.read(word) != 4) break
-        val b0 = word[0].toInt() and 0xff
-        val b1 = word[1].toInt() and 0xff
-        val b2 = word[2].toInt() and 0xff
-        val b3 = word[3].toInt() and 0xff
-        val w = b0 or (b1 shl 8) or (b2 shl 16) or (b3 shl 24)
-        // LDRB (unsigned imm): 0b0011100101 << 22 | imm12 | Rn | Rt
-        if ((w and -4194304) == 0x39400000) {
-            val imm = (w ushr 10) and 0xfff
-            if (imm == 0x16 || imm == 0x17) {
-                val rt = w and 31
-                val mov = 0x52800020 or rt // MOVZ Wt, #1
-                word[0] = (mov and 0xff).toByte()
-                word[1] = ((mov ushr 8) and 0xff).toByte()
-                word[2] = ((mov ushr 16) and 0xff).toByte()
-                word[3] = ((mov ushr 24) and 0xff).toByte()
-                raf.seek(pos)
-                raf.write(word)
-                if (imm == 0x16) hits16++ else hits17++
-            }
-        }
-        pos += 4
+/** One verified write: original bytes must match exactly once. */
+private data class Anchor(
+    val label: String,
+    val fileOffset: Long,
+    val verifyHex: String,
+    val replaceHex: String,
+)
+
+// LDRB Wt,[Xn,#0x16/#0x17] sites that appear as isFullVersion/isAdFree pairs
+// (unique 12-byte windows in this build). MOVZ Wt,#1 keeps the same Wt.
+private val ANCHORS = listOf(
+    // isFullVersion load (Wt=11) then cmp
+    Anchor(
+        label = "GameData.isFullVersion load A",
+        fileOffset = 0x106a280L,
+        verifyHex = "2b594039",
+        replaceHex = "2b008052", // movz w11, #1
+    ),
+    Anchor(
+        label = "GameData.isAdFree load A",
+        fileOffset = 0x106a294L,
+        verifyHex = "2b5d4039",
+        replaceHex = "2b008052", // movz w11, #1
+    ),
+    Anchor(
+        label = "GameData.isFullVersion load B",
+        fileOffset = 0x106db90L,
+        verifyHex = "6d594039",
+        replaceHex = "6d008052", // movz w13, #1
+    ),
+    Anchor(
+        label = "GameData.isAdFree load B",
+        fileOffset = 0x106dba4L,
+        verifyHex = "6d5d4039",
+        replaceHex = "6d008052", // movz w13, #1
+    ),
+    Anchor(
+        label = "GameData.isFullVersion load C",
+        fileOffset = 0x1114b60L,
+        verifyHex = "09594039",
+        replaceHex = "29008052", // movz w9, #1
+    ),
+    Anchor(
+        label = "GameData.isAdFree load C",
+        fileOffset = 0x1114b68L,
+        verifyHex = "085d4039",
+        replaceHex = "08008052", // movz w8, #1
+    ),
+)
+
+private fun hexToBytes(hex: String): ByteArray {
+    val h = hex.replace(" ", "").lowercase()
+    require(h.length % 2 == 0)
+    return ByteArray(h.length / 2) { i ->
+        h.substring(i * 2, i * 2 + 2).toInt(16).toByte()
     }
-    logger.info("isFullVersion loads patched: $hits16, isAdFree loads patched: $hits17")
-    if (hits16 < 1) {
-        throw PatchException("No isFullVersion LDRB sites found in libil2cpp.so")
+}
+
+private fun applyAnchors(raf: RandomAccessFile, logger: Logger) {
+    val size = raf.length()
+    for (a in ANCHORS) {
+        val verify = hexToBytes(a.verifyHex)
+        val replace = hexToBytes(a.replaceHex)
+        require(replace.size == verify.size) { "${a.label}: size mismatch" }
+        if (a.fileOffset + verify.size > size) {
+            throw PatchException("${a.label}: offset past EOF")
+        }
+        raf.seek(a.fileOffset)
+        val got = ByteArray(verify.size)
+        raf.readFully(got)
+        if (!got.contentEquals(verify)) {
+            throw PatchException(
+                "${a.label}: expected ${a.verifyHex} at 0x${a.fileOffset.toString(16)}, " +
+                    "got ${got.joinToString("") { "%02x".format(it) }} — wrong APK build?",
+            )
+        }
+        raf.seek(a.fileOffset)
+        raf.write(replace)
+        logger.info("patched ${a.label} @ 0x${a.fileOffset.toString(16)}")
     }
 }
 
@@ -82,13 +124,11 @@ private val unlockIl2CppNativeInternalPatch = rawResourcePatch {
         val target = get(LIB, true)
         if (!target.exists()) {
             throw PatchException(
-                "$LIB missing. Patch the full APKS (base + arm64), not base.apk alone.",
+                "$LIB missing. Use full APKS (base + arm64), not base.apk alone.",
             )
         }
         RandomAccessFile(target, "rw").use { raf ->
-            patchFieldLoads(raf, logger)
-            // No mid-function RET gates: previous fixed RVAs were not function entry
-            // points and produced illegal instructions / crash on open.
+            applyAnchors(raf, logger)
         }
     }
 }
@@ -133,7 +173,7 @@ private object UnityPlayerActivityOnResumeFingerprint : Fingerprint(
 @Suppress("unused")
 val unlockPremiumPatch = bytecodePatch(
     name = "Unlock premium",
-    description = "Unlocks levels and removes ads by forcing full version flags.",
+    description = "Unlocks levels and removes ads by forcing full-version and ad-free flags.",
     default = true,
 ) {
     compatibleWith(PUZZLES_KIDS)
