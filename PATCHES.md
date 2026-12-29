@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.8.0** (`main`) · **17 patches** across **14 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.9.0** (`main`) · **18 patches** across **14 apps** · back to [README](README.md)
 
 ---
 
@@ -11,6 +11,7 @@
 | Patch | Details |
 |---|---|
 | **Unlock premium** | Unlocks premium features. |
+| **Unlock premium, hide ads, disable tracking** | Unlocks premium, hides ads, and turns off analytics tracking. |
 
 ---
 

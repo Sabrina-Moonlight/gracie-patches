@@ -3,11 +3,11 @@
 Patches for apps I like. Use with [Morphe](https://github.com/MorpheApp).
 
 <!-- PATCHES_START -->
-> **[v1.8.0](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.8.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**17 patches** across **14 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.9.0](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.9.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**18 patches** across **14 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
-| 1 | [**Aesthetic Widgets**](PATCHES.md#aesthetic-widgets-comremiwidget) | 1 | `85.1.4` | [`com.remi.widget`](https://play.google.com/store/apps/details?id=com.remi.widget) |
+| 1 | [**Aesthetic Widgets**](PATCHES.md#aesthetic-widgets-comremiwidget) | 2 | `85.1.4` | [`com.remi.widget`](https://play.google.com/store/apps/details?id=com.remi.widget) |
 | 2 | [**Fun For Toddlers**](PATCHES.md#fun-for-toddlers-comtappyhappyfunfortoddlers) | 1 | `1.15` | [`com.tappyhappy.funfortoddlers`](https://play.google.com/store/apps/details?id=com.tappyhappy.funfortoddlers) |
 | 3 | [**Glass Widgets**](PATCHES.md#glass-widgets-comjndappglasswidgets) | 1 | `1.0.2` | [`com.jndapp.glass.widgets`](https://play.google.com/store/apps/details?id=com.jndapp.glass.widgets) |
 | 4 | [**Glassix: Glass Widgets &amp; Theme**](PATCHES.md#glassix-glass-widgets--theme-comsabanglassyglasswidgetsthemes) | 1 | `1.0.3` | [`com.saban.glassy.glasswidgets.themes`](https://play.google.com/store/apps/details?id=com.saban.glassy.glasswidgets.themes) |
