@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.25.0** (`main`) · **16 patches** across **13 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.26.0** (`main`) · **17 patches** across **14 apps** · back to [README](README.md)
 
 ---
 
@@ -11,6 +11,16 @@
 | Patch | Details |
 |---|---|
 | **Unlock premium, hide ads, disable tracking** | Unlocks premium, hides ads, and turns off analytics tracking. |
+
+---
+
+## App For Children (com.tappyhappy.appforchildren)
+
+**Supported versions:** `1.09`
+
+| Patch | Details |
+|---|---|
+| **Unlock all puzzles** | Desbloquea todos los puzzles. |
 
 ---
 
