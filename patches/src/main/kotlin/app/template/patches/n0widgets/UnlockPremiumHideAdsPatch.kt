@@ -20,12 +20,9 @@ private val N0_WIDGETS = Compatibility(
     targets = listOf(AppTarget(version = "3.4.1")),
 )
 
-// --- Premium (AppSettingsRepository) ---
-// Confirmed smali classes3 version 3.4.1 / versionCode 125:
-// isPremiumSync()Z reads SharedPreferences "premium_prefs" / "is_premium".
-// isPremium Flow (map$34) also calls isPremiumSync() — one hard patch covers both.
+// --- Premium layers (3.4.1 / vc 125, confirmed smali) ---
 
-/** isPremiumSync()Z — sync gate used by UI and by isPremium Flow map$34. */
+/** SharedPreferences gate: premium_prefs / is_premium. */
 private object N0WidgetsIsPremiumSyncFingerprint : Fingerprint(
     definingClass = "Lcom/n0white/n0widgets/data/AppSettingsRepository;",
     name = "isPremiumSync",
@@ -34,9 +31,38 @@ private object N0WidgetsIsPremiumSyncFingerprint : Fingerprint(
     strings = listOf("premium_prefs", "is_premium"),
 )
 
-// --- PairIP (LicenseClient) — soft-fail each; Application is PairIP ---
-// Confirmed: public static checkLicense(Context)V, public initializeLicenseCheck()V,
-// private scheduleAppShutdown()V, private bindToLicensingService(Z)V, etc.
+/**
+ * setPremium(Z, continuation) — force argument true so prefs + DataStore always write true.
+ * p0=this, p1=boolean, p2=continuation.
+ */
+private object N0WidgetsSetPremiumFingerprint : Fingerprint(
+    definingClass = "Lcom/n0white/n0widgets/data/AppSettingsRepository;",
+    name = "setPremium",
+    returnType = "Ljava/lang/Object;",
+    parameters = listOf("Z", "Lel0;"),
+    strings = listOf("premium_prefs", "is_premium"),
+)
+
+/**
+ * DataStore Flow map emit — UI Settings collects this.
+ * Prefers DataStore KEY_IS_PREMIUM over isPremiumSync; must emit TRUE.
+ */
+private object N0WidgetsIsPremiumFlowEmitFingerprint : Fingerprint(
+    definingClass = "Lcom/n0white/n0widgets/data/AppSettingsRepository${'$'}special${'$'}${'$'}inlined${'$'}map${'$'}34${'$'}2;",
+    name = "emit",
+    returnType = "Ljava/lang/Object;",
+    parameters = listOf("Ljava/lang/Object;", "Lel0;"),
+)
+
+/** Wallpaper model premium flag. */
+private object N0WidgetsWallpaperIsPremiumFingerprint : Fingerprint(
+    definingClass = "Lcom/n0white/n0widgets/data/model/Wallpaper;",
+    name = "isPremium",
+    returnType = "Z",
+    parameters = emptyList(),
+)
+
+// --- PairIP (LicenseClient) ---
 
 private object N0WidgetsPairipCheckLicenseFingerprint : Fingerprint(
     definingClass = "Lcom/pairip/licensecheck/LicenseClient;",
@@ -126,7 +152,7 @@ val unlockPremiumHideAdsPatch = bytecodePatch(
     )
 
     execute {
-        // PairIP — soft-fail (methods confirmed on this build)
+        // PairIP — soft-fail each (confirmed on 3.4.1)
         runCatching { N0WidgetsPairipCheckLicenseFingerprint.method.returnEarly() }
         runCatching { N0WidgetsPairipInitializeLicenseCheckFingerprint.method.returnEarly() }
         runCatching { N0WidgetsPairipScheduleAppShutdownFingerprint.method.returnEarly() }
@@ -146,7 +172,32 @@ val unlockPremiumHideAdsPatch = bytecodePatch(
             )
         }
 
-        // Premium — hard: isPremiumSync always true (also feeds isPremium Flow via map$34)
+        // 1) SharedPreferences read always true
         N0WidgetsIsPremiumSyncFingerprint.method.returnEarly(true)
+
+        // 2) setPremium always writes true (prefs + DataStore)
+        N0WidgetsSetPremiumFingerprint.method.addInstructions(
+            0,
+            """
+                const/4 p1, 0x1
+            """,
+        )
+
+        // 3) DataStore Flow emit always TRUE (Settings UI)
+        N0WidgetsIsPremiumFlowEmitFingerprint.method.addInstructions(
+            0,
+            """
+                const/4 v0, 0x1
+                invoke-static {v0}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+                move-result-object v0
+                iget-object v1, p0, Lcom/n0white/n0widgets/data/AppSettingsRepository${'$'}special${'$'}${'$'}inlined${'$'}map${'$'}34${'$'}2;->${'$'}this_unsafeFlow:Lol1;
+                invoke-interface {v1, v0, p2}, Lol1;->emit(Ljava/lang/Object;Lel0;)Ljava/lang/Object;
+                move-result-object v0
+                return-object v0
+            """,
+        )
+
+        // 4) Wallpaper exclusive content gate
+        runCatching { N0WidgetsWallpaperIsPremiumFingerprint.method.returnEarly(true) }
     }
 }
