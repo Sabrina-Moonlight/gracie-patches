@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.31.0",
+  "version": "1.32.0",
   "patches": [
     {
       "name": "Clone app",
@@ -186,7 +186,7 @@
     },
     {
       "name": "Randomize device identity",
-      "description": "Gives each clone a random device identity.each time the patch is applied. Useful so every clone has a different identity.",
+      "description": "Gives each clone a random device identity each time the patch is applied, so every clone has a different identity.",
       "default": false,
       "category": null,
       "compatiblePackages": null,
@@ -202,7 +202,7 @@
     },
     {
       "name": "Unlock all categories",
-      "description": "Desbloquea todas las categorías.",
+      "description": "Unlocks every category so all content is available without purchase.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -241,7 +241,7 @@
     },
     {
       "name": "Unlock all levels",
-      "description": "Unlocks all levels.",
+      "description": "Unlocks every level and pack without an in-app purchase.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -280,7 +280,7 @@
     },
     {
       "name": "Unlock all levels",
-      "description": "Unlocks all levels.",
+      "description": "Unlocks every level and pack without an in-app purchase.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -307,7 +307,7 @@
     },
     {
       "name": "Unlock all puzzles",
-      "description": "Desbloquea todos los puzzles.",
+      "description": "Unlocks every puzzle so the whole set is available without purchase.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -339,7 +339,7 @@
     },
     {
       "name": "Unlock premium",
-      "description": "Desbloquea premium y desactiva analytics. Incluye bypass PairIP.",
+      "description": "Unlocks premium, turns off analytics, and bypasses PairIP so the app stays open.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -371,7 +371,7 @@
     },
     {
       "name": "Unlock premium",
-      "description": "Desbloquea Lifetime Pro, muestra plan Pro y apaga analytics/crash en UI.",
+      "description": "Unlocks Lifetime Pro, shows the Pro plan in the UI, and turns off analytics and crash reporting.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -403,7 +403,7 @@
     },
     {
       "name": "Unlock premium",
-      "description": "Unlocks all levels.",
+      "description": "Unlocks all levels, hides lock icons, and skips ad and premium prompts.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -442,7 +442,7 @@
     },
     {
       "name": "Unlock premium",
-      "description": "Unlocks premium features.",
+      "description": "Unlocks premium widgets and turns off PairIP license checks.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -562,7 +562,7 @@
     },
     {
       "name": "Unlock pro",
-      "description": "Unlocks pro features.",
+      "description": "Unlocks pro features and stops PairIP from closing the app.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -589,7 +589,7 @@
     },
     {
       "name": "Unlock subscription",
-      "description": "Unlocks the full subscription.",
+      "description": "Unlocks the full subscription and related cross-app trust checks.",
       "default": true,
       "category": null,
       "compatiblePackages": [

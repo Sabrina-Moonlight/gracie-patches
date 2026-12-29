@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.31.0** (`main`) · **19 patches** across **16 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.32.0** (`main`) · **19 patches** across **16 apps** · back to [README](README.md)
 
 ---
 
@@ -20,7 +20,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock all puzzles** | Desbloquea todos los puzzles. |
+| **Unlock all puzzles** | Unlocks every puzzle so the whole set is available without purchase. |
 
 ---
 
@@ -30,7 +30,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock all levels** | Unlocks all levels. |
+| **Unlock all levels** | Unlocks every level and pack without an in-app purchase. |
 
 ---
 
@@ -40,7 +40,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock premium** | Desbloquea premium y desactiva analytics. Incluye bypass PairIP. |
+| **Unlock premium** | Unlocks premium, turns off analytics, and bypasses PairIP so the app stays open. |
 
 ---
 
@@ -50,7 +50,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock premium** | Desbloquea Lifetime Pro, muestra plan Pro y apaga analytics/crash en UI. |
+| **Unlock premium** | Unlocks Lifetime Pro, shows the Pro plan in the UI, and turns off analytics and crash reporting. |
 
 ---
 
@@ -60,7 +60,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock subscription** | Unlocks the full subscription. |
+| **Unlock subscription** | Unlocks the full subscription and related cross-app trust checks. |
 
 ---
 
@@ -70,7 +70,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock premium** | Unlocks all levels. |
+| **Unlock premium** | Unlocks all levels, hides lock icons, and skips ad and premium prompts. |
 
 ---
 
@@ -80,7 +80,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock premium** | Unlocks premium features. |
+| **Unlock premium** | Unlocks premium widgets and turns off PairIP license checks. |
 
 ---
 
@@ -100,7 +100,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock all categories** | Desbloquea todas las categorías. |
+| **Unlock all categories** | Unlocks every category so all content is available without purchase. |
 
 ---
 
@@ -108,7 +108,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock all levels** | Unlocks all levels. |
+| **Unlock all levels** | Unlocks every level and pack without an in-app purchase. |
 
 ---
 
@@ -148,7 +148,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock pro** | Unlocks pro features. |
+| **Unlock pro** | Unlocks pro features and stops PairIP from closing the app. |
 
 ---
 
@@ -167,5 +167,5 @@
 | Patch | Details |
 |---|---|
 | **Clone app** | Installs a second copy of the app with its own data. Pick a number (1–50). Use the same number again when you update that copy.<br><sub>Options: Clone number, Custom package (optional), Update permissions, +1 more</sub> |
-| **Randomize device identity** | Gives each clone a random device identity.each time the patch is applied. Useful so every clone has a different identity. |
+| **Randomize device identity** | Gives each clone a random device identity each time the patch is applied, so every clone has a different identity. |
 | **Request unrestricted battery** | Asks for unrestricted battery when the app starts. |
