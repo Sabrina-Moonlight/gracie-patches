@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.12.0** (`main`) · **17 patches** across **14 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.13.0** (`main`) · **18 patches** across **15 apps** · back to [README](README.md)
 
 ---
 
@@ -99,6 +99,16 @@
 | Patch | Details |
 |---|---|
 | **Unlock all levels** | Forces purchase flag true so every puzzle pack is available. |
+
+---
+
+## Puzzles Kids (com.gamesforkids.animals.puzzles.jigsaw)
+
+**Supported versions:** `500024`
+
+| Patch | Details |
+|---|---|
+| **Unlock premium** | Unlocks levels, hides ads, Rate Us, More Apps and in-house promos. |
 
 ---
 

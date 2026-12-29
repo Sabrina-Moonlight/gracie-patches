@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.12.0",
+  "version": "1.13.0",
   "patches": [
     {
       "name": "Clone app",
@@ -386,6 +386,33 @@
           "targets": [
             {
               "version": "2.2.11",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Unlock premium",
+      "description": "Unlocks levels, hides ads, Rate Us, More Apps and in-house promos.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.gamesforkids.animals.puzzles.jigsaw",
+          "name": "Puzzles Kids",
+          "description": null,
+          "apkFileType": "APKS_REQUIRED",
+          "appIconColor": "#4CAF50",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "500024",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
