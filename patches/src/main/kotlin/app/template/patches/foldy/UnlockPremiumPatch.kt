@@ -40,7 +40,7 @@ private object FoldySettingsJsonFingerprint : Fingerprint(
     returnType = "Lorg/json/JSONObject;",
     parameters = listOf("Landroid/content/Context;"),
     strings = listOf("settings.json"),
-    customFingerprint = { method, classDef ->
+    custom = { method, classDef ->
         classDef.type == "Lcr;" && method.name == "n"
     },
 )
@@ -86,21 +86,17 @@ private object FoldyStartPaywallFingerprint : Fingerprint(
 // ── Optional Billing ownership (soft) ────────────────────────────────────────
 
 private object FoldyPurchaseStateFingerprint : Fingerprint(
+    definingClass = "Lcom/android/billingclient/api/Purchase;",
+    name = "getPurchaseState",
     returnType = "I",
     parameters = listOf(),
-    customFingerprint = { method, classDef ->
-        classDef.type == "Lcom/android/billingclient/api/Purchase;" &&
-            method.name == "getPurchaseState"
-    },
 )
 
 private object FoldyPurchaseAckFingerprint : Fingerprint(
+    definingClass = "Lcom/android/billingclient/api/Purchase;",
+    name = "isAcknowledged",
     returnType = "Z",
     parameters = listOf(),
-    customFingerprint = { method, classDef ->
-        classDef.type == "Lcom/android/billingclient/api/Purchase;" &&
-            method.name == "isAcknowledged"
-    },
 )
 
 // ── Ads load soft-nops (strings confirmed in DEX) ────────────────────────────
