@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-29T17:19:24",
-  "description": "## [1.31.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.30.0...v1.31.0) (2026-12-29)\n\n### ✨ New Features\n\n* update patches from uploaded ZIP ([b62e981](https://github.com/Sabrina-Moonlight/gracie-patches/commit/b62e981aefee66efbb7b5fbea6fee39dedf4a164))",
-  "download_url": "https://github.com/Sabrina-Moonlight/gracie-patches/releases/download/v1.31.0/patches-1.31.0.mpp",
+  "created_at": "2026-12-29T17:54:33",
+  "description": "## [1.32.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.31.0...v1.32.0) (2026-12-29)\n\n### ✨ New Features\n\n* update patches from uploaded ZIP ([6100160](https://github.com/Sabrina-Moonlight/gracie-patches/commit/610016041067bea6d216f89621725a05e15c8b71))",
+  "download_url": "https://github.com/Sabrina-Moonlight/gracie-patches/releases/download/v1.32.0/patches-1.32.0.mpp",
   "signature_download_url": "",
-  "version": "1.31.0"
+  "version": "1.32.0"
 }
