@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.17.0** (`main`) · **18 patches** across **15 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.18.0** (`main`) · **17 patches** across **14 apps** · back to [README](README.md)
 
 ---
 
@@ -81,16 +81,6 @@
 | Patch | Details |
 |---|---|
 | **Hide ads and disable tracking** | Hides ads and turns off analytics tracking. |
-
----
-
-## OS Widget (com.oswidget.app)
-
-**Supported versions:** `1.1.11`
-
-| Patch | Details |
-|---|---|
-| **Unlock premium, hide ads, disable tracking** | Unlocks premium, hides ads, and turns off analytics tracking. |
 
 ---
 
