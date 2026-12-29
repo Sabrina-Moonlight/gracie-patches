@@ -18,7 +18,7 @@ import java.io.RandomAccessFile
 import java.util.logging.Logger
 
 /**
- * Puzzles Kids 500024 — unlock + kill ads v10.
+ * Puzzles Kids 500024 — unlock + kill ads v11 (soft-fail native for tablets).
  *
  * Native: 23 gates: MOV#1 + NOP CBZ on locked branches on GameData isFullVersion (0x16) / isAdFree (0x17).
  * Java: synthetic purchases, PlayerPrefs, returnEarly on Unity/GMA show+load ads.
@@ -27,9 +27,9 @@ import java.util.logging.Logger
 private val PUZZLES_KIDS = Compatibility(
     name = "Puzzles Kids",
     packageName = "com.gamesforkids.animals.puzzles.jigsaw",
-    apkFileType = ApkFileType.APKS_REQUIRED,
+    apkFileType = ApkFileType.APK,  // allow base-only tablet installs; native soft-fails if no lib
     appIconColor = 0x4CAF50,
-    targets = listOf(AppTarget(version = "500024")),
+    targets = listOf(AppTarget(version = "500023"), AppTarget(version = "500024")),
 )
 
 private const val LIB = "lib/arm64-v8a/libil2cpp.so"
@@ -104,11 +104,29 @@ private fun applyAnchors(raf: RandomAccessFile, logger: Logger) {
 private val unlockIl2CppNativeInternalPatch = rawResourcePatch {
     execute {
         val logger = Logger.getLogger("puzzleskids.il2cpp")
-        val target = get(LIB, true)
-        if (!target.exists()) {
-            throw PatchException("$LIB missing. Use full APKS (base + arm64).")
+        // Prefer arm64; also try armeabi-v7a if present (older tablets / base-only installs).
+        val candidates = listOf(
+            "lib/arm64-v8a/libil2cpp.so",
+            "lib/armeabi-v7a/libil2cpp.so",
+            "lib/armeabi/libil2cpp.so",
+        )
+        var applied = false
+        for (path in candidates) {
+            val target = get(path, true)
+            if (!target.exists()) continue
+            try {
+                RandomAccessFile(target, "rw").use { raf -> applyAnchors(raf, logger) }
+                logger.info("native gates applied on $path")
+                applied = true
+                break
+            } catch (e: Exception) {
+                logger.warning("native patch failed on $path: ${e.message}")
+            }
         }
-        RandomAccessFile(target, "rw").use { raf -> applyAnchors(raf, logger) }
+        if (!applied) {
+            // Soft-fail: tablet without arm64 split still gets Java unlock + ads kill.
+            logger.warning("libil2cpp.so not found in APK (use full APKS for native gates). Continuing with Java-only unlock.")
+        }
     }
 }
 
@@ -214,6 +232,31 @@ private object UnityRewardedInterstitialShowFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC),
 )
 
+private object UnityInterstitialIsAvailableFingerprint : Fingerprint(
+    definingClass = "Lcom/google/unity/ads/Interstitial;",
+    name = "isAdAvailable",
+    returnType = "Z",
+    parameters = listOf("Ljava/lang/String;"),
+    accessFlags = listOf(AccessFlags.PUBLIC),
+)
+
+private object UnityAppOpenIsAvailableFingerprint : Fingerprint(
+    definingClass = "Lcom/google/unity/ads/UnityAppOpenAd;",
+    name = "isAdAvailable",
+    returnType = "Z",
+    parameters = listOf("Ljava/lang/String;"),
+    accessFlags = listOf(AccessFlags.PUBLIC),
+)
+
+private object UnityRewardedIsAvailableFingerprint : Fingerprint(
+    definingClass = "Lcom/google/unity/ads/UnityRewardedAd;",
+    name = "isAdAvailable",
+    returnType = "Z",
+    parameters = listOf("Ljava/lang/String;"),
+    accessFlags = listOf(AccessFlags.PUBLIC),
+)
+
+
 @Suppress("unused")
 val unlockPremiumPatch = bytecodePatch(
     name = "Unlock premium and hide ads",
@@ -273,6 +316,14 @@ val unlockPremiumPatch = bytecodePatch(
             UnityRewardedInterstitialShowFingerprint,
         ).forEach { fp ->
             runCatching { fp.method.returnEarly() }
+        }
+        // isAdAvailable -> false so game never thinks an ad is ready
+        listOf(
+            UnityInterstitialIsAvailableFingerprint,
+            UnityAppOpenIsAvailableFingerprint,
+            UnityRewardedIsAvailableFingerprint,
+        ).forEach { fp ->
+            runCatching { fp.method.returnEarly(false) }
         }
     }
 }

@@ -24,6 +24,9 @@ public final class PuzzlesKidsUnlockHelper {
         "com.gamesforkids.animals.puzzles.jigsaw.full_version",
         "com.gamesforkids.animals.puzzles.jigsaw.remove_ads",
         "fullversion", "noads", "premium", "unlock_all",
+        "com.gamesforkids.animals.puzzles.jigsaw.premium",
+        "com.gamesforkids.animals.puzzles.jigsaw.unlock_all",
+        "full_access", "all_activities", "no_ads_pack",
     };
 
     private static final String[] BOOL_KEYS = new String[] {
@@ -32,7 +35,17 @@ public final class PuzzlesKidsUnlockHelper {
         "premium", "isPremium", "unlocked", "isUnlocked", "hasFullVersion",
         "hasRemoveAds", "full_version", "HasFullVersion", "IsUnlocked",
         "IAPFullVersion", "IAPRemoveAds", "OfferOpen", "Purchased", "purchased",
-        "CheckPurchaseStatus", "BuyFullVersion",
+        "CheckPurchaseStatus", "BuyFullVersion", "IsFullVersion", "IsAdFree",
+        "isPurchased", "IsPurchased", "unlockAll", "UnlockAll", "allUnlocked",
+        "levelsUnlocked", "IsLevelsUnlocked", "freeUser", "isFreeUser",
+        "showRateUs", "ShowRateUs", "RateUsShown", "rateUsShown", "DontShowRate",
+        "neverShowRate", "NeverShowPromo", "showPromo", "ShowPromo", "PromoShown",
+        "crossPromo", "CrossPromo", "MoreAppsShown", "showMoreApps", "AdShown",
+        "timesRateShown", "rateCount", "promoCount", "FirstLaunch", "first_launch",
+        "IAP_FULL", "IAP_NOADS", "sku_full", "sku_noads", "entitled", "isEntitled",
+        "subscriptionActive", "isSubscribed", "VIP", "isVIP", "pro", "isPro",
+        "Locked", "isLocked", "levelLocked", "CanPlayAll", "canPlayAll",
+        "adsRemoved", "AdsRemoved", "noAdsBought", "fullBought",
     };
 
     private PuzzlesKidsUnlockHelper() {}
@@ -79,7 +92,22 @@ public final class PuzzlesKidsUnlockHelper {
                 }
             }
         } catch (Throwable ignored) {}
+        
+        // Force common rate/promo suppress keys to never show
+        try {
+            SharedPreferences.Editor e = app.getSharedPreferences(PKG, Context.MODE_PRIVATE).edit();
+            e.putInt("timesPlayed", 99);
+            e.putInt("RateUsShown", 1);
+            e.putInt("showRateUs", 0);
+            e.putInt("OfferOpen", 0);
+            e.putInt("PromoShown", 1);
+            e.putInt("MoreAppsShown", 1);
+            e.putInt("isFullVersion", 1);
+            e.putInt("isAdFree", 1);
+            e.apply();
+        } catch (Throwable ignored) {}
         Log.i(TAG, "activate ok");
+
     }
 
     public static List<Object> withSyntheticPurchases(List<Object> purchases) {
