@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.32.0** (`main`) · **19 patches** across **16 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.33.0** (`main`) · **20 patches** across **17 apps** · back to [README](README.md)
 
 ---
 
@@ -81,6 +81,16 @@
 | Patch | Details |
 |---|---|
 | **Unlock premium** | Unlocks premium widgets and turns off PairIP license checks. |
+
+---
+
+## N0 Widgets (com.n0white.n0widgets)
+
+**Supported versions:** `3.4.1`
+
+| Patch | Details |
+|---|---|
+| **Unlock premium and hide ads** | Unlocks premium, removes ads, and bypasses PairIP license checks. |
 
 ---
 
