@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.4.0** (`main`) · **19 patches** across **15 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.5.0** (`main`) · **17 patches** across **14 apps** · back to [README](README.md)
 
 ---
 
@@ -41,14 +41,6 @@
 | Patch | Details |
 |---|---|
 | **Unlock premium** | Unlocks premium features. |
-
----
-
-## Hamster Escape (gg.sunday.hamsterescape)
-
-| Patch | Details |
-|---|---|
-| **Unlock purchases** | Unlocks No Ads, skins, and trails; suppresses the weekly subscription paywall. |
 
 ---
 
@@ -114,7 +106,6 @@
 
 | Patch | Details |
 |---|---|
-| **Custom setup** | Home limpia, barra refresh, privacidad, Brave y filtros útiles activos. |
 | **Disable default tracking** | Turns off analytics, crash reports and related data sharing by default, and keeps the Setup and Help improve switches off. |
 
 ---
