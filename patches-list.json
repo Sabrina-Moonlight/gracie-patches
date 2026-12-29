@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "patches": [
     {
       "name": "Clone app",
@@ -273,33 +273,6 @@
       "category": null,
       "compatiblePackages": [
         {
-          "packageName": "com.remi.widget",
-          "name": "Aesthetic Widgets",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#9C27B0",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "85.1.4",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Unlock premium",
-      "description": "Unlocks premium features.",
-      "default": true,
-      "category": null,
-      "compatiblePackages": [
-        {
           "packageName": "com.saban.glassy.glasswidgets.themes",
           "name": "Glassix: Glass Widgets & Theme",
           "description": null,
@@ -499,6 +472,33 @@
           "targets": [
             {
               "version": "85.1.8",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Unlock premium, hide ads, disable tracking",
+      "description": "Unlocks premium, hides ads, and turns off analytics tracking.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.oswidget.app",
+          "name": "OS Widget",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#2196F3",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.1.11",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
