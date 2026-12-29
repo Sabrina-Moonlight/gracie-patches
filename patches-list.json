@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.24.0",
+  "version": "1.25.0",
   "patches": [
     {
       "name": "Clone app",
@@ -268,13 +268,13 @@
     },
     {
       "name": "Unlock premium",
-      "description": "Unlocks premium features.",
+      "description": "Desbloquea premium y desactiva analytics. Incluye bypass PairIP.",
       "default": true,
       "category": null,
       "compatiblePackages": [
         {
-          "packageName": "com.saban.glassy.glasswidgets.themes",
-          "name": "Glassix: Glass Widgets & Theme",
+          "packageName": "com.mahmoudzadah.glassifywidgets",
+          "name": "Glassify Widgets",
           "description": null,
           "apkFileType": "APKS_REQUIRED",
           "appIconColor": "#00BCD4",
@@ -282,47 +282,15 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "1.0.3",
+              "version": "1.8.3",
               "versionCodes": {
-                "ARM64_V8A": 103,
-                "ARMEABI_V7A": 103,
-                "X86_64": 103,
-                "X86": 103
+                "ARM64_V8A": 363,
+                "ARMEABI_V7A": 363,
+                "X86_64": 363,
+                "X86": 363
               },
               "isExperimental": false,
-              "minSdk": 32,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Unlock premium",
-      "description": "Unlocks premium features.",
-      "default": true,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "com.jndapp.glass.widgets",
-          "name": "Glass Widgets",
-          "description": null,
-          "apkFileType": "APKS_REQUIRED",
-          "appIconColor": "#00BCD4",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.0.2",
-              "versionCodes": {
-                "ARM64_V8A": 12,
-                "ARMEABI_V7A": 12,
-                "X86_64": 12,
-                "X86": 12
-              },
-              "isExperimental": false,
-              "minSdk": 32,
+              "minSdk": 30,
               "description": null
             }
           ]

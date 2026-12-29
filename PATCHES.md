@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.24.0** (`main`) · **17 patches** across **14 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.25.0** (`main`) · **16 patches** across **13 apps** · back to [README](README.md)
 
 ---
 
@@ -24,23 +24,13 @@
 
 ---
 
-## Glass Widgets (com.jndapp.glass.widgets)
+## Glassify Widgets (com.mahmoudzadah.glassifywidgets)
 
-**Supported versions:** `1.0.2`
-
-| Patch | Details |
-|---|---|
-| **Unlock premium** | Unlocks premium features. |
-
----
-
-## Glassix: Glass Widgets & Theme (com.saban.glassy.glasswidgets.themes)
-
-**Supported versions:** `1.0.3`
+**Supported versions:** `1.8.3`
 
 | Patch | Details |
 |---|---|
-| **Unlock premium** | Unlocks premium features. |
+| **Unlock premium** | Desbloquea premium y desactiva analytics. Incluye bypass PairIP. |
 
 ---
 
