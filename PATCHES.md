@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.21.0** (`main`) · **17 patches** across **14 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.22.0** (`main`) · **17 patches** across **14 apps** · back to [README](README.md)
 
 ---
 
@@ -94,7 +94,7 @@
 
 ## Puzzles Kids (com.gamesforkids.animals.puzzles.jigsaw)
 
-**Supported versions:** `500024`
+**Supported versions:** `500023` `500024`
 
 | Patch | Details |
 |---|---|

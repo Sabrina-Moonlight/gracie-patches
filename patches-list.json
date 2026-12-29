@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.21.0",
+  "version": "1.22.0",
   "patches": [
     {
       "name": "Clone app",
@@ -438,11 +438,18 @@
           "packageName": "com.gamesforkids.animals.puzzles.jigsaw",
           "name": "Puzzles Kids",
           "description": null,
-          "apkFileType": "APKS_REQUIRED",
+          "apkFileType": "APK",
           "appIconColor": "#4CAF50",
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "500023",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": "500024",
               "versionCodes": null,
