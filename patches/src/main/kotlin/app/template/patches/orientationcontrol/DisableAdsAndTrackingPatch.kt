@@ -22,11 +22,11 @@ private val ORIENTATION_CONTROL = Compatibility(
 )
 
 /**
- * f6.a() — reads PREF_KEY_CAN_REQUEST_ADS_BOOLEAN (or UMP consent).
- * Returning false stops every ad request path that gates on this flag.
- * String is unique to this method among public Z() methods in the class.
+ * f6.a() — reads PREF_KEY_CAN_REQUEST_ADS_BOOLEAN.
+ * Only this method is public final Z() with that string (m() is V and also has the string).
  */
-private object CanRequestAdsFingerprint : Fingerprint(
+private object OrientationCanRequestAdsFingerprint : Fingerprint(
+    definingClass = "Lf6;",
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
     returnType = "Z",
     parameters = listOf(),
@@ -34,14 +34,14 @@ private object CanRequestAdsFingerprint : Fingerprint(
 )
 
 /**
- * f6.j(Context, int, String, m6) — builds AdBanner for every placement
- * (main / design / settings / each_app / diagnostics). Return null so
- * UI states get adBanner=null and draw nothing.
+ * f6.j(Context, I, String, m6) — public static (not final). Builds AdBanner.
+ * Unique static method returning Lm5; with this signature in Lf6.
+ * Use isStatic (not accessFlags) per kit docs.
  */
-private object MakeAdBannerFingerprint : Fingerprint(
+private object OrientationMakeAdBannerFingerprint : Fingerprint(
     definingClass = "Lf6;",
     name = "j",
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC, AccessFlags.FINAL),
+    isStatic = true,
     returnType = "Lm5;",
     parameters = listOf(
         "Landroid/content/Context;",
@@ -52,10 +52,9 @@ private object MakeAdBannerFingerprint : Fingerprint(
 )
 
 /**
- * FirebaseAnalytics.a(String, Bundle) — app logs banner_ad_request etc.
- * Nop so ad/analytics events never leave the device.
+ * FirebaseAnalytics.a(String, Bundle) — only public final a with this signature.
  */
-private object FirebaseLogEventFingerprint : Fingerprint(
+private object OrientationFirebaseLogEventFingerprint : Fingerprint(
     definingClass = "Lcom/google/firebase/analytics/FirebaseAnalytics;",
     name = "a",
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
@@ -79,8 +78,7 @@ val disableAdsAndTrackingPatch = bytecodePatch(
     )
 
     execute {
-        // Gate: app must not request ads.
-        CanRequestAdsFingerprint.method.addInstructions(
+        OrientationCanRequestAdsFingerprint.method.addInstructions(
             0,
             """
                 const/4 v0, 0x0
@@ -88,8 +86,7 @@ val disableAdsAndTrackingPatch = bytecodePatch(
             """,
         )
 
-        // Banner factory: no AdBanner object → empty ad slots in Compose UI.
-        MakeAdBannerFingerprint.method.addInstructions(
+        OrientationMakeAdBannerFingerprint.method.addInstructions(
             0,
             """
                 const/4 v0, 0x0
@@ -97,7 +94,6 @@ val disableAdsAndTrackingPatch = bytecodePatch(
             """,
         )
 
-        // Drop Firebase Analytics logEvent (banner_ad_request and the rest).
-        FirebaseLogEventFingerprint.method.returnEarly()
+        OrientationFirebaseLogEventFingerprint.method.returnEarly()
     }
 }
