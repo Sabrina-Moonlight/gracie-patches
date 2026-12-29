@@ -1,7 +1,6 @@
 package app.template.patches.oswidget
 
 import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
@@ -14,7 +13,6 @@ import app.template.patches.shared.cert.extractApkCertificatePatch
 import app.template.patches.shared.firebase.spoofFirebaseCertHashPatch
 import app.template.patches.shared.installer.spoofInstallSourcePatch
 import app.template.patches.shared.signature.spoofSignatureVerificationPatch
-import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
@@ -31,10 +29,8 @@ private const val OS_WIDGET_APP = "Lcom/oswidget/app/OSWidgetApp;"
 private const val PAIRIP_APP = "Lcom/pairip/application/Application;"
 private const val SIGNATURE_HOOK = "Lapp/template/extension/extension/SignatureHookApp;"
 private const val ANDROID_APP = "Landroid/app/Application;"
+private const val CONTEXT_WRAPPER = "Landroid/content/ContextWrapper;"
 
-/**
- * PairIP license entry — no-op so the real Application chain can start.
- */
 private object PairipCheckLicenseFingerprint : Fingerprint(
     definingClass = "Lcom/pairip/licensecheck/LicenseClient;",
     name = "checkLicense",
@@ -43,15 +39,25 @@ private object PairipCheckLicenseFingerprint : Fingerprint(
 )
 
 /**
- * Spoof signature redirects OSWidgetApp.super → SignatureHookApp but leaves
- * <init> / onCreate / onConfigurationChanged still calling Application.
- * That half-built Application chain mis-maps touch X (clicks land to the left).
- * Rewrite those invokes to SignatureHookApp after the shared signature patch runs.
+ * OS Widget 1.1.11 — unlock + fix touch offset.
+ *
+ * Cause of clicks landing left of the finger:
+ * 1) spoofSignature setSuperClass(OSWidgetApp → SignatureHookApp) without
+ *    rewriting <init>/invoke-super (Application vs ContextWrapper).
+ * 2) SignatureHookApp.clearParcelCreators() wipes Parcel.mCreators /
+ *    sPairedCreators system-wide; that can desync Window/Insets/Motion
+ *    parcelables and shift touch coordinates.
+ *
+ * This patch runs after shared signature spoof and:
+ * - rewrites every OSWidgetApp lifecycle super to SignatureHookApp
+ * - nops clearParcelCreators (keep PackageInfo.CREATOR swap only)
+ * - fixes PairIP recursive attachBaseContext
+ * - nops PairIP license + MobileAds.initialize
  */
 @Suppress("unused")
 val oSWidgetUnlockPatch = bytecodePatch(
     name = "OS Widget unlock and touch fix",
-    description = "Corrige el desfase de toques, quita el bloqueo PairIP y desactiva la init de anuncios.",
+    description = "Corrige el desfase de toques, PairIP y anuncios.",
     default = true,
 ) {
     compatibleWith(OS_WIDGET)
@@ -65,17 +71,10 @@ val oSWidgetUnlockPatch = bytecodePatch(
 
     execute {
         fixOsWidgetAppHierarchy()
+        nopClearParcelCreators()
         fixPairipApplicationSuper()
-
         runCatching { PairipCheckLicenseFingerprint.method.returnEarly() }
-
-        // MobileAds.initialize → return early (no ad SDK boot)
-        runCatching {
-            mutableClassDefBy("Lcom/google/android/gms/ads/MobileAds;")
-                .methods
-                .filter { it.name == "initialize" }
-                .forEach { it.returnEarly() }
-        }
+        nopMobileAdsInitialize()
     }
 }
 
@@ -88,16 +87,34 @@ private fun fixOsWidgetAppHierarchy() {
 
     clazz.methods.forEach { method ->
         when {
-            method.name == "<init>" && method.parameterTypes.isEmpty() ->
+            method.name == "<init>" && method.parameterTypes.isEmpty() -> {
+                // invoke-direct Application → SignatureHookApp
                 rewriteDirectInit(method, ANDROID_APP, SIGNATURE_HOOK)
-
-            method.name == "onCreate" && method.parameterTypes.isEmpty() ->
+            }
+            method.name == "onCreate" && method.parameterTypes.isEmpty() -> {
                 rewriteInvokeSuper(method, ANDROID_APP, SIGNATURE_HOOK)
-
-            method.name == "onConfigurationChanged" ->
+            }
+            method.name == "onConfigurationChanged" -> {
                 rewriteInvokeSuper(method, ANDROID_APP, SIGNATURE_HOOK)
+            }
+            method.name == "attachBaseContext" -> {
+                // Stock: invoke-super ContextWrapper — invalid once super is SignatureHookApp
+                rewriteInvokeSuper(method, CONTEXT_WRAPPER, SIGNATURE_HOOK)
+                rewriteInvokeSuper(method, ANDROID_APP, SIGNATURE_HOOK)
+            }
         }
     }
+}
+
+/**
+ * Keep PackageInfo.CREATOR swap; do not wipe the global Parcel creator maps
+ * (those maps are shared with system types used for windows/touch).
+ */
+private fun nopClearParcelCreators() {
+    val clazz = runCatching { mutableClassDefBy(SIGNATURE_HOOK) }.getOrNull() ?: return
+    clazz.methods
+        .filter { it.name == "clearParcelCreators" }
+        .forEach { it.returnEarly() }
 }
 
 private fun fixPairipApplicationSuper() {
@@ -105,9 +122,18 @@ private fun fixPairipApplicationSuper() {
     clazz.methods
         .filter { it.name == "attachBaseContext" }
         .forEach { method ->
-            // PairIP often self-supers attachBaseContext; point to real parent.
+            // Self-super recursive call → real parent OSWidgetApp
             rewriteInvokeSuper(method, PAIRIP_APP, OS_WIDGET_APP)
         }
+}
+
+private fun nopMobileAdsInitialize() {
+    runCatching {
+        mutableClassDefBy("Lcom/google/android/gms/ads/MobileAds;")
+            .methods
+            .filter { it.name == "initialize" }
+            .forEach { it.returnEarly() }
+    }
 }
 
 private fun rewriteDirectInit(method: MutableMethod, fromType: String, toType: String) {
