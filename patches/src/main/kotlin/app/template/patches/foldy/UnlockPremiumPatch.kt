@@ -2,6 +2,7 @@ package app.template.patches.foldy
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
@@ -11,12 +12,18 @@ import app.template.patches.shared.cert.extractApkCertificatePatch
 import app.template.patches.shared.installer.spoofInstallSourcePatch
 import app.template.patches.shared.signature.spoofSignatureVerificationPatch
 import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 
 /**
  * Foldy — app.foldy.widgets
- * Confirmed: versionName 1.0.11, versionCode 12, minSdk 32.
- * Stack: Flutter + native widgets, PairIP license, AdMob via google_mobile_ads,
- * local pro flag in settings.json (Lcr.n).
+ * versionName 1.0.11, versionCode 12, minSdk 32.
+ *
+ * Pro layers (confirmed):
+ * - Native: filesDir/foldy/settings.json key "pro" (Lcr.n)
+ * - Flutter: ProRecord via filesDir/foldy/pro.json + IAP foldy_pro
+ * - PairIP: LicenseClient from Application.attachBaseContext
+ * - Ads: AdMob load paths
  */
 private val FOLDY = Compatibility(
     name = "Foldy",
@@ -28,13 +35,6 @@ private val FOLDY = Compatibility(
     ),
 )
 
-// ── Premium source: Lcr.n(Context) → settings.json JSONObject ───────────────
-
-/**
- * Public static Lcr.n(Landroid/content/Context;)Lorg/json/JSONObject;
- * Strings: "settings.json". All UI gates use optBoolean("pro") on this object.
- * .locals 2 + 1 param → registers v0, v1, p0 available.
- */
 private object FoldySettingsJsonFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
     returnType = "Lorg/json/JSONObject;",
@@ -45,9 +45,6 @@ private object FoldySettingsJsonFingerprint : Fingerprint(
     },
 )
 
-// ── PairIP license ───────────────────────────────────────────────────────────
-
-/** LicenseClient.checkLicense(Context) — entry from Application. */
 private object FoldyCheckLicenseFingerprint : Fingerprint(
     definingClass = "Lcom/pairip/licensecheck/LicenseClient;",
     name = "checkLicense",
@@ -57,7 +54,6 @@ private object FoldyCheckLicenseFingerprint : Fingerprint(
     strings = listOf("Cannot check license with null context."),
 )
 
-/** LicenseClient.initializeLicenseCheck() — instance entry. */
 private object FoldyInitLicenseFingerprint : Fingerprint(
     definingClass = "Lcom/pairip/licensecheck/LicenseClient;",
     name = "initializeLicenseCheck",
@@ -65,7 +61,6 @@ private object FoldyInitLicenseFingerprint : Fingerprint(
     parameters = listOf(),
 )
 
-/** private bindToLicensingService(Z). */
 private object FoldyBindLicenseFingerprint : Fingerprint(
     definingClass = "Lcom/pairip/licensecheck/LicenseClient;",
     name = "bindToLicensingService",
@@ -75,31 +70,12 @@ private object FoldyBindLicenseFingerprint : Fingerprint(
     strings = listOf("Connecting to the main licensing service..."),
 )
 
-/** private startPaywallActivity(PendingIntent) — blocks paywall + exit. */
 private object FoldyStartPaywallFingerprint : Fingerprint(
     definingClass = "Lcom/pairip/licensecheck/LicenseClient;",
     name = "startPaywallActivity",
     returnType = "V",
     parameters = listOf("Landroid/app/PendingIntent;"),
 )
-
-// ── Optional Billing ownership (soft) ────────────────────────────────────────
-
-private object FoldyPurchaseStateFingerprint : Fingerprint(
-    definingClass = "Lcom/android/billingclient/api/Purchase;",
-    name = "getPurchaseState",
-    returnType = "I",
-    parameters = listOf(),
-)
-
-private object FoldyPurchaseAckFingerprint : Fingerprint(
-    definingClass = "Lcom/android/billingclient/api/Purchase;",
-    name = "isAcknowledged",
-    returnType = "Z",
-    parameters = listOf(),
-)
-
-// ── Ads load soft-nops (strings confirmed in DEX) ────────────────────────────
 
 private object FoldyBaseAdViewLoadAdFingerprint : Fingerprint(
     returnType = "V",
@@ -112,11 +88,6 @@ private object FoldyAdManagerLoadAdFingerprint : Fingerprint(
     strings = listOf("AdManagerAdView.loadAd"),
 )
 
-/**
- * Single Morphe patch for Foldy:
- * unlocks pro (settings.json), disables PairIP license/paywall,
- * soft-blocks ad loads, spoofs installer/certificate via shared.
- */
 @Suppress("unused")
 val unlockPremiumPatch = bytecodePatch(
     name = "Unlock premium and remove ads",
@@ -132,48 +103,62 @@ val unlockPremiumPatch = bytecodePatch(
     )
 
     execute {
-        // ── A. Pro flag: always return JSONObject with pro=true ──────────────
-        // Uses p0 as temp boolean so .locals 2 is enough (v0, v1, p0).
-        FoldySettingsJsonFingerprint.method.addInstructions(
+        // A. settings.json — put pro=true before each return (merge, no wipe)
+        val settingsMethod = FoldySettingsJsonFingerprint.method
+        val settingsInsns = settingsMethod.instructions
+        for (i in settingsInsns.indices.reversed()) {
+            val insn = settingsInsns[i]
+            if (insn.opcode != Opcode.RETURN_OBJECT) continue
+            if (insn !is OneRegisterInstruction) continue
+            val reg = insn.registerA
+            settingsMethod.addInstructions(
+                i,
+                """
+                const-string v1, "pro"
+                const/4 v0, 0x1
+                invoke-virtual {v$reg, v1, v0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Z)Lorg/json/JSONObject;
+                move-result-object v$reg
+                """.trimIndent(),
+            )
+        }
+
+        // B. Cold start — write Flutter ProRecord file before engine starts
+        // Application.attachBaseContext → checkLicense(Context)
+        // filesDir/foldy/pro.json  and  filesDir/pro.json
+        // .locals 2 → v0, v1, p0
+        FoldyCheckLicenseFingerprint.method.addInstructions(
             0,
             """
-            new-instance v0, Lorg/json/JSONObject;
-            invoke-direct {v0}, Lorg/json/JSONObject;-><init>()V
-            const-string v1, "pro"
-            const/4 p0, 0x1
-            invoke-virtual {v0, v1, p0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Z)Lorg/json/JSONObject;
+            invoke-virtual {p0}, Landroid/content/Context;->getFilesDir()Ljava/io/File;
             move-result-object v0
-            return-object v0
+            new-instance v1, Ljava/io/File;
+            const-string p0, "foldy"
+            invoke-direct {v1, v0, p0}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+            invoke-virtual {v1}, Ljava/io/File;->mkdirs()Z
+            new-instance p0, Ljava/io/File;
+            const-string v0, "pro.json"
+            invoke-direct {p0, v1, v0}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+            const-string v0, "{\"active\":true,\"productId\":\"foldy_pro\"}"
+            invoke-static {p0, v0}, Lkt;->p(Ljava/io/File;Ljava/lang/String;)V
+            invoke-virtual {v1}, Ljava/io/File;->getParentFile()Ljava/io/File;
+            move-result-object v0
+            if-eqz v0, :done
+            new-instance p0, Ljava/io/File;
+            const-string v1, "pro.json"
+            invoke-direct {p0, v0, v1}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+            const-string v0, "{\"active\":true,\"productId\":\"foldy_pro\"}"
+            invoke-static {p0, v0}, Lkt;->p(Ljava/io/File;Ljava/lang/String;)V
+            :done
+            return-void
             """.trimIndent(),
         )
 
-        // ── B. PairIP license / paywall ──────────────────────────────────────
-        FoldyCheckLicenseFingerprint.method.returnEarly()
+        // C. PairIP
         runCatching { FoldyInitLicenseFingerprint.method.returnEarly() }
         runCatching { FoldyBindLicenseFingerprint.method.returnEarly() }
         runCatching { FoldyStartPaywallFingerprint.method.returnEarly() }
 
-        // ── C. Billing ownership (if Purchase class present) ─────────────────
-        runCatching {
-            FoldyPurchaseStateFingerprint.method.addInstructions(
-                0,
-                """
-                const/4 v0, 0x1
-                return v0
-                """.trimIndent(),
-            )
-        }
-        runCatching {
-            FoldyPurchaseAckFingerprint.method.addInstructions(
-                0,
-                """
-                const/4 v0, 0x1
-                return v0
-                """.trimIndent(),
-            )
-        }
-
-        // ── D. Ads: nop load paths when matched ──────────────────────────────
+        // D. Ads
         runCatching { FoldyBaseAdViewLoadAdFingerprint.method.returnEarly() }
         runCatching { FoldyAdManagerLoadAdFingerprint.method.returnEarly() }
     }
