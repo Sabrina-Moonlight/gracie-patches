@@ -7,6 +7,7 @@ import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.util.addFreeRegisters
 import app.morphe.patcher.util.returnEarly
 import app.template.patches.shared.cert.extractApkCertificatePatch
 import app.template.patches.shared.installer.spoofInstallSourcePatch
@@ -19,11 +20,15 @@ import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
  * Foldy — app.foldy.widgets
  * versionName 1.0.11, versionCode 12, minSdk 32.
  *
- * Pro layers (confirmed):
- * - Native: filesDir/foldy/settings.json key "pro" (Lcr.n)
- * - Flutter: ProRecord via filesDir/foldy/pro.json + IAP foldy_pro
- * - PairIP: LicenseClient from Application.attachBaseContext
- * - Ads: AdMob load paths
+ * Full client unlock in one patch (v9):
+ * - Flutter ProRecord: filesDir/foldy/pro.json + filesDir/pro.json cold-start
+ * - Native AppSettings: Lcr.n merge put("pro",true); cold-start settings.json
+ * - PairIP: checkLicense body + full LicenseClient kill + isLocalCheckPassed
+ * - Ads: MobileAds.initialize nop
+ * - Shared: cert + installer + signature spoof
+ *
+ * Product id: foldy_pro
+ * ProRecord shape from libapp.so: active + productId (+ optional purchaseDate)
  */
 private val FOLDY = Compatibility(
     name = "Foldy",
@@ -34,6 +39,8 @@ private val FOLDY = Compatibility(
         AppTarget(version = "1.0.11", versionCode = 12, minSdk = 32),
     ),
 )
+
+private const val LICENSE = "Lcom/pairip/licensecheck/LicenseClient;"
 
 private object FoldySettingsJsonFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
@@ -46,7 +53,7 @@ private object FoldySettingsJsonFingerprint : Fingerprint(
 )
 
 private object FoldyCheckLicenseFingerprint : Fingerprint(
-    definingClass = "Lcom/pairip/licensecheck/LicenseClient;",
+    definingClass = LICENSE,
     name = "checkLicense",
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
     returnType = "V",
@@ -55,44 +62,78 @@ private object FoldyCheckLicenseFingerprint : Fingerprint(
 )
 
 private object FoldyInitLicenseFingerprint : Fingerprint(
-    definingClass = "Lcom/pairip/licensecheck/LicenseClient;",
+    definingClass = LICENSE,
     name = "initializeLicenseCheck",
     returnType = "V",
-    parameters = listOf(),
+    parameters = emptyList(),
 )
 
 private object FoldyBindLicenseFingerprint : Fingerprint(
-    definingClass = "Lcom/pairip/licensecheck/LicenseClient;",
+    definingClass = LICENSE,
     name = "bindToLicensingService",
-    accessFlags = listOf(AccessFlags.PRIVATE),
     returnType = "V",
-    parameters = listOf("Z"),
-    strings = listOf("Connecting to the main licensing service..."),
 )
 
 private object FoldyStartPaywallFingerprint : Fingerprint(
-    definingClass = "Lcom/pairip/licensecheck/LicenseClient;",
+    definingClass = LICENSE,
     name = "startPaywallActivity",
     returnType = "V",
     parameters = listOf("Landroid/app/PendingIntent;"),
 )
 
-private object FoldyBaseAdViewLoadAdFingerprint : Fingerprint(
+private object FoldyProcessResponseFingerprint : Fingerprint(
+    definingClass = LICENSE,
+    name = "processResponse",
     returnType = "V",
-    parameters = listOf("Lcom/google/android/gms/ads/AdRequest;"),
-    strings = listOf("BaseAdView.loadAd"),
 )
 
-private object FoldyAdManagerLoadAdFingerprint : Fingerprint(
+private object FoldyHandleErrorFingerprint : Fingerprint(
+    definingClass = LICENSE,
+    name = "handleError",
     returnType = "V",
-    strings = listOf("AdManagerAdView.loadAd"),
+)
+
+private object FoldyScheduleShutdownFingerprint : Fingerprint(
+    definingClass = LICENSE,
+    name = "scheduleAppShutdown",
+    returnType = "V",
+)
+
+private object FoldyStartErrorDialogFingerprint : Fingerprint(
+    definingClass = LICENSE,
+    name = "startErrorDialogActivity",
+    returnType = "V",
+)
+
+private object FoldyInitiateFreshFingerprint : Fingerprint(
+    definingClass = LICENSE,
+    name = "initiateFreshLicensingServiceConnection",
+    returnType = "V",
+)
+
+private object FoldyScheduleRepeatedFingerprint : Fingerprint(
+    definingClass = LICENSE,
+    name = "scheduleRepeatedLicenseCheck",
+    returnType = "V",
+)
+
+private object FoldyIsLocalCheckPassedFingerprint : Fingerprint(
+    definingClass = LICENSE,
+    name = "isLocalCheckPassed",
+    returnType = "Z",
+    parameters = emptyList(),
+)
+
+private object FoldyMobileAdsInitializeFingerprint : Fingerprint(
+    definingClass = "Lcom/google/android/gms/ads/MobileAds;",
+    name = "initialize",
+    returnType = "V",
 )
 
 @Suppress("unused")
 val unlockPremiumPatch = bytecodePatch(
     name = "Unlock premium and remove ads",
-    description = "Unlocks premium, removes ads, and disables PairIP license checks.",
-    default = true,
+    description = "Unlocks Foldy Pro (foldy/pro.json + root pro.json + settings.json merge), fully disables PairIP license and shutdown, and blocks MobileAds initialize.",
 ) {
     compatibleWith(FOLDY)
 
@@ -103,12 +144,14 @@ val unlockPremiumPatch = bytecodePatch(
     )
 
     execute {
-        // A. settings.json — put pro=true before each return (merge, no wipe)
+        // A. Native settings.json — merge put("pro", true) on every RETURN_OBJECT
         val settingsMethod = FoldySettingsJsonFingerprint.method
-        val settingsInsns = settingsMethod.instructions
-        for (i in settingsInsns.indices.reversed()) {
-            val insn = settingsInsns[i]
-            if (insn.opcode != Opcode.RETURN_OBJECT) continue
+        val returnIndices = settingsMethod.instructions.withIndex()
+            .filter { it.value.opcode == Opcode.RETURN_OBJECT }
+            .map { it.index }
+            .reversed()
+        for (i in returnIndices) {
+            val insn = settingsMethod.instructions.elementAtOrNull(i) ?: continue
             if (insn !is OneRegisterInstruction) continue
             val reg = insn.registerA
             settingsMethod.addInstructions(
@@ -122,44 +165,64 @@ val unlockPremiumPatch = bytecodePatch(
             )
         }
 
-        // B. Cold start — write Flutter ProRecord file before engine starts
-        // Application.attachBaseContext → checkLicense(Context)
-        // filesDir/foldy/pro.json  and  filesDir/pro.json
-        // .locals 2 → v0, v1, p0
-        FoldyCheckLicenseFingerprint.method.addInstructions(
+        // B. Cold start in checkLicense (called from Application.attachBaseContext).
+        // Original .locals 2 → expand +4 free registers before inject.
+        // Writes:
+        //   filesDir/foldy/pro.json
+        //   filesDir/pro.json
+        //   filesDir/foldy/settings.json  (minimal; read path still merges)
+        val (checkLicense, _) = FoldyCheckLicenseFingerprint.method.addFreeRegisters(4)
+        checkLicense.addInstructions(
             0,
             """
+            if-nez p0, :done
             invoke-virtual {p0}, Landroid/content/Context;->getFilesDir()Ljava/io/File;
             move-result-object v0
             new-instance v1, Ljava/io/File;
-            const-string p0, "foldy"
-            invoke-direct {v1, v0, p0}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+            const-string v2, "foldy"
+            invoke-direct {v1, v0, v2}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
             invoke-virtual {v1}, Ljava/io/File;->mkdirs()Z
-            new-instance p0, Ljava/io/File;
-            const-string v0, "pro.json"
-            invoke-direct {p0, v1, v0}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
-            const-string v0, "{\"active\":true,\"productId\":\"foldy_pro\"}"
-            invoke-static {p0, v0}, Lkt;->p(Ljava/io/File;Ljava/lang/String;)V
-            invoke-virtual {v1}, Ljava/io/File;->getParentFile()Ljava/io/File;
-            move-result-object v0
-            if-eqz v0, :done
-            new-instance p0, Ljava/io/File;
-            const-string v1, "pro.json"
-            invoke-direct {p0, v0, v1}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
-            const-string v0, "{\"active\":true,\"productId\":\"foldy_pro\"}"
-            invoke-static {p0, v0}, Lkt;->p(Ljava/io/File;Ljava/lang/String;)V
+            new-instance v3, Ljava/io/File;
+            const-string v2, "pro.json"
+            invoke-direct {v3, v1, v2}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+            const-string v2, "{\"active\":true,\"productId\":\"foldy_pro\",\"purchaseDate\":\"2020-01-01T00:00:00.000Z\"}"
+            invoke-static {v3, v2}, Lkt;->p(Ljava/io/File;Ljava/lang/String;)V
+            new-instance v3, Ljava/io/File;
+            const-string v2, "pro.json"
+            invoke-direct {v3, v0, v2}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+            const-string v2, "{\"active\":true,\"productId\":\"foldy_pro\",\"purchaseDate\":\"2020-01-01T00:00:00.000Z\"}"
+            invoke-static {v3, v2}, Lkt;->p(Ljava/io/File;Ljava/lang/String;)V
+            new-instance v3, Ljava/io/File;
+            const-string v2, "settings.json"
+            invoke-direct {v3, v1, v2}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+            const-string v2, "{\"pro\":true}"
+            invoke-static {v3, v2}, Lkt;->p(Ljava/io/File;Ljava/lang/String;)V
             :done
             return-void
             """.trimIndent(),
         )
 
-        // C. PairIP
+        // C. PairIP full surface (license + paywall + delayed System.exit)
         runCatching { FoldyInitLicenseFingerprint.method.returnEarly() }
         runCatching { FoldyBindLicenseFingerprint.method.returnEarly() }
         runCatching { FoldyStartPaywallFingerprint.method.returnEarly() }
+        runCatching { FoldyProcessResponseFingerprint.method.returnEarly() }
+        runCatching { FoldyHandleErrorFingerprint.method.returnEarly() }
+        runCatching { FoldyScheduleShutdownFingerprint.method.returnEarly() }
+        runCatching { FoldyStartErrorDialogFingerprint.method.returnEarly() }
+        runCatching { FoldyInitiateFreshFingerprint.method.returnEarly() }
+        runCatching { FoldyScheduleRepeatedFingerprint.method.returnEarly() }
+        runCatching {
+            FoldyIsLocalCheckPassedFingerprint.method.addInstructions(
+                0,
+                """
+                const/4 v0, 0x1
+                return v0
+                """.trimIndent(),
+            )
+        }
 
         // D. Ads
-        runCatching { FoldyBaseAdViewLoadAdFingerprint.method.returnEarly() }
-        runCatching { FoldyAdManagerLoadAdFingerprint.method.returnEarly() }
+        runCatching { FoldyMobileAdsInitializeFingerprint.method.returnEarly() }
     }
 }
