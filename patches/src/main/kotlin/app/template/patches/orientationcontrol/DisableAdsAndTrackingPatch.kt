@@ -21,10 +21,7 @@ private val ORIENTATION_CONTROL = Compatibility(
     targets = listOf(AppTarget(version = "7.11.2")),
 )
 
-/**
- * f6.a() — reads PREF_KEY_CAN_REQUEST_ADS_BOOLEAN.
- * Only this method is public final Z() with that string (m() is V and also has the string).
- */
+/** f6.a() — PREF_KEY_CAN_REQUEST_ADS_BOOLEAN gate. */
 private object OrientationCanRequestAdsFingerprint : Fingerprint(
     definingClass = "Lf6;",
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
@@ -33,11 +30,7 @@ private object OrientationCanRequestAdsFingerprint : Fingerprint(
     strings = listOf("PREF_KEY_CAN_REQUEST_ADS_BOOLEAN"),
 )
 
-/**
- * f6.j(Context, I, String, m6) — public static (not final). Builds AdBanner.
- * Unique static method returning Lm5; with this signature in Lf6.
- * Use isStatic (not accessFlags) per kit docs.
- */
+/** f6.j — AdBanner factory (public static, not final). */
 private object OrientationMakeAdBannerFingerprint : Fingerprint(
     definingClass = "Lf6;",
     name = "j",
@@ -51,15 +44,61 @@ private object OrientationMakeAdBannerFingerprint : Fingerprint(
     ),
 )
 
-/**
- * FirebaseAnalytics.a(String, Bundle) — only public final a with this signature.
- */
+/** FirebaseAnalytics.a(String, Bundle) — drop events. */
 private object OrientationFirebaseLogEventFingerprint : Fingerprint(
     definingClass = "Lcom/google/firebase/analytics/FirebaseAnalytics;",
     name = "a",
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
     returnType = "V",
     parameters = listOf("Ljava/lang/String;", "Landroid/os/Bundle;"),
+)
+
+// Compose ad slots: when ad is null/loading they still draw a fixed black box
+// (main 300x250, others 130dp). Early-return the whole composable so the gap goes away.
+
+/** Main screen ad UI — pj6.a(nx2, …) draws 300x250 placeholder. */
+private object MainAdUiFingerprint : Fingerprint(
+    definingClass = "Lpj6;",
+    name = "a",
+    isStatic = true,
+    returnType = "V",
+    parameters = listOf("Lnx2;", "Lpw1;", "Lo53;", "Liy1;", "I"),
+)
+
+/** Design screen ad UI — bq5.a(k31, …) draws 130dp placeholder. */
+private object DesignAdUiFingerprint : Fingerprint(
+    definingClass = "Lbq5;",
+    name = "a",
+    isStatic = true,
+    returnType = "V",
+    parameters = listOf("Lk31;", "Lpw1;", "Lo53;", "Liy1;", "I"),
+)
+
+/** Settings screen ad UI — s53.a(wn4, …) draws 130dp placeholder. */
+private object SettingsAdUiFingerprint : Fingerprint(
+    definingClass = "Ls53;",
+    name = "a",
+    isStatic = true,
+    returnType = "V",
+    parameters = listOf("Lwn4;", "Lpw1;", "Lo53;", "Liy1;", "I"),
+)
+
+/** Each-app screen ad UI — wc2.a(fd1, …) draws 130dp placeholder. */
+private object EachAppAdUiFingerprint : Fingerprint(
+    definingClass = "Lwc2;",
+    name = "a",
+    isStatic = true,
+    returnType = "V",
+    parameters = listOf("Lfd1;", "Lpw1;", "Lo53;", "Liy1;", "I"),
+)
+
+/** Diagnostics screen ad UI — vu0.a(x51, …) draws 130dp placeholder. */
+private object DiagnosticsAdUiFingerprint : Fingerprint(
+    definingClass = "Lvu0;",
+    name = "a",
+    isStatic = true,
+    returnType = "V",
+    parameters = listOf("Lx51;", "Lpw1;", "Lo53;", "Liy1;", "I"),
 )
 
 @Suppress("unused")
@@ -95,5 +134,12 @@ val disableAdsAndTrackingPatch = bytecodePatch(
         )
 
         OrientationFirebaseLogEventFingerprint.method.returnEarly()
+
+        // Remove black placeholder boxes on every screen that hosts an ad.
+        MainAdUiFingerprint.method.returnEarly()
+        DesignAdUiFingerprint.method.returnEarly()
+        SettingsAdUiFingerprint.method.returnEarly()
+        EachAppAdUiFingerprint.method.returnEarly()
+        DiagnosticsAdUiFingerprint.method.returnEarly()
     }
 }
