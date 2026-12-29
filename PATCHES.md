@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.18.0** (`main`) · **17 patches** across **14 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.19.0** (`main`) · **17 patches** across **14 apps** · back to [README](README.md)
 
 ---
 
@@ -98,7 +98,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock premium** | Unlocks levels and removes ads by forcing full version flags. |
+| **Unlock premium** | Unlocks levels and removes ads by forcing full-version and ad-free flags. |
 
 ---
 
