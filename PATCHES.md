@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.22.0** (`main`) · **17 patches** across **14 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.23.0** (`main`) · **17 patches** across **14 apps** · back to [README](README.md)
 
 ---
 
@@ -46,7 +46,7 @@
 
 ## Kids doctor games (com.bimiboo.kids.doctor.games)
 
-**Supported versions:** `1.12`
+**Supported versions:** `1.15`
 
 | Patch | Details |
 |---|---|
@@ -124,7 +124,7 @@
 
 ## Screen Recording App (de.twokit.screen.recording.app)
 
-**Supported versions:** `1.11`
+**Supported versions:** `1.13`
 
 | Patch | Details |
 |---|---|

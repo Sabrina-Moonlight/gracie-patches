@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.22.0",
+  "version": "1.23.0",
   "patches": [
     {
       "name": "Clone app",
@@ -505,7 +505,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "1.11",
+              "version": "1.13",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -532,12 +532,12 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "1.12",
+              "version": "1.15",
               "versionCodes": {
-                "ARM64_V8A": 466,
-                "ARMEABI_V7A": 466,
-                "X86_64": 466,
-                "X86": 466
+                "ARM64_V8A": 674,
+                "ARMEABI_V7A": 674,
+                "X86_64": 674,
+                "X86": 674
               },
               "isExperimental": false,
               "minSdk": 32,
