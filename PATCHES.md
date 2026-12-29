@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.39.0** (`main`) · **22 patches** across **19 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.40.0** (`main`) · **22 patches** across **19 apps** · back to [README](README.md)
 
 ---
 
@@ -30,7 +30,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock premium and remove ads** | Unlocks premium, removes ads, and disables PairIP license checks. |
+| **Unlock premium and remove ads** | Unlocks Foldy Pro (foldy/pro.json + root pro.json + settings.json merge), fully disables PairIP license and shutdown, and blocks MobileAds initialize. |
 
 ---
 

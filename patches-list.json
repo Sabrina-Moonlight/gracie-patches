@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.39.0",
+  "version": "1.40.0",
   "patches": [
     {
       "name": "Clone app",
@@ -562,7 +562,7 @@
     },
     {
       "name": "Unlock premium and remove ads",
-      "description": "Unlocks premium, removes ads, and disables PairIP license checks.",
+      "description": "Unlocks Foldy Pro (foldy/pro.json + root pro.json + settings.json merge), fully disables PairIP license and shutdown, and blocks MobileAds initialize.",
       "default": true,
       "category": null,
       "compatiblePackages": [

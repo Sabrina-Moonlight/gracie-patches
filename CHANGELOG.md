@@ -1,3 +1,9 @@
+## [1.40.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.39.0...v1.40.0) (2026-12-29)
+
+### ✨ New Features
+
+* update patches from uploaded ZIP ([225f543](https://github.com/Sabrina-Moonlight/gracie-patches/commit/225f543a9f72ee5d92ef4a821bb53130a6199eb1))
+
 ## [1.39.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.38.0...v1.39.0) (2026-12-29)
 
 ### ✨ New Features
