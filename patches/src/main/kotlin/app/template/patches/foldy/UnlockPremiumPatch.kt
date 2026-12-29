@@ -17,18 +17,10 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 
 /**
- * Foldy — app.foldy.widgets
- * versionName 1.0.11, versionCode 12, minSdk 32.
+ * Foldy — app.foldy.widgets — 1.0.11 (12)
  *
- * Full client unlock in one patch (v9):
- * - Flutter ProRecord: filesDir/foldy/pro.json + filesDir/pro.json cold-start
- * - Native AppSettings: Lcr.n merge put("pro",true); cold-start settings.json
- * - PairIP: checkLicense body + full LicenseClient kill + isLocalCheckPassed
- * - Ads: MobileAds.initialize nop
- * - Shared: cert + installer + signature spoof
- *
- * Product id: foldy_pro
- * ProRecord shape from libapp.so: active + productId (+ optional purchaseDate)
+ * v10: pro.json cold-start + settings merge + PairIP full + ads +
+ * synthetic IAP ownership (Lgy.d → always OK + foldy_pro PlatformPurchase).
  */
 private val FOLDY = Compatibility(
     name = "Foldy",
@@ -130,10 +122,17 @@ private object FoldyMobileAdsInitializeFingerprint : Fingerprint(
     returnType = "V",
 )
 
+private object FoldyQueryPurchasesSuccessFingerprint : Fingerprint(
+    definingClass = "Lgy;",
+    name = "d",
+    returnType = "V",
+    parameters = listOf("Lt7;", "Ljava/util/List;"),
+)
+
 @Suppress("unused")
 val unlockPremiumPatch = bytecodePatch(
     name = "Unlock premium and remove ads",
-    description = "Unlocks Foldy Pro (foldy/pro.json + root pro.json + settings.json merge), fully disables PairIP license and shutdown, and blocks MobileAds initialize.",
+    description = "Unlocks Foldy Pro via pro.json cold-start, settings.json merge, synthetic foldy_pro IAP ownership, full PairIP kill, and MobileAds init block.",
 ) {
     compatibleWith(FOLDY)
 
@@ -144,7 +143,7 @@ val unlockPremiumPatch = bytecodePatch(
     )
 
     execute {
-        // A. Native settings.json — merge put("pro", true) on every RETURN_OBJECT
+        // A. settings.json merge
         val settingsMethod = FoldySettingsJsonFingerprint.method
         val returnIndices = settingsMethod.instructions.withIndex()
             .filter { it.value.opcode == Opcode.RETURN_OBJECT }
@@ -165,12 +164,7 @@ val unlockPremiumPatch = bytecodePatch(
             )
         }
 
-        // B. Cold start in checkLicense (called from Application.attachBaseContext).
-        // Original .locals 2 → expand +4 free registers before inject.
-        // Writes:
-        //   filesDir/foldy/pro.json
-        //   filesDir/pro.json
-        //   filesDir/foldy/settings.json  (minimal; read path still merges)
+        // B. Cold-start pro.json + settings.json
         val (checkLicense, _) = FoldyCheckLicenseFingerprint.method.addFreeRegisters(4)
         checkLicense.addInstructions(
             0,
@@ -202,7 +196,7 @@ val unlockPremiumPatch = bytecodePatch(
             """.trimIndent(),
         )
 
-        // C. PairIP full surface (license + paywall + delayed System.exit)
+        // C. PairIP full
         runCatching { FoldyInitLicenseFingerprint.method.returnEarly() }
         runCatching { FoldyBindLicenseFingerprint.method.returnEarly() }
         runCatching { FoldyStartPaywallFingerprint.method.returnEarly() }
@@ -224,5 +218,56 @@ val unlockPremiumPatch = bytecodePatch(
 
         // D. Ads
         runCatching { FoldyMobileAdsInitializeFingerprint.method.returnEarly() }
+
+        // E. Synthetic IAP ownership for queryPurchasesAsync
+        // Lgy.d(BillingResult, List) → PlatformPurchase list to Flutter
+        // Ly20 ctor: orderId, packageName, purchaseTime, purchaseToken, signature,
+        //   products, isAutoRenewing, originalJson, developerPayload, isAcknowledged,
+        //   quantity, purchaseState, accountIdentifiers, pendingPurchaseUpdate
+        val (gy, _) = FoldyQueryPurchasesSuccessFingerprint.method.addFreeRegisters(20)
+        gy.addInstructions(
+            0,
+            """
+            new-instance v0, Ljava/util/ArrayList;
+            invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
+            const-string v1, "foldy_pro"
+            invoke-virtual {v0, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+            new-instance v2, Lorg/json/JSONObject;
+            invoke-direct {v2}, Lorg/json/JSONObject;-><init>()V
+            const-string v3, "productId"
+            invoke-virtual {v2, v3, v1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+            invoke-virtual {v2}, Lorg/json/JSONObject;->toString()Ljava/lang/String;
+            move-result-object v3
+            new-instance v4, Ly20;
+            const-string v5, "GPA.FOLDY-PRO-1"
+            const-string v6, "app.foldy.widgets"
+            const-wide v7, 0x17d78400L
+            const-string v9, "foldy-pro-token"
+            const-string v10, "sig"
+            move-object v11, v0
+            const/4 v12, 0x0
+            move-object v13, v3
+            const-string v14, ""
+            const/4 v15, 0x1
+            const-wide/16 v16, 0x1
+            sget-object v18, Lb30;->m:Lb30;
+            const/16 v19, 0x0
+            const/16 v20, 0x0
+            invoke-direct/range {v4 .. v20}, Ly20;-><init>(Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/util/List;ZLjava/lang/String;Ljava/lang/String;ZJLb30;Lx10;Lp20;)V
+            new-instance v0, Ljava/util/ArrayList;
+            invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
+            invoke-virtual {v0, v4}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+            new-instance v1, Le20;
+            sget-object v2, Ld20;->n:Ld20;
+            const-string v3, ""
+            const-wide/16 v7, 0x0
+            invoke-direct {v1, v2, v3, v7, v8}, Le20;-><init>(Ld20;Ljava/lang/String;J)V
+            new-instance v2, Lc30;
+            invoke-direct {v2, v1, v0}, Lc30;-><init>(Le20;Ljava/util/List;)V
+            iget-object v0, p0, Lgy;->a:Liy;
+            invoke-static {v2, v0}, Lb70;->a(Ljava/lang/Object;Ljava/lang/Object;)V
+            return-void
+            """.trimIndent(),
+        )
     }
 }
