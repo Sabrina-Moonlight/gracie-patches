@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.20.0** (`main`) · **17 patches** across **14 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.21.0** (`main`) · **17 patches** across **14 apps** · back to [README](README.md)
 
 ---
 
@@ -98,7 +98,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock premium** | Unlocks all activities and removes ads. |
+| **Unlock premium and hide ads** | Unlocks all activities, removes ads and in-house promos. |
 
 ---
 
@@ -114,11 +114,11 @@
 
 ## Quick Settings (it.simonesestito.ntiles)
 
-**Supported versions:** `12.0.3-17888438`
+**Supported versions:** `12.2.1-21623222`
 
 | Patch | Details |
 |---|---|
-| **Hide ads** | Hides ads. |
+| **Hide ads and unlock remove-ads** | Hides ads, unlocks remove-ads, and turns off PairIP license checks. |
 
 ---
 

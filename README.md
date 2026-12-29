@@ -3,7 +3,7 @@
 Patches for apps I like. Use with [Morphe](https://github.com/MorpheApp).
 
 <!-- PATCHES_START -->
-> **[v1.20.0](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.20.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**17 patches** across **14 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.21.0](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.21.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**17 patches** across **14 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
@@ -18,7 +18,7 @@ Patches for apps I like. Use with [Morphe](https://github.com/MorpheApp).
 | 9 | [**Puzzle For Children**](PATCHES.md#puzzle-for-children-comtappyhappypuzzleforchildren) | 1 | — | [`com.tappyhappy.puzzleforchildren`](https://play.google.com/store/apps/details?id=com.tappyhappy.puzzleforchildren) |
 | 10 | [**Puzzles Kids**](PATCHES.md#puzzles-kids-comgamesforkidsanimalspuzzlesjigsaw) | 1 | `500024` | [`com.gamesforkids.animals.puzzles.jigsaw`](https://play.google.com/store/apps/details?id=com.gamesforkids.animals.puzzles.jigsaw) |
 | 11 | [**Quetta Browser**](PATCHES.md#quetta-browser-netquettabrowser) | 1 | `2.2.7` | [`net.quetta.browser`](https://play.google.com/store/apps/details?id=net.quetta.browser) |
-| 12 | [**Quick Settings**](PATCHES.md#quick-settings-itsimonesestitontiles) | 1 | `12.0.3-17888438` | [`it.simonesestito.ntiles`](https://play.google.com/store/apps/details?id=it.simonesestito.ntiles) |
+| 12 | [**Quick Settings**](PATCHES.md#quick-settings-itsimonesestitontiles) | 1 | `12.2.1-21623222` | [`it.simonesestito.ntiles`](https://play.google.com/store/apps/details?id=it.simonesestito.ntiles) |
 | 13 | [**Screen Recording App**](PATCHES.md#screen-recording-app-detwokitscreenrecordingapp) | 1 | `1.11` | [`de.twokit.screen.recording.app`](https://play.google.com/store/apps/details?id=de.twokit.screen.recording.app) |
 | 14 | [**Themezy**](PATCHES.md#themezy-aistarviathemewidgeticoncustomize) | 1 | `1.0.0` | [`ai.starvia.theme.widget.icon.customize`](https://play.google.com/store/apps/details?id=ai.starvia.theme.widget.icon.customize) |
 | 15 | [**Universal**](PATCHES.md#universal) | 3 | — | — |
