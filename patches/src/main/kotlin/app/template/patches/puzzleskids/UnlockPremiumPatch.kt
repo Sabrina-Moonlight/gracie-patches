@@ -18,11 +18,11 @@ import java.io.RandomAccessFile
 import java.util.logging.Logger
 
 /**
- * Puzzles Kids 500024 — unlock levels + hide Rate Us / More Apps / in-house / ads.
+ * Puzzles Kids 500024 — unlock levels + hide ads / Rate Us / More Apps / in-house.
  *
- * Premium: force GameData.isFullVersion loads (LDRB W8,[X8,#0x16] -> MOV W8,#1)
- * so MenuLoad.RemoveLocks clears lock icons. RET on LockedClick* and ad/promo entry points.
- * Offsets from Il2CppDumper dump of this build (CodeRegistration 0x24cdd08).
+ * Core unlock: every LDRB of GameData.isFullVersion (imm #0x16) and isAdFree (#0x17)
+ * becomes MOV Wt,#1. Plus RET on LockedClick/CheckLock and ad/promo entry points.
+ * Offsets from Il2CppDumper of this build (CodeRegistration 0x24cdd08).
  */
 private val PUZZLES_KIDS = Compatibility(
     name = "Puzzles Kids",
@@ -38,8 +38,6 @@ private const val HELPER =
 
 private val RET = hexBytes("c0 03 5f d6")
 private val RETURN_TRUE = hexBytes("20 00 80 52 c0 03 5f d6")
-private val MOV_W8_1 = hexBytes("28 00 80 52")
-private val LDRB_W8_X8_0x16 = hexBytes("08 59 40 39")
 
 private data class Il2CppGate(
     val label: String,
@@ -48,12 +46,22 @@ private data class Il2CppGate(
 )
 
 private val IL2CPP_GATES = listOf(
-    // --- Level locks ---
+    // --- Level locks (always open) ---
     Il2CppGate("CloudBurst.LockedClick", 0x10f72f4, RET),
     Il2CppGate("TouchColorChange.LockedClick", 0x112b9fc, RET),
     Il2CppGate("TouchScript.LockedClick", 0x112c348, RET),
     Il2CppGate("TouchSound.LockedClick", 0x112c594, RET),
     Il2CppGate("TouchSoundAnimals.LockedClick", 0x112c840, RET),
+    Il2CppGate("AnimalPuzzleGameManager.CheckLock", 0x11414a0, RET),
+    // --- Force IAP complete path / hide shop pressure ---
+    Il2CppGate("GameManager.IAPFullVersionComplete", 0x110614c, RET),
+    Il2CppGate("GameManager.InAppFullVersionClick", 0x1105dc4, RET),
+    Il2CppGate("GameManager.ShowIAPCanvas", 0x1105a58, RET),
+    Il2CppGate("SceneManagerHome.ShowIAPCanvas", 0x11193a4, RET),
+    Il2CppGate("IapCanvas.BuyFullVersion", 0x10cd788, RET),
+    Il2CppGate("PurchaserIAP.BuyFullVersion", 0x1112b10, RET),
+    Il2CppGate("UnlockIAP.Start", 0x112d3c8, RET),
+    Il2CppGate("UnlockIAP.DesignIAP", 0x112d3e8, RET),
     // --- Ads ---
     Il2CppGate("GameManager.ShowInterstitial", 0x10f9ec0, RET),
     Il2CppGate("GameManager.ShowBanner", 0x10fa8ec, RET),
@@ -95,11 +103,56 @@ private val IL2CPP_GATES = listOf(
     Il2CppGate("GooglePurchase.IsPurchased", 0x21cb810, RETURN_TRUE),
     Il2CppGate("Product.get_hasReceipt", 0x2196ac4, RETURN_TRUE),
     Il2CppGate("PurchaserIAP.IsInitialized", 0x11125cc, RETURN_TRUE),
+    // --- Sticker / full version offer ---
+    Il2CppGate("StickerHost.get_HasFullVersion", 0x11516a4, RETURN_TRUE),
+    Il2CppGate("StickerHost.ShowFullVersionOffer", 0x1151750, RET),
 )
 
 private fun hexBytes(pattern: String): ByteArray =
     pattern.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
         .map { it.toInt(16).toByte() }.toByteArray()
+
+/**
+ * Replace every LDRB Wt,[Xn,#0x16|#0x17] in the game text range with MOV Wt,#1
+ * so isFullVersion / isAdFree always read as true regardless of save data.
+ */
+private fun patchFieldLoads(raf: RandomAccessFile, logger: Logger) {
+    val start = 0x0e00000L
+    val end = minOf(0x1800000L, raf.length())
+    var hits16 = 0
+    var hits17 = 0
+    val word = ByteArray(4)
+    var pos = start
+    while (pos + 3 < end) {
+        raf.seek(pos)
+        if (raf.read(word) != 4) break
+        val b0 = word[0].toInt() and 0xff
+        val b1 = word[1].toInt() and 0xff
+        val b2 = word[2].toInt() and 0xff
+        val b3 = word[3].toInt() and 0xff
+        val w = b0 or (b1 shl 8) or (b2 shl 16) or (b3 shl 24)
+        // LDRB (unsigned imm): 0b0011100101 << 22 | imm12 | Rn | Rt
+        if ((w and -4194304) == 0x39400000) { // 0xFFC00000 as signed bits
+            val imm = (w ushr 10) and 0xfff
+            if (imm == 0x16 || imm == 0x17) {
+                val rt = w and 31
+                val mov = 0x52800020 or rt // MOVZ Wt, #1
+                word[0] = (mov and 0xff).toByte()
+                word[1] = ((mov ushr 8) and 0xff).toByte()
+                word[2] = ((mov ushr 16) and 0xff).toByte()
+                word[3] = ((mov ushr 24) and 0xff).toByte()
+                raf.seek(pos)
+                raf.write(word)
+                if (imm == 0x16) hits16++ else hits17++
+            }
+        }
+        pos += 4
+    }
+    logger.info("isFullVersion loads patched: $hits16, isAdFree loads patched: $hits17")
+    if (hits16 < 1) {
+        throw PatchException("No isFullVersion LDRB sites found in libil2cpp.so")
+    }
+}
 
 private val unlockIl2CppNativeInternalPatch = rawResourcePatch {
     execute {
@@ -111,47 +164,7 @@ private val unlockIl2CppNativeInternalPatch = rawResourcePatch {
             )
         }
         RandomAccessFile(target, "rw").use { raf ->
-            val needle = LDRB_W8_X8_0x16
-            val repl = MOV_W8_1
-            val start = 0x1000000L
-            val end = 0x1180000L
-            var pos = start
-            var hits = 0
-            val fileLen = raf.length()
-            val bufSize = 0x10000
-            val buf = ByteArray(bufSize + needle.size)
-            while (pos < end && pos < fileLen) {
-                raf.seek(pos)
-                val read = raf.read(buf)
-                if (read < needle.size) break
-                var i = 0
-                while (i <= read - needle.size) {
-                    var match = true
-                    for (k in needle.indices) {
-                        if (buf[i + k] != needle[k]) {
-                            match = false
-                            break
-                        }
-                    }
-                    if (match) {
-                        val abs = pos + i
-                        if (abs in start until end) {
-                            raf.seek(abs)
-                            raf.write(repl)
-                            hits++
-                        }
-                        i += needle.size
-                    } else {
-                        i++
-                    }
-                }
-                pos += (read - needle.size + 1).toLong()
-            }
-            logger.info("isFullVersion sites patched: $hits")
-            if (hits < 1) {
-                throw PatchException("No isFullVersion LDRB sites found")
-            }
-
+            patchFieldLoads(raf, logger)
             for (gate in IL2CPP_GATES) {
                 if (gate.offset + gate.replacement.size > raf.length()) {
                     throw PatchException("${gate.label}: offset past EOF")
@@ -163,7 +176,6 @@ private val unlockIl2CppNativeInternalPatch = rawResourcePatch {
         }
     }
 }
-
 
 private object QueryPurchasesResponseFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC),
@@ -221,7 +233,6 @@ val unlockPremiumPatch = bytecodePatch(
     extendWith("extensions/extension.mpe")
 
     execute {
-        // DEX layer is support only; native gates already unlock. Fail soft so Morphe still applies.
         runCatching {
             QueryPurchasesResponseFingerprint.method.addInstructions(
                 0,
