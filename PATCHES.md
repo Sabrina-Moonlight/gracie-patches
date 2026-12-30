@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.45.0** (`main`) · **23 patches** across **20 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.46.0** (`main`) · **23 patches** across **20 apps** · back to [README](README.md)
 
 ---
 
@@ -198,7 +198,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock premium and disable PairIP** | Unlocks Pro (local pro_active and Pro gate), disables PairIP license checks, and spoofs install source and signature. |
+| **Unlock premium and disable PairIP** | Unlocks Pro in Settings and widgets (prefs, StateFlow, blocks RevenueCat overwrite), disables PairIP, spoofs install source and signature. |
 
 ---
 

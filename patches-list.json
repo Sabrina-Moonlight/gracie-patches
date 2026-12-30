@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.45.0",
+  "version": "1.46.0",
   "patches": [
     {
       "name": "Clone app",
@@ -501,7 +501,7 @@
     },
     {
       "name": "Unlock premium and disable PairIP",
-      "description": "Unlocks Pro (local pro_active and Pro gate), disables PairIP license checks, and spoofs install source and signature.",
+      "description": "Unlocks Pro in Settings and widgets (prefs, StateFlow, blocks RevenueCat overwrite), disables PairIP, spoofs install source and signature.",
       "default": true,
       "category": null,
       "compatiblePackages": [
