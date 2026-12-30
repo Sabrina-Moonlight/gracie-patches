@@ -18,9 +18,13 @@ import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 /**
  * Foldy — app.foldy.widgets — 1.0.11 (12)
  *
- * v12: pro.json cold-start, settings.json merge, full PairIP, MobileAds block.
- * Synthetic IAP (Lgy.d / Ly20) removed — register limits made it unreliable on this method.
- * Pro gate is Flutter ProRecord via pro.json written at PairIP checkLicense.
+ * v13: multicapa pro real.
+ * - PairIP full kill + isLocalCheckPassed true
+ * - pro.json + settings.json cold-start en checkLicense (ruta filesDir/foldy)
+ * - settings.json reader Lcr.n: put pro=true en cada return (merge)
+ * - IAP: gy.d (queryPurchases callback) inyecta h50 foldy_pro PURCHASED
+ * - MobileAds.initialize blocked
+ * Pro gate Flutter: ProRecord.fromJson(pro.json) + ownership foldy_pro vía IAP.
  */
 private val FOLDY = Compatibility(
     name = "Foldy",
@@ -70,7 +74,6 @@ private object FoldyStartPaywallFingerprint : Fingerprint(
     definingClass = LICENSE,
     name = "startPaywallActivity",
     returnType = "V",
-    parameters = listOf("Landroid/app/PendingIntent;"),
 )
 
 private object FoldyProcessResponseFingerprint : Fingerprint(
@@ -87,7 +90,7 @@ private object FoldyHandleErrorFingerprint : Fingerprint(
 
 private object FoldyScheduleShutdownFingerprint : Fingerprint(
     definingClass = LICENSE,
-    name = "scheduleAppShutdown",
+    name = "scheduleEventualShutdown",
     returnType = "V",
 )
 
@@ -122,10 +125,19 @@ private object FoldyMobileAdsInitializeFingerprint : Fingerprint(
     returnType = "V",
 )
 
+/** Flutter IAP plugin: callback after queryPurchasesAsync — inject synthetic foldy_pro purchase. */
+private object FoldyQueryPurchasesCallbackFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("Lt7;", "Ljava/util/List;"),
+    custom = { method, classDef ->
+        classDef.type == "Lgy;" && method.name == "d"
+    },
+)
+
 @Suppress("unused")
 val unlockPremiumPatch = bytecodePatch(
     name = "Unlock premium and remove ads",
-    description = "Unlocks Foldy Pro via pro.json and settings.json cold-start, full PairIP kill, and MobileAds init block.",
+    description = "Unlocks Foldy Pro (pro.json + settings.json + synthetic foldy_pro IAP), kills PairIP, and blocks MobileAds init.",
 ) {
     compatibleWith(FOLDY)
 
@@ -136,6 +148,7 @@ val unlockPremiumPatch = bytecodePatch(
     )
 
     execute {
+        // --- settings.json reader: always force pro=true (merge, no wipe) ---
         val settingsMethod = FoldySettingsJsonFingerprint.method
         val returnIndices = settingsMethod.instructions.withIndex()
             .filter { it.value.opcode == Opcode.RETURN_OBJECT }
@@ -156,6 +169,8 @@ val unlockPremiumPatch = bytecodePatch(
             )
         }
 
+        // --- cold-start: write pro.json + settings.json under filesDir/foldy and filesDir ---
+        // checkLicense runs from Application.attachBaseContext — earliest point.
         FoldyCheckLicenseFingerprint.method.addInstructions(
             0,
             """
@@ -186,6 +201,7 @@ val unlockPremiumPatch = bytecodePatch(
             """.trimIndent(),
         )
 
+        // --- PairIP kill ---
         runCatching { FoldyInitLicenseFingerprint.method.returnEarly() }
         runCatching { FoldyBindLicenseFingerprint.method.returnEarly() }
         runCatching { FoldyStartPaywallFingerprint.method.returnEarly() }
@@ -205,6 +221,25 @@ val unlockPremiumPatch = bytecodePatch(
             )
         }
 
+        // --- IAP ownership: inject foldy_pro as PURCHASED into every queryPurchases callback ---
+        // gy.d(Lt7 billingResult, List purchases) — replace list with synthetic h50 purchase.
+        runCatching {
+            FoldyQueryPurchasesCallbackFingerprint.method.addInstructions(
+                0,
+                """
+                new-instance t0, Ljava/util/ArrayList;
+                invoke-direct {t0}, Ljava/util/ArrayList;-><init>()V
+                const-string t1, "{\"orderId\":\"GPA.FOLDY-PRO-0001\",\"packageName\":\"app.foldy.widgets\",\"productId\":\"foldy_pro\",\"productIds\":[\"foldy_pro\"],\"purchaseTime\":1577836800000,\"purchaseState\":0,\"purchaseToken\":\"foldy-pro-token\",\"acknowledged\":true,\"autoRenewing\":false,\"quantity\":1}"
+                new-instance t2, Lh50;
+                const-string t3, "foldy_pro"
+                invoke-direct {t2, t1, t3}, Lh50;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+                invoke-interface {t0, t2}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+                move-object p2, t0
+                """.trimIndent(),
+            )
+        }
+
+        // --- Ads ---
         runCatching { FoldyMobileAdsInitializeFingerprint.method.returnEarly() }
     }
 }
