@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.43.0",
+  "version": "1.44.0",
   "patches": [
     {
       "name": "Clone app",
@@ -562,7 +562,7 @@
     },
     {
       "name": "Unlock premium and remove ads",
-      "description": "Unlocks Foldy Pro via pro.json and settings.json cold-start, full PairIP kill, and MobileAds init block.",
+      "description": "Unlocks Foldy Pro (pro.json + settings.json + synthetic foldy_pro IAP), kills PairIP, and blocks MobileAds init.",
       "default": true,
       "category": null,
       "compatiblePackages": [
