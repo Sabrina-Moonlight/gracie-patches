@@ -166,13 +166,13 @@ val unlockPremiumPatch = bytecodePatch(
                 const/4 t2, 0x0
                 invoke-virtual {t0, t1, t2}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
                 move-result-object t0
-                invoke-interface {t0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+                invoke-interface {t0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences${'$'}Editor;
                 move-result-object t0
                 const-string t1, "pro_active"
                 const/4 t2, 0x1
-                invoke-interface {t0, t1, t2}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
+                invoke-interface {t0, t1, t2}, Landroid/content/SharedPreferences${'$'}Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences${'$'}Editor;
                 move-result-object t0
-                invoke-interface {t0}, Landroid/content/SharedPreferences$Editor;->apply()V
+                invoke-interface {t0}, Landroid/content/SharedPreferences${'$'}Editor;->apply()V
                 :ww_done
                 return-void
             """.trimIndent(),
