@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.44.0",
+  "version": "1.45.0",
   "patches": [
     {
       "name": "Clone app",
@@ -492,6 +492,38 @@
               },
               "isExperimental": false,
               "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Unlock premium and disable PairIP",
+      "description": "Unlocks Pro (local pro_active and Pro gate), disables PairIP license checks, and spoofs install source and signature.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.mazzestudios.widgetwand",
+          "name": "WidgetWand",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#7C4DFF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 21,
+                "ARMEABI_V7A": 21,
+                "X86_64": 21,
+                "X86": 21
+              },
+              "isExperimental": false,
+              "minSdk": 26,
               "description": null
             }
           ]

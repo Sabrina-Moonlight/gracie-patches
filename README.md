@@ -3,7 +3,7 @@
 Patches for apps I like. Use with [Morphe](https://github.com/MorpheApp).
 
 <!-- PATCHES_START -->
-> **[v1.44.0](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.44.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**22 patches** across **19 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.45.0](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.45.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**23 patches** across **20 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
@@ -26,5 +26,6 @@ Patches for apps I like. Use with [Morphe](https://github.com/MorpheApp).
 | 17 | [**Quick Settings**](PATCHES.md#quick-settings-itsimonesestitontiles) | 1 | `12.2.1-21623222` | [`it.simonesestito.ntiles`](https://play.google.com/store/apps/details?id=it.simonesestito.ntiles) |
 | 18 | [**Screen Recording App**](PATCHES.md#screen-recording-app-detwokitscreenrecordingapp) | 1 | `1.13` | [`de.twokit.screen.recording.app`](https://play.google.com/store/apps/details?id=de.twokit.screen.recording.app) |
 | 19 | [**Themezy**](PATCHES.md#themezy-aistarviathemewidgeticoncustomize) | 1 | `1.0.0` | [`ai.starvia.theme.widget.icon.customize`](https://play.google.com/store/apps/details?id=ai.starvia.theme.widget.icon.customize) |
-| 20 | [**Universal**](PATCHES.md#universal) | 3 | — | — |
+| 20 | [**WidgetWand**](PATCHES.md#widgetwand-commazzestudioswidgetwand) | 1 | `1.0.0` | [`com.mazzestudios.widgetwand`](https://play.google.com/store/apps/details?id=com.mazzestudios.widgetwand) |
+| 21 | [**Universal**](PATCHES.md#universal) | 3 | — | — |
 <!-- PATCHES_END -->

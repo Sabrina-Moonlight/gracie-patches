@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.44.0** (`main`) · **22 patches** across **19 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.45.0** (`main`) · **23 patches** across **20 apps** · back to [README](README.md)
 
 ---
 
@@ -189,6 +189,16 @@
 | Patch | Details |
 |---|---|
 | **Unlock premium** | Unlocks icons, widgets and wallpapers. Hides ads. Stops PairIP close on open. |
+
+---
+
+## WidgetWand (com.mazzestudios.widgetwand)
+
+**Supported versions:** `1.0.0`
+
+| Patch | Details |
+|---|---|
+| **Unlock premium and disable PairIP** | Unlocks Pro (local pro_active and Pro gate), disables PairIP license checks, and spoofs install source and signature. |
 
 ---
 
