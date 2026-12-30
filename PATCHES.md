@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.48.0** (`main`) · **23 patches** across **20 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.49.0** (`main`) · **24 patches** across **21 apps** · back to [README](README.md)
 
 ---
 
@@ -189,6 +189,16 @@
 | Patch | Details |
 |---|---|
 | **Unlock premium** | Unlocks icons, widgets and wallpapers. Hides ads. Stops PairIP close on open. |
+
+---
+
+## Widgetly (com.alexisraimbault.widgetly.app)
+
+**Supported versions:** `2.1.0`
+
+| Patch | Details |
+|---|---|
+| **Unlock premium and bypass PairIP** | Unlocks Pro entitlements, bypasses PairIP license checks, and disables analytics tracking. Local Pro only; server-gated features may stay limited. |
 
 ---
 
