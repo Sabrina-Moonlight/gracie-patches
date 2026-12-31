@@ -1,206 +1,252 @@
 name: Sort Uploads
 
-# Trabaja directo sobre la rama en la que se suben los archivos (en este proyecto, main). No abre pull requests.
-# Corre solo cuando se suben archivos a "0-sort-uploads" en main. También se puede lanzar a mano (Actions > Sort Uploads > Run workflow).
-# Cuando termina de colocar los archivos sin problemas, lanza solo el workflow Release.
-# Si hay un ZIP en "0-sort-uploads", lo abre y copia su contenido al repositorio: los archivos nuevos se colocan
-#    y los que ya existen se PISAN con la versión del ZIP (se salta .github/workflows, que GitHub no deja tocar a un robot).
-#    Dentro del ZIP puede ir un ROUTES.txt (Nombre.ext = ruta/completa/Nombre.ext) y un DELETE.txt.
-# Si hay un "0-sort-uploads/DELETE.txt" (una ruta por línea), borra esos archivos del repositorio.
+# Runs when files land in 0-sort-uploads on main. Can also be started by hand.
+# ZIP contents: nested paths (patches/src/...) are placed as-is.
+# Loose files need ROUTES.txt inside the ZIP: Name.kt = patches/src/main/kotlin/app/template/patches/<app>/Name.kt
+# (= required, not ->). DELETE.txt (one path per line) removes files.
+# .github/workflows inside the ZIP are ignored here — push those another way.
+
 on:
   push:
-    branches: [main]
     paths:
       - '0-sort-uploads/**'
   workflow_dispatch:
 
-permissions:
-  contents: write
-  actions: write
-
 concurrency:
   group: sort-uploads
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
-  ordenar:
-    name: Sort uploaded files
+  sort:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Preparar rama
-        id: rama
-        env:
-          ACTUAL: ${{ github.ref_name }}
-        run: |
-          echo "nombre=$ACTUAL" >> "$GITHUB_OUTPUT"
-
-      - name: Mover archivos
+      - name: Place uploads
         id: mover
         env:
-          RAMA: ${{ steps.rama.outputs.nombre }}
+          RAMA: ${{ github.ref_name }}
         run: |
-          set -u
+          set -eu
           INBOX=0-sort-uploads
           ROUTES="$INBOX/ROUTES.txt"
           DELETE="$INBOX/DELETE.txt"
           movidos=0
           borrados=0
-          pendientes=0
           listas=0
           hubo_zip=0
+          colocados_total=0
+          fallos_zip=0
           : > /tmp/informe.md
 
-          # Borra los archivos listados en un DELETE.txt (una ruta por línea; # = comentario)
           borrar_lista() {
             while IFS= read -r linea || [ -n "$linea" ]; do
               ruta=$(printf '%s' "$linea" | tr -d '\r' | sed 's/^[ \t]*//; s/[ \t]*$//')
               case "$ruta" in ""|"#"*) continue;; esac
               case "$ruta" in /*|*..*|.git|.git/*|.github|.github/*|LICENSE|NOTICE|"$INBOX"|"$INBOX"/*)
                 echo "- borrar \`$ruta\`: ruta no permitida." >> /tmp/informe.md
-                pendientes=1; continue;;
+                continue;;
               esac
               if [ -f "$ruta" ]; then
                 git rm -q -- "$ruta" 2>/dev/null || rm -f -- "$ruta"
                 echo "- borrado \`$ruta\`" >> /tmp/informe.md
                 borrados=$((borrados+1))
               else
-                # Ya no está: no es error (idempotente)
                 echo "- borrar \`$ruta\`: ya no estaba (ok)." >> /tmp/informe.md
               fi
             done < "$1"
           }
 
-          # Abrir los ZIP: cada archivo nuevo se coloca y cada archivo que ya existe se PISA con la versión
-          # del ZIP (si es igual no se toca). El ZIP puede traer carpetas completas (app/src/...) o archivos
-          # sueltos; los sueltos se ubican por su nombre o con el ROUTES.txt del ZIP. Un DELETE.txt dentro
-          # del ZIP borra los archivos que lista.
+          # Resolve dest for one relative path inside extracted ZIP
+          # Prefer ROUTES (basename or full rel key). Nested paths default to themselves.
+          resolve_dest() {
+            local rel="$1" zroutes="$2" dest="" name
+            name=$(basename "$rel")
+            if [ -f "$zroutes" ]; then
+              dest=$(awk -F'=' -v n="$rel" '{k=$1; gsub(/^[ \t]+|[ \t\r]+$/,"",k); if(k==n){sub(/^[^=]*=[ \t]*/,""); gsub(/[ \t\r]+$/,""); print; exit}}' "$zroutes")
+              if [ -z "$dest" ]; then
+                dest=$(awk -F'=' -v n="$name" '{k=$1; gsub(/^[ \t]+|[ \t\r]+$/,"",k); if(k==n){sub(/^[^=]*=[ \t]*/,""); gsub(/[ \t\r]+$/,""); print; exit}}' "$zroutes")
+              fi
+            fi
+            if [ -z "$dest" ]; then
+              case "$rel" in
+                */*) dest="$rel" ;;
+                *)
+                  if [ -f "$rel" ]; then dest="$rel"
+                  else
+                    matches=$(find . -type f -name "$name" -not -path './.git/*' -not -path "./$INBOX/*" -not -path '*/build/*' 2>/dev/null || true)
+                    count=$(printf '%s' "$matches" | grep -c . || true)
+                    if [ "$count" -eq 1 ]; then dest="${matches#./}"
+                    elif [ "$count" -eq 0 ]; then
+                      echo ""
+                      return 1
+                    else
+                      echo ""
+                      return 2
+                    fi
+                  fi
+                  ;;
+              esac
+            fi
+            printf '%s' "$dest"
+            return 0
+          }
+
           for z in "$INBOX"/*.zip; do
             [ -f "$z" ] || continue
             zname=$(basename "$z")
             rm -rf /tmp/zipx && mkdir /tmp/zipx
             if ! unzip -q -o "$z" -d /tmp/zipx; then
               echo "- \`$zname\`: no se pudo abrir el ZIP." >> /tmp/informe.md
-              pendientes=1; continue
+              fallos_zip=$((fallos_zip+1))
+              continue
             fi
             rm -rf /tmp/zipx/__MACOSX
-            find /tmp/zipx -name '.DS_Store' -delete
+            find /tmp/zipx -name '.DS_Store' -delete 2>/dev/null || true
+
             raiz=/tmp/zipx
+            # Unwrap only a pure wrapper folder that is NOT a known repo root dir
             n_dirs=$(find /tmp/zipx -mindepth 1 -maxdepth 1 -type d | wc -l)
             n_files=$(find /tmp/zipx -mindepth 1 -maxdepth 1 -type f | wc -l)
             if [ "$n_dirs" -eq 1 ] && [ "$n_files" -eq 0 ]; then
               unica=$(find /tmp/zipx -mindepth 1 -maxdepth 1 -type d)
-              # Una carpeta que ya existe en el repo (ej. "app") es parte del proyecto, no un envoltorio
-              if [ ! -e "$(basename "$unica")" ]; then raiz="$unica"; fi
+              baseu=$(basename "$unica")
+              case "$baseu" in
+                patches|app|src|0-sort-uploads|.github|gradle|extensions) ;;
+                *)
+                  if [ ! -e "$baseu" ]; then raiz="$unica"; fi
+                  ;;
+              esac
             fi
+
             zroutes="$raiz/ROUTES.txt"
+            # Also accept ROUTES at zip root if unwrap moved it
+            [ -f "$zroutes" ] || zroutes="/tmp/zipx/ROUTES.txt"
             colocados=0
+            pendientes_este=0
+
             while IFS= read -r -d '' rel; do
               rel=${rel#./}
-              case "$rel" in ROUTES.txt|DELETE.txt|NOTICE|LICENSE|*.keystore|*.jks|"$INBOX"/*|.git/*|.github/*) continue;; esac
-              dest=""
-              case "$rel" in
-                */*) dest="$rel" ;;
+              case "$rel" in ROUTES.txt|DELETE.txt|NOTICE|LICENSE|*.keystore|*.jks) continue;; esac
+              case "$rel" in .git/*|.github/*|"$INBOX"/*) continue;; esac
+
+              set +e
+              dest=$(resolve_dest "$rel" "$zroutes")
+              rc=$?
+              set -e
+              if [ "$rc" -ne 0 ] || [ -z "$dest" ]; then
+                echo "- \`$rel\` (en \`$zname\`): sin destino. Pon en ROUTES.txt: \`$(basename "$rel") = patches/src/main/kotlin/app/template/patches/<app>/$(basename "$rel")\`" >> /tmp/informe.md
+                pendientes_este=$((pendientes_este+1))
+                continue
+              fi
+
+              case "$dest" in /*|*..*|.git/*|.github/*|"$INBOX"/*|*.keystore|*.jks)
+                echo "- \`$rel\` (en \`$zname\`): ruta no permitida (\`$dest\`)." >> /tmp/informe.md
+                pendientes_este=$((pendientes_este+1))
+                continue;;
+              esac
+
+              # Never drop a brand-new patch under wrong roots
+              case "$dest" in
+                patches/src/main/kotlin/app/template/patches/*) ;;
                 *)
-                  if [ -f "$zroutes" ]; then
-                    dest=$(awk -F'=' -v n="$rel" '{k=$1; gsub(/^[ \t]+|[ \t\r]+$/,"",k); if(k==n){sub(/^[^=]*=[ \t]*/,""); gsub(/[ \t\r]+$/,""); print; exit}}' "$zroutes")
-                  fi
-                  # Un archivo suelto que ya existe en la raíz del repo (build.gradle.kts, AGENTS.md...) es ese
-                  if [ -z "$dest" ] && [ -f "$rel" ]; then dest="$rel"; fi
-                  if [ -z "$dest" ]; then
-                    matches=$(find . -type f -name "$rel" -not -path './.git/*' -not -path "./$INBOX/*" -not -path '*/build/*')
-                    count=$(printf '%s' "$matches" | grep -c . || true)
-                    if [ "$count" -eq 1 ]; then
-                      dest="${matches#./}"
-                    elif [ "$count" -eq 0 ]; then
-                      echo "- \`$rel\` (en \`$zname\`): no existe en el repositorio. Pon su ruta en el \`ROUTES.txt\` del ZIP: \`$rel = ruta/completa/$rel\`" >> /tmp/informe.md
-                      pendientes=1; continue
-                    else
-                      echo "- \`$rel\` (en \`$zname\`): hay $count archivos con ese nombre. Pon su ruta en el \`ROUTES.txt\` del ZIP. Opciones:" >> /tmp/informe.md
-                      printf '%s\n' "$matches" | sed 's/^\.\//    - `/; s/$/`/' >> /tmp/informe.md
-                      pendientes=1; continue
-                    fi
+                  # allow non-patch paths only if they already exist
+                  if [ ! -e "$dest" ]; then
+                    echo "- \`$rel\` → \`$dest\`: destino nuevo fuera de patches/src/main/kotlin/app/template/patches/. Usa ROUTES canónico." >> /tmp/informe.md
+                    pendientes_este=$((pendientes_este+1))
+                    continue
                   fi
                   ;;
               esac
-              case "$dest" in /*|*..*|.git/*|.github/*|"$INBOX"/*|*.keystore|*.jks)
-                echo "- \`$rel\` (en \`$zname\`): ruta no permitida (\`$dest\`)." >> /tmp/informe.md
-                pendientes=1; continue;;
-              esac
-              if [ -e "$dest" ] && cmp -s "$raiz/$rel" "$dest"; then continue; fi
+
+              if [ -e "$dest" ] && cmp -s "$raiz/$rel" "$dest"; then
+                echo "- \`$dest\` (sin cambios)" >> /tmp/informe.md
+                continue
+              fi
               if [ -e "$dest" ]; then estado="actualizado"; else estado="nuevo"; fi
               mkdir -p "$(dirname "$dest")"
               cp -p "$raiz/$rel" "$dest"
+              # size must be > 0
+              sz=$(wc -c < "$dest" | tr -d ' ')
+              if [ "${sz:-0}" -lt 1 ]; then
+                echo "- \`$dest\`: quedó vacío tras copiar — fallo." >> /tmp/informe.md
+                rm -f "$dest"
+                pendientes_este=$((pendientes_este+1))
+                continue
+              fi
               colocados=$((colocados+1))
-              echo "- \`$dest\` ($estado)" >> /tmp/informe.md
+              colocados_total=$((colocados_total+1))
+              echo "- \`$dest\` ($estado, ${sz} bytes)" >> /tmp/informe.md
             done < <(cd "$raiz" && find . -type f -print0)
-            [ -f "$raiz/DELETE.txt" ] && borrar_lista "$raiz/DELETE.txt"
-            rm -f "$z"
-            hubo_zip=1
-            movidos=$((movidos+colocados))
-            echo "- ZIP \`$zname\`: $colocados archivos colocados o actualizados. \`.github/workflows\` se omite: súbelo a mano." >> /tmp/informe.md
-          done
-          [ -f gradlew ] && chmod +x gradlew
 
-          # Borrar los archivos listados en 0-sort-uploads/DELETE.txt
+            if [ -f "$raiz/DELETE.txt" ]; then borrar_lista "$raiz/DELETE.txt"; fi
+
+            if [ "$colocados" -eq 0 ]; then
+              echo "- ZIP \`$zname\`: **0 archivos colocados**. No se borra el ZIP del inbox para reintento. Revisa ROUTES." >> /tmp/informe.md
+              fallos_zip=$((fallos_zip+1))
+              # leave zip in inbox for debugging
+            else
+              rm -f "$z"
+              hubo_zip=1
+              movidos=$((movidos+colocados))
+              echo "- ZIP \`$zname\`: $colocados archivos colocados o actualizados." >> /tmp/informe.md
+            fi
+            if [ "$pendientes_este" -gt 0 ]; then fallos_zip=$((fallos_zip+1)); fi
+          done
+
+          [ -f gradlew ] && chmod +x gradlew || true
+
           if [ -f "$DELETE" ]; then
             borrar_lista "$DELETE"
             rm -f "$DELETE"
           fi
 
+          # Loose files in inbox (not zip)
           for f in "$INBOX"/*; do
             [ -f "$f" ] || continue
             name=$(basename "$f")
-            case "$name" in PLACEHOLDER.md|ROUTES.txt|DELETE.txt|*.zip) continue;; esac
-            # Las listas de trabajo (gracie-APP-vNN-lista-xxx.md) no son parte del proyecto: se borran
+            case "$name" in PLACEHOLDER.md|ROUTES.txt|DELETE.txt|*.zip|.upload-stamp) continue;; esac
             case "$name" in gracie-*-lista-*.md)
               git rm -q -f -- "$f" 2>/dev/null || rm -f -- "$f"
-              echo "- \`$name\`: lista borrada (no se coloca en el proyecto)." >> /tmp/informe.md
+              echo "- \`$name\`: lista borrada." >> /tmp/informe.md
               listas=$((listas+1)); continue;;
             esac
-
             dest=""
-            # 1) Ruta indicada a mano en ROUTES.txt (formato: Nombre.kt = ruta/completa/Nombre.kt)
             if [ -f "$ROUTES" ]; then
               dest=$(awk -F'=' -v n="$name" '{k=$1; gsub(/^[ \t]+|[ \t\r]+$/,"",k); if(k==n){sub(/^[^=]*=[ \t]*/,""); gsub(/[ \t\r]+$/,""); print; exit}}' "$ROUTES")
             fi
-            # 2) Si no hay, buscar un archivo con ese nombre en el repositorio
             if [ -z "$dest" ]; then
-              matches=$(find . -type f -name "$name" -not -path './.git/*' -not -path "./$INBOX/*" -not -path '*/build/*')
+              matches=$(find . -type f -name "$name" -not -path './.git/*' -not -path "./$INBOX/*" -not -path '*/build/*' 2>/dev/null || true)
               count=$(printf '%s' "$matches" | grep -c . || true)
-              if [ "$count" -eq 1 ]; then
-                dest="${matches#./}"
+              if [ "$count" -eq 1 ]; then dest="${matches#./}"
               elif [ "$count" -eq 0 ]; then
-                echo "- \`$name\`: no existe en el repositorio. Añade una línea a \`0-sort-uploads/ROUTES.txt\`: \`$name = ruta/completa/$name\`" >> /tmp/informe.md
-                pendientes=1; continue
+                echo "- \`$name\`: no existe. ROUTES: \`$name = patches/src/main/kotlin/app/template/patches/<app>/$name\`" >> /tmp/informe.md
+                fallos_zip=$((fallos_zip+1)); continue
               else
-                echo "- \`$name\`: hay $count archivos con ese nombre y no sé cuál es. Añade su ruta a \`0-sort-uploads/ROUTES.txt\`. Opciones:" >> /tmp/informe.md
-                printf '%s\n' "$matches" | sed 's/^\.\//    - `/; s/$/`/' >> /tmp/informe.md
-                pendientes=1; continue
+                echo "- \`$name\`: $count coincidencias. Usa ROUTES." >> /tmp/informe.md
+                fallos_zip=$((fallos_zip+1)); continue
               fi
             fi
-
-            # Seguridad: la ruta debe ser relativa y no salir del repositorio
             case "$dest" in /*|*..*|.git/*|.github/*)
-              echo "- \`$name\`: ruta no permitida (\`$dest\`)." >> /tmp/informe.md
-              pendientes=1; continue;;
+              echo "- \`$name\`: ruta no permitida." >> /tmp/informe.md
+              fallos_zip=$((fallos_zip+1)); continue;;
             esac
-
             mkdir -p "$(dirname "$dest")"
             mv "$f" "$dest"
             echo "- \`$name\` → \`$dest\`" >> /tmp/informe.md
             movidos=$((movidos+1))
+            colocados_total=$((colocados_total+1))
           done
 
-          # Si no queda nada pendiente, borrar también ROUTES.txt
-          if [ "$pendientes" -eq 0 ] && [ -f "$ROUTES" ]; then rm "$ROUTES"; fi
+          if [ "$fallos_zip" -eq 0 ] && [ -f "$ROUTES" ]; then rm -f "$ROUTES"; fi
 
-          # También se guarda cuando solo se quitó el ZIP ya procesado, para que no se quede en 0-sort-uploads
-          if [ $((movidos+borrados+listas)) -gt 0 ] || [ "$hubo_zip" -eq 1 ]; then
-            # feat/fix disparan semantic-release. chore no.
-            # ZIPs de patches siempre feat para generar .mpp nuevo.
-            if [ "$hubo_zip" -eq 1 ]; then
+          # Commit only if something real was placed or deleted
+          if [ $((movidos+borrados+listas+colocados_total)) -gt 0 ]; then
+            if [ "$hubo_zip" -eq 1 ] || [ "$colocados_total" -gt 0 ]; then
               MSG="feat: update patches from uploaded ZIP"
             elif [ $((movidos+borrados)) -eq 0 ]; then
               MSG="chore: borrar lista subida"
@@ -210,29 +256,27 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -A
-            git commit -m "$MSG"
-            git pull --rebase --autostash origin "$RAMA"
-            git push origin "HEAD:refs/heads/$RAMA"
+            if git diff --cached --quiet; then
+              echo "- Nada que commitear tras git add." >> /tmp/informe.md
+            else
+              git commit -m "$MSG"
+              git pull --rebase --autostash origin "$RAMA" || true
+              git push origin "HEAD:refs/heads/$RAMA"
+            fi
+          else
+            echo "- No se colocó ningún archivo: **sin commit feat**. Revisa ROUTES / ZIP." >> /tmp/informe.md
           fi
 
           [ -s /tmp/informe.md ] || echo "- No había archivos nuevos en 0-sort-uploads." >> /tmp/informe.md
           {
-            echo "## Archivos subidos"
+            echo "## Sort Uploads"
+            echo
+            echo "- colocados_total=$colocados_total movidos=$movidos borrados=$borrados fallos=$fallos_zip"
+            echo
             cat /tmp/informe.md
-          } >> "$GITHUB_STEP_SUMMARY"
-          echo "movidos=$((movidos+borrados))" >> "$GITHUB_OUTPUT"
-          echo "pendientes=$pendientes" >> "$GITHUB_OUTPUT"
+          } > "$GITHUB_STEP_SUMMARY"
 
-      - name: Avisar si algo quedó pendiente
-        if: steps.mover.outputs.pendientes == '1'
-        run: |
-          echo "::error::Algunos archivos no se pudieron colocar. Abre este resumen para ver cuáles y qué hacer."
-          exit 1
-
-      - name: Lanzar Release
-        if: steps.mover.outputs.movidos != '0'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-          RAMA: ${{ steps.rama.outputs.nombre }}
-        run: gh workflow run release.yml --ref "$RAMA"
+          if [ "$fallos_zip" -gt 0 ] || [ "$colocados_total" -eq 0 ] && [ "$hubo_zip" -eq 0 ] && [ -n "$(ls "$INBOX"/*.zip 2>/dev/null || true)" ]; then
+            echo "Sort finished with placement failures (see summary)."
+            exit 1
+          fi
