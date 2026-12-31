@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.50.0",
+  "version": "1.51.0",
   "patches": [
     {
       "name": "Clone app",
@@ -649,6 +649,38 @@
               },
               "isExperimental": false,
               "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Unlock premium and remove ads",
+      "description": "Unlocks widgets_pro, disables PairIP license checks and delayed shutdown, and blocks rewarded ad loading.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.sparkine.widgets",
+          "name": "Muviz Widgets",
+          "description": null,
+          "apkFileType": "APKS_REQUIRED",
+          "appIconColor": "#60BCD3",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.1.8.0",
+              "versionCodes": {
+                "ARM64_V8A": 32,
+                "ARMEABI_V7A": 32,
+                "X86_64": 32,
+                "X86": 32
+              },
+              "isExperimental": false,
+              "minSdk": 31,
               "description": null
             }
           ]

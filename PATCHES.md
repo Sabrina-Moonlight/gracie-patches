@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.50.0** (`main`) · **24 patches** across **21 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.51.0** (`main`) · **25 patches** across **22 apps** · back to [README](README.md)
 
 ---
 
@@ -101,6 +101,16 @@
 | Patch | Details |
 |---|---|
 | **Unlock premium** | Unlocks premium widgets and turns off PairIP license checks. |
+
+---
+
+## Muviz Widgets (com.sparkine.widgets)
+
+**Supported versions:** `1.1.8.0`
+
+| Patch | Details |
+|---|---|
+| **Unlock premium and remove ads** | Unlocks widgets_pro, disables PairIP license checks and delayed shutdown, and blocks rewarded ad loading. |
 
 ---
 
