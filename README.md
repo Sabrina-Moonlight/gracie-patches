@@ -3,7 +3,7 @@
 Patches for apps I like. Use with [Morphe](https://github.com/MorpheApp).
 
 <!-- PATCHES_START -->
-> **[v1.51.0](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.51.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**25 patches** across **22 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.52.0](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.52.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**26 patches** across **23 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
@@ -28,6 +28,7 @@ Patches for apps I like. Use with [Morphe](https://github.com/MorpheApp).
 | 19 | [**Screen Recording App**](PATCHES.md#screen-recording-app-detwokitscreenrecordingapp) | 1 | `1.13` | [`de.twokit.screen.recording.app`](https://play.google.com/store/apps/details?id=de.twokit.screen.recording.app) |
 | 20 | [**Themezy**](PATCHES.md#themezy-aistarviathemewidgeticoncustomize) | 1 | `1.0.0` | [`ai.starvia.theme.widget.icon.customize`](https://play.google.com/store/apps/details?id=ai.starvia.theme.widget.icon.customize) |
 | 21 | [**Widgetly**](PATCHES.md#widgetly-comalexisraimbaultwidgetlyapp) | 1 | `2.1.0` | [`com.alexisraimbault.widgetly.app`](https://play.google.com/store/apps/details?id=com.alexisraimbault.widgetly.app) |
-| 22 | [**WidgetWand**](PATCHES.md#widgetwand-commazzestudioswidgetwand) | 1 | `1.0.0` | [`com.mazzestudios.widgetwand`](https://play.google.com/store/apps/details?id=com.mazzestudios.widgetwand) |
-| 23 | [**Universal**](PATCHES.md#universal) | 3 | — | — |
+| 22 | [**WidgetPro**](PATCHES.md#widgetpro-comorbitwidgets) | 1 | `2.0.0` | [`com.orbit.widgets`](https://play.google.com/store/apps/details?id=com.orbit.widgets) |
+| 23 | [**WidgetWand**](PATCHES.md#widgetwand-commazzestudioswidgetwand) | 1 | `1.0.0` | [`com.mazzestudios.widgetwand`](https://play.google.com/store/apps/details?id=com.mazzestudios.widgetwand) |
+| 24 | [**Universal**](PATCHES.md#universal) | 3 | — | — |
 <!-- PATCHES_END -->

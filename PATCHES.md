@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.51.0** (`main`) · **25 patches** across **22 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.52.0** (`main`) · **26 patches** across **23 apps** · back to [README](README.md)
 
 ---
 
@@ -209,6 +209,16 @@
 | Patch | Details |
 |---|---|
 | **Unlock premium and bypass PairIP** | Unlocks Pro entitlements, bypasses PairIP license checks, and disables analytics tracking. Local Pro only; server-gated features may stay limited. |
+
+---
+
+## WidgetPro (com.orbit.widgets)
+
+**Supported versions:** `2.0.0`
+
+| Patch | Details |
+|---|---|
+| **Unlock premium and remove ads** | Unlocks WidgetPro premium (orbit_pro / lifetime), disables PairIP license checks, and stops ad gates. |
 
 ---
 
