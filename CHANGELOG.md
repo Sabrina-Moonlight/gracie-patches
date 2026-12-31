@@ -1,3 +1,9 @@
+## [1.50.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.49.0...v1.50.0) (2026-12-31)
+
+### ✨ New Features
+
+* add SparkineWidgets unlock pro ads pairip ([50a6c5a](https://github.com/Sabrina-Moonlight/gracie-patches/commit/50a6c5acc8073cdc6035a9e4ac3b06c3d97e091a))
+
 ## [1.49.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.48.0...v1.49.0) (2026-12-30)
 
 ### ✨ New Features
