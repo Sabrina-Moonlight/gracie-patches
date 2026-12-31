@@ -3,7 +3,7 @@
 Patches for apps I like. Use with [Morphe](https://github.com/MorpheApp).
 
 <!-- PATCHES_START -->
-> **[v1.52.0](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.52.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**26 patches** across **23 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.52.1](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.52.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**26 patches** across **23 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|

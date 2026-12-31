@@ -1,3 +1,9 @@
+## [1.52.1](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.52.0...v1.52.1) (2026-12-31)
+
+### 🐛 Bug Fixes
+
+* Sort Uploads must place patch files or fail ([970b8b9](https://github.com/Sabrina-Moonlight/gracie-patches/commit/970b8b9c4602e35e3086546f6b4193b68abacf3d))
+
 ## [1.52.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.51.0...v1.52.0) (2026-12-31)
 
 ### ✨ New Features
