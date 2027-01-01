@@ -23,7 +23,7 @@ import com.android.tools.smali.dexlib2.iface.reference.StringReference
  * APK: versionName 1.4.1, versionCode 21, minSdk 32.
  * Native Compose + BillingClient. ProState = Lsb/b0 (isPro = field a).
  * SKU: shapely_pro. PairIP Application + LicenseClient.
- * v03: privacy card text starts with "(desactivated by the patch)".
+ * v04: privacy card body = "(disabled by the patch)"; title unchanged.
  */
 private val SHAPELY_WIDGETS = Compatibility(
     name = "Shape Widgets",
@@ -179,9 +179,8 @@ private fun BytecodePatchContext.rewritePrivacyCardText() {
     val titleOld = "Anonymous usage stats and crash reports"
     val bodyOld =
         "Always on, to find and fix problems. Never includes what your widgets show: your notes, photos, places, events or contacts."
-    val titleNew = "(desactivated by the patch) Anonymous usage stats and crash reports"
-    val bodyNew =
-        "(desactivated by the patch) Always on, to find and fix problems. Never includes what your widgets show: your notes, photos, places, events or contacts."
+    val titleNew = "Anonymous usage stats and crash reports"
+    val bodyNew = "(disabled by the patch)"
 
     val method = ShapelyPrivacyCardStringsFingerprint.method
     method.implementation!!.instructions.forEachIndexed { index, insn ->
@@ -199,7 +198,7 @@ private fun BytecodePatchContext.rewritePrivacyCardText() {
 @Suppress("unused")
 val unlockPremiumPatch = bytecodePatch(
     name = "Unlock premium",
-    description = "Unlocks Shape Widgets Pro, bypasses PairIP, turns off analytics and crash reports, and labels the privacy card as deactivated by the patch.",
+    description = "Unlocks Shape Widgets Pro, bypasses PairIP, turns off analytics and crash reports, and sets the privacy card body to (disabled by the patch).",
     default = true,
 ) {
     compatibleWith(SHAPELY_WIDGETS)
