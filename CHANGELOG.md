@@ -1,3 +1,10 @@
+## [1.60.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.59.0...v1.60.0) (2027-01-01)
+
+### ✨ New Features
+
+* **Wigebox:** widgets hub - capsule ([1d60f56](https://github.com/Sabrina-Moonlight/gracie-patches/commit/1d60f56213e264fa41536be892e6ada188945851))
+* **Wigebox:** widgets hub - capsule ([2c7dc83](https://github.com/Sabrina-Moonlight/gracie-patches/commit/2c7dc830861249741a745fa0cb24a5c7c0667f28))
+
 ## [1.59.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.58.0...v1.59.0) (2027-01-01)
 
 ### ✨ New Features

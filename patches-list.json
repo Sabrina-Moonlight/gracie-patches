@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.59.0",
+  "version": "1.60.0",
   "patches": [
     {
       "name": "Clone app",
@@ -572,7 +572,7 @@
     },
     {
       "name": "Unlock premium",
-      "description": "Unlocks premium (Monetize + LicenseGate + Billing ownership path), bypasses PairIP, and keeps the paywall from forcing purchase.",
+      "description": "Bypasses Google Play install/license screen, unlocks premium content, and disables PairIP.",
       "default": true,
       "category": null,
       "compatiblePackages": [

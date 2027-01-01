@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.59.0** (`main`) · **29 patches** across **26 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.60.0** (`main`) · **29 patches** across **26 apps** · back to [README](README.md)
 
 ---
 
@@ -248,7 +248,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock premium** | Unlocks premium (Monetize + LicenseGate + Billing ownership path), bypasses PairIP, and keeps the paywall from forcing purchase. |
+| **Unlock premium** | Bypasses Google Play install/license screen, unlocks premium content, and disables PairIP. |
 
 ---
 
