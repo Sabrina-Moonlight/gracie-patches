@@ -15,8 +15,8 @@ import app.template.patches.shared.signature.spoofSignatureVerificationPatch
  * Widgets Hub - Capsule (capsule.wigebox.widgets)
  * Confirmed APK: versionName 1.0.3, versionCode 103, minSdk 32.
  * Native Compose + BillingClient. PairIP wraps DdApp.
- * Blocker screen: AppRoot NotLicensed when LicenseGate.state == INVALID
- * (PiracyChecker installer + LVL). Premium via Monetize + SKU premium_unlock.
+ * Blocker: AppRoot NotLicensed when LicenseGate.state == INVALID.
+ * Premium: Monetize + SKU premium_unlock.
  */
 private val WIGEBOX = Compatibility(
     name = "Widgets Hub - Capsule",
@@ -30,11 +30,10 @@ private val WIGEBOX = Compatibility(
 
 // --- License / installer (NotLicensed UI) ---
 
-/** LicenseGate.state(Context) — AppRoot compares to INVALID. Always VALID. */
 private object WigeboxLicenseStateFingerprint : Fingerprint(
     definingClass = "Lcom/droiddecor/widgets/license/LicenseGate;",
     name = "state",
-    returnType = "Lcom/droiddecor/widgets/license/LicenseGate\$State;",
+    returnType = "Lcom/droiddecor/widgets/license/LicenseGate${'$'}State;",
     parameters = listOf("Landroid/content/Context;"),
 )
 
@@ -45,7 +44,6 @@ private object WigeboxLicenseIsValidFingerprint : Fingerprint(
     parameters = listOf("Landroid/content/Context;"),
 )
 
-/** When true, check() saves VALID and skips PiracyChecker. */
 private object WigeboxLicenseGetSkippedFingerprint : Fingerprint(
     definingClass = "Lcom/droiddecor/widgets/license/LicenseGate;",
     name = "getSkipped",
@@ -53,12 +51,9 @@ private object WigeboxLicenseGetSkippedFingerprint : Fingerprint(
     parameters = emptyList(),
 )
 
-/**
- * doNotAllow — PiracyChecker deny path writes INVALID + invokes onResult(INVALID).
- * Force same as allow: VALID.
- */
+/** doNotAllow — soft returnEarly; state()/getSkipped already force VALID path. */
 private object WigeboxDoNotAllowFingerprint : Fingerprint(
-    definingClass = "Lcom/droiddecor/widgets/license/LicenseGate\$check\$1\$1;",
+    definingClass = "Lcom/droiddecor/widgets/license/LicenseGate${'$'}check${'$'}1${'$'}1;",
     name = "doNotAllow",
     returnType = "V",
     parameters = listOf(
@@ -102,7 +97,6 @@ private object WigeboxGetOpenPremiumFingerprint : Fingerprint(
     parameters = emptyList(),
 )
 
-/** KwgtLock.locked delegates Monetize; force false anyway. */
 private object WigeboxKwgtLockLockedFingerprint : Fingerprint(
     definingClass = "Lcom/droiddecor/widgets/kwgt/KwgtLock;",
     name = "locked",
@@ -201,35 +195,18 @@ val unlockPremiumPatch = bytecodePatch(
         runCatching { WigeboxPairipStartPaywallActivityFingerprint.method.returnEarly() }
         runCatching { WigeboxPairipProcessResponseFingerprint.method.returnEarly() }
 
-        // License / installer UI
+        // License / installer UI — Kotlin string uses ${'$'} so compiler sees $State in smali
         WigeboxLicenseStateFingerprint.method.addInstructions(
             0,
             """
-                sget-object p1, Lcom/droiddecor/widgets/license/LicenseGate\$State;->VALID:Lcom/droiddecor/widgets/license/LicenseGate\$State;
+                sget-object p1, Lcom/droiddecor/widgets/license/LicenseGate${'$'}State;->VALID:Lcom/droiddecor/widgets/license/LicenseGate${'$'}State;
                 return-object p1
             """,
         )
         WigeboxLicenseIsValidFingerprint.method.returnEarly(true)
         WigeboxLicenseGetSkippedFingerprint.method.returnEarly(true)
-
-        // If PiracyChecker still runs and denies, rewrite doNotAllow like allow
-        runCatching {
-            WigeboxDoNotAllowFingerprint.method.addInstructions(
-                0,
-                """
-                    sget-object v0, Lcom/droiddecor/widgets/license/LicenseGate;->INSTANCE:Lcom/droiddecor/widgets/license/LicenseGate;
-                    iget-object v1, p0, Lcom/droiddecor/widgets/license/LicenseGate\$check\$1\$1;->\$activity:Landroid/app/Activity;
-                    check-cast v1, Landroid/content/Context;
-                    sget-object v2, Lcom/droiddecor/widgets/license/LicenseGate\$State;->VALID:Lcom/droiddecor/widgets/license/LicenseGate\$State;
-                    invoke-static {v0, v1, v2}, Lcom/droiddecor/widgets/license/LicenseGate;->access\$save(Lcom/droiddecor/widgets/license/LicenseGate;Landroid/content/Context;Lcom/droiddecor/widgets/license/LicenseGate\$State;)V
-                    iget-object v0, p0, Lcom/droiddecor/widgets/license/LicenseGate\$check\$1\$1;->\$onResult:Lkotlin/jvm/functions/Function2;
-                    sget-object v1, Lcom/droiddecor/widgets/license/LicenseGate\$State;->VALID:Lcom/droiddecor/widgets/license/LicenseGate\$State;
-                    const-string v2, "ok"
-                    invoke-interface {v0, v1, v2}, Lkotlin/jvm/functions/Function2;->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-                    return-void
-                """,
-            )
-        }
+        // Soft: skip writing INVALID if check still runs
+        runCatching { WigeboxDoNotAllowFingerprint.method.returnEarly() }
 
         // Premium
         WigeboxGetPremiumFingerprint.method.returnEarly(true)
