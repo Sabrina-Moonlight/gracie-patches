@@ -14,9 +14,9 @@ import app.template.patches.shared.signature.spoofSignatureVerificationPatch
 /**
  * Widgets Hub - Capsule (capsule.wigebox.widgets)
  * Confirmed APK: versionName 1.0.3, versionCode 103, minSdk 32.
- * Native Compose + BillingClient. PairIP Application wraps DdApp.
- * Premium = Monetize.getPremium + LicenseGate.isValid + Billing SKU premium_unlock.
- * Fingerprints matched against smali of this build only.
+ * Native Compose + BillingClient. PairIP wraps DdApp.
+ * Blocker screen: AppRoot NotLicensed when LicenseGate.state == INVALID
+ * (PiracyChecker installer + LVL). Premium via Monetize + SKU premium_unlock.
  */
 private val WIGEBOX = Compatibility(
     name = "Widgets Hub - Capsule",
@@ -28,9 +28,47 @@ private val WIGEBOX = Compatibility(
     ),
 )
 
-// --- Premium / license (smali confirmed this build) ---
+// --- License / installer (NotLicensed UI) ---
 
-/** Monetize.getPremium()Z — Compose state gate used by locked() and UI. */
+/** LicenseGate.state(Context) — AppRoot compares to INVALID. Always VALID. */
+private object WigeboxLicenseStateFingerprint : Fingerprint(
+    definingClass = "Lcom/droiddecor/widgets/license/LicenseGate;",
+    name = "state",
+    returnType = "Lcom/droiddecor/widgets/license/LicenseGate\$State;",
+    parameters = listOf("Landroid/content/Context;"),
+)
+
+private object WigeboxLicenseIsValidFingerprint : Fingerprint(
+    definingClass = "Lcom/droiddecor/widgets/license/LicenseGate;",
+    name = "isValid",
+    returnType = "Z",
+    parameters = listOf("Landroid/content/Context;"),
+)
+
+/** When true, check() saves VALID and skips PiracyChecker. */
+private object WigeboxLicenseGetSkippedFingerprint : Fingerprint(
+    definingClass = "Lcom/droiddecor/widgets/license/LicenseGate;",
+    name = "getSkipped",
+    returnType = "Z",
+    parameters = emptyList(),
+)
+
+/**
+ * doNotAllow — PiracyChecker deny path writes INVALID + invokes onResult(INVALID).
+ * Force same as allow: VALID.
+ */
+private object WigeboxDoNotAllowFingerprint : Fingerprint(
+    definingClass = "Lcom/droiddecor/widgets/license/LicenseGate\$check\$1\$1;",
+    name = "doNotAllow",
+    returnType = "V",
+    parameters = listOf(
+        "Lcom/github/javiersantos/piracychecker/enums/PiracyCheckerError;",
+        "Lcom/github/javiersantos/piracychecker/enums/PirateApp;",
+    ),
+)
+
+// --- Premium ---
+
 private object WigeboxGetPremiumFingerprint : Fingerprint(
     definingClass = "Lcom/droiddecor/widgets/data/Monetize;",
     name = "getPremium",
@@ -38,7 +76,6 @@ private object WigeboxGetPremiumFingerprint : Fingerprint(
     parameters = emptyList(),
 )
 
-/** Monetize.locked(String)Z — content lock when !premium. Force unlocked. */
 private object WigeboxLockedFingerprint : Fingerprint(
     definingClass = "Lcom/droiddecor/widgets/data/Monetize;",
     name = "locked",
@@ -46,11 +83,6 @@ private object WigeboxLockedFingerprint : Fingerprint(
     parameters = listOf("Ljava/lang/String;"),
 )
 
-/**
- * Monetize.setPremiumFromPlay(Context, Z, String)V
- * Force owned=true (p2) so prefs play_owned + recompute set premium.
- * Args: p0=this, p1=Context, p2=boolean, p3=orderId. .locals 2.
- */
 private object WigeboxSetPremiumFromPlayFingerprint : Fingerprint(
     definingClass = "Lcom/droiddecor/widgets/data/Monetize;",
     name = "setPremiumFromPlay",
@@ -63,15 +95,6 @@ private object WigeboxSetPremiumFromPlayFingerprint : Fingerprint(
     strings = listOf("play_owned", "play_checked", "play_order"),
 )
 
-/** LicenseGate.isValid(Context)Z — LVL / piracy gate (prefs dd_license state). */
-private object WigeboxLicenseIsValidFingerprint : Fingerprint(
-    definingClass = "Lcom/droiddecor/widgets/license/LicenseGate;",
-    name = "isValid",
-    returnType = "Z",
-    parameters = listOf("Landroid/content/Context;"),
-)
-
-/** Monetize.getOpenPremium()Z — paywall open flag; keep false so UI does not push buy. */
 private object WigeboxGetOpenPremiumFingerprint : Fingerprint(
     definingClass = "Lcom/droiddecor/widgets/data/Monetize;",
     name = "getOpenPremium",
@@ -79,7 +102,15 @@ private object WigeboxGetOpenPremiumFingerprint : Fingerprint(
     parameters = emptyList(),
 )
 
-// --- PairIP (LicenseClient) — soft-fail each; soft-fail each ---
+/** KwgtLock.locked delegates Monetize; force false anyway. */
+private object WigeboxKwgtLockLockedFingerprint : Fingerprint(
+    definingClass = "Lcom/droiddecor/widgets/kwgt/KwgtLock;",
+    name = "locked",
+    returnType = "Z",
+    parameters = listOf("Ljava/lang/String;"),
+)
+
+// --- PairIP soft ---
 
 private object WigeboxPairipCheckLicenseFingerprint : Fingerprint(
     definingClass = "Lcom/pairip/licensecheck/LicenseClient;",
@@ -140,7 +171,7 @@ private object WigeboxPairipProcessResponseFingerprint : Fingerprint(
 @Suppress("unused")
 val unlockPremiumPatch = bytecodePatch(
     name = "Unlock premium",
-    description = "Unlocks premium (Monetize + LicenseGate + Billing ownership path), bypasses PairIP, and keeps the paywall from forcing purchase.",
+    description = "Bypasses Google Play install/license screen, unlocks premium content, and disables PairIP.",
     default = true,
 ) {
     compatibleWith(WIGEBOX)
@@ -152,7 +183,7 @@ val unlockPremiumPatch = bytecodePatch(
     )
 
     execute {
-        // PairIP — all soft-fail (present on this build; do not hard-fail Morphe match)
+        // PairIP
         runCatching { WigeboxPairipCheckLicenseFingerprint.method.returnEarly() }
         runCatching { WigeboxPairipInitializeLicenseCheckFingerprint.method.returnEarly() }
         runCatching { WigeboxPairipScheduleAppShutdownFingerprint.method.returnEarly() }
@@ -170,13 +201,41 @@ val unlockPremiumPatch = bytecodePatch(
         runCatching { WigeboxPairipStartPaywallActivityFingerprint.method.returnEarly() }
         runCatching { WigeboxPairipProcessResponseFingerprint.method.returnEarly() }
 
-        // Premium gates (hard — classes confirmed in this APK)
+        // License / installer UI
+        WigeboxLicenseStateFingerprint.method.addInstructions(
+            0,
+            """
+                sget-object p1, Lcom/droiddecor/widgets/license/LicenseGate\$State;->VALID:Lcom/droiddecor/widgets/license/LicenseGate\$State;
+                return-object p1
+            """,
+        )
+        WigeboxLicenseIsValidFingerprint.method.returnEarly(true)
+        WigeboxLicenseGetSkippedFingerprint.method.returnEarly(true)
+
+        // If PiracyChecker still runs and denies, rewrite doNotAllow like allow
+        runCatching {
+            WigeboxDoNotAllowFingerprint.method.addInstructions(
+                0,
+                """
+                    sget-object v0, Lcom/droiddecor/widgets/license/LicenseGate;->INSTANCE:Lcom/droiddecor/widgets/license/LicenseGate;
+                    iget-object v1, p0, Lcom/droiddecor/widgets/license/LicenseGate\$check\$1\$1;->\$activity:Landroid/app/Activity;
+                    check-cast v1, Landroid/content/Context;
+                    sget-object v2, Lcom/droiddecor/widgets/license/LicenseGate\$State;->VALID:Lcom/droiddecor/widgets/license/LicenseGate\$State;
+                    invoke-static {v0, v1, v2}, Lcom/droiddecor/widgets/license/LicenseGate;->access\$save(Lcom/droiddecor/widgets/license/LicenseGate;Landroid/content/Context;Lcom/droiddecor/widgets/license/LicenseGate\$State;)V
+                    iget-object v0, p0, Lcom/droiddecor/widgets/license/LicenseGate\$check\$1\$1;->\$onResult:Lkotlin/jvm/functions/Function2;
+                    sget-object v1, Lcom/droiddecor/widgets/license/LicenseGate\$State;->VALID:Lcom/droiddecor/widgets/license/LicenseGate\$State;
+                    const-string v2, "ok"
+                    invoke-interface {v0, v1, v2}, Lkotlin/jvm/functions/Function2;->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+                    return-void
+                """,
+            )
+        }
+
+        // Premium
         WigeboxGetPremiumFingerprint.method.returnEarly(true)
         WigeboxLockedFingerprint.method.returnEarly(false)
-        WigeboxLicenseIsValidFingerprint.method.returnEarly(true)
+        runCatching { WigeboxKwgtLockLockedFingerprint.method.returnEarly(false) }
         runCatching { WigeboxGetOpenPremiumFingerprint.method.returnEarly(false) }
-
-        // Billing path: force owned=true (p2) whenever setPremiumFromPlay runs; original body continues
         runCatching {
             WigeboxSetPremiumFromPlayFingerprint.method.addInstructions(
                 0,
