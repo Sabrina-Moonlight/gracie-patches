@@ -11,13 +11,18 @@ import app.morphe.patcher.util.returnEarly
  * Hermit Crab — com.chimbori.hermitcrab
  * versionName 32.1.2, versionCode 320102, minSdk 32.
  *
- * 1) Lyv3.a()Z → true (features entitled).
- * 2) Lxv3.a(String,Activity,Ljs) → no purchase UI.
- * 3) Skip processProductDetails catalog apply (Liq1.g / f) so Play price
- *    strings are not written onto product rows (settings $ buttons).
- * 4) Soft-skip PremiumInfoCard upgrade promo paths.
+ * v6 (reviewed safe):
+ * 1) Lyv3.a()Z → true — features entitled (primary unlock).
+ * 2) Lxv3.a(String,Activity,Ljs) → no purchase launch.
+ * 3) Liq1.g / f processProductDetails → skip so Play prices not applied to rows.
+ * 4) PremiumInfoCard paths → soft skip (promo cards).
  *
- * Local entitlement only. No ads / PairIP.
+ * Does NOT nop Lcm.a: that method is the "not entitled → show Premium Features
+ * list" fallback used from Lite Apps / Print / Backup / etc. With (1) true the
+ * app takes the entitled branch and never needs cm.a for those features.
+ * Nopping cm.a risked silent no-op if any cold path still called it (e.g. d0).
+ *
+ * Local entitlement only. No ads / PairIP in this build.
  */
 
 private val HERMIT_CRAB = Compatibility(
@@ -50,7 +55,6 @@ private object HermitPurchaseManagerLaunchFingerprint : Fingerprint(
     ),
 )
 
-/** Applies Play ProductDetails (incl. price) onto catalog products. */
 private object HermitProcessProductDetailsFingerprint : Fingerprint(
     definingClass = "Liq1;",
     name = "g",
@@ -63,7 +67,6 @@ private object HermitProcessProductDetailsFingerprint : Fingerprint(
     strings = listOf("processProductDetails", "GooglePlayBilling"),
 )
 
-/** Single-product processProductDetails helper that writes price fields. */
 private object HermitProcessProductDetailsSingleFingerprint : Fingerprint(
     definingClass = "Liq1;",
     name = "f",
@@ -98,19 +101,23 @@ private object HermitPremiumInfoCardAltFingerprint : Fingerprint(
 @Suppress("unused")
 val unlockPremiumPatch = bytecodePatch(
     name = "Unlock premium",
-    description = "Unlocks Hermit Crab premium, blocks purchase flow, skips Play price catalog apply so settings do not keep $ buttons, and soft-skips upgrade cards. Local entitlement only.",
+    description = "Unlocks Hermit Crab premium features, blocks purchase flow, and skips Play price catalog apply. Does not touch the Premium Features fallback screen path so Lite Apps and other features keep working. Local entitlement only.",
     default = true,
 ) {
     compatibleWith(HERMIT_CRAB)
 
     execute {
+        // Primary unlock: every product status reports entitled
         HermitPurchaseStatusIsEntitledFingerprint.method.returnEarly(true)
+
+        // Block billing launch UI
         HermitPurchaseManagerLaunchFingerprint.method.returnEarly()
 
-        // Do not apply Play ProductDetails prices onto feature rows
+        // Do not write Play ProductDetails prices onto feature rows
         HermitProcessProductDetailsFingerprint.method.returnEarly()
         runCatching { HermitProcessProductDetailsSingleFingerprint.method.returnEarly() }
 
+        // Soft-skip upgrade promo cards only (string fingerprints may miss)
         runCatching { HermitPremiumInfoCardFingerprint.method.returnEarly(null) }
         runCatching { HermitPremiumInfoCardAltFingerprint.method.returnEarly(null) }
     }
