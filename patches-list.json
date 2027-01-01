@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.53.0",
+  "version": "1.54.0",
   "patches": [
     {
       "name": "Clone app",
@@ -403,7 +403,7 @@
     },
     {
       "name": "Unlock premium",
-      "description": "Unlocks Hermit Crab premium features by forcing the local purchase-status gate. Disables telemetry upload. No ads or PairIP in this build. Local entitlement only.",
+      "description": "Unlocks Hermit Crab premium, blocks purchase flow, skips Play price catalog apply so settings do not keep $ buttons, and soft-skips upgrade cards. Local entitlement only.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -426,6 +426,13 @@
               },
               "isExperimental": false,
               "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
               "description": null
             }
           ]

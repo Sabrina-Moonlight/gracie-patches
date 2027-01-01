@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.53.0** (`main`) · **27 patches** across **24 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.54.0** (`main`) · **27 patches** across **24 apps** · back to [README](README.md)
 
 ---
 
@@ -70,7 +70,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock premium** | Unlocks Hermit Crab premium features by forcing the local purchase-status gate. Disables telemetry upload. No ads or PairIP in this build. Local entitlement only. |
+| **Unlock premium** | Unlocks Hermit Crab premium, blocks purchase flow, skips Play price catalog apply so settings do not keep $ buttons, and soft-skips upgrade cards. Local entitlement only. |
 
 ---
 
