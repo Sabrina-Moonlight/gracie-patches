@@ -1,7 +1,7 @@
 {
-  "created_at": "2027-01-01T19:16:16",
-  "description": "## [1.58.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.57.0...v1.58.0) (2027-01-01)\n\n### ✨ New Features\n\n* update patches from shapely-widgets-v03-privacy-text ([3e2af09](https://github.com/Sabrina-Moonlight/gracie-patches/commit/3e2af09aa2c6f0a866d4a4a556ba885b312b0f9f))",
-  "download_url": "https://github.com/Sabrina-Moonlight/gracie-patches/releases/download/v1.58.0/patches-1.58.0.mpp",
+  "created_at": "2027-01-01T20:45:13",
+  "description": "## [1.59.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.58.0...v1.59.0) (2027-01-01)\n\n### ✨ New Features\n\n* **Shapelywidgets:** shape widgets ([8ce7f7e](https://github.com/Sabrina-Moonlight/gracie-patches/commit/8ce7f7eaffd5cc97f57eb1d324e294858ed5d796))\n* **Wigebox:** widgets hub - capsule ([406a366](https://github.com/Sabrina-Moonlight/gracie-patches/commit/406a366275e15aa62a3a2366abd2b116ee37bbe6))",
+  "download_url": "https://github.com/Sabrina-Moonlight/gracie-patches/releases/download/v1.59.0/patches-1.59.0.mpp",
   "signature_download_url": "",
-  "version": "1.58.0"
+  "version": "1.59.0"
 }
