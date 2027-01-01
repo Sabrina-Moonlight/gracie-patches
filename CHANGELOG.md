@@ -1,3 +1,9 @@
+## [1.58.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.57.0...v1.58.0) (2027-01-01)
+
+### ✨ New Features
+
+* update patches from shapely-widgets-v03-privacy-text ([3e2af09](https://github.com/Sabrina-Moonlight/gracie-patches/commit/3e2af09aa2c6f0a866d4a4a556ba885b312b0f9f))
+
 ## [1.57.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.56.0...v1.57.0) (2027-01-01)
 
 ### ✨ New Features

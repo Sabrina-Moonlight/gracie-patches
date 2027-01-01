@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.57.0",
+  "version": "1.58.0",
   "patches": [
     {
       "name": "Clone app",
@@ -508,7 +508,7 @@
     },
     {
       "name": "Unlock premium",
-      "description": "Unlocks Shape Widgets Pro (shapely_pro), bypasses PairIP, and soft-disables analytics. No banner ads in this build.",
+      "description": "Unlocks Shape Widgets Pro, bypasses PairIP, turns off analytics and crash reports, and labels the privacy card as deactivated by the patch.",
       "default": true,
       "category": null,
       "compatiblePackages": [

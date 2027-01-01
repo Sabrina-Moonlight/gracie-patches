@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.57.0** (`main`) · **28 patches** across **25 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.58.0** (`main`) · **28 patches** across **25 apps** · back to [README](README.md)
 
 ---
 
@@ -208,7 +208,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock premium** | Unlocks Shape Widgets Pro (shapely_pro), bypasses PairIP, and soft-disables analytics. No banner ads in this build. |
+| **Unlock premium** | Unlocks Shape Widgets Pro, bypasses PairIP, turns off analytics and crash reports, and labels the privacy card as deactivated by the patch. |
 
 ---
 
