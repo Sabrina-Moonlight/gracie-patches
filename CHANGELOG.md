@@ -1,3 +1,9 @@
+## [1.57.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.56.0...v1.57.0) (2027-01-01)
+
+### ✨ New Features
+
+* update patches from shapely-widgets-v01-unlock-premium ([49262eb](https://github.com/Sabrina-Moonlight/gracie-patches/commit/49262ebf624d943f0c5657eb50ea19d7ecc01d0f))
+
 ## [1.56.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.55.0...v1.56.0) (2027-01-01)
 
 ### ✨ New Features

@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.56.0** (`main`) · **27 patches** across **24 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.57.0** (`main`) · **28 patches** across **25 apps** · back to [README](README.md)
 
 ---
 
@@ -199,6 +199,16 @@
 | Patch | Details |
 |---|---|
 | **Unlock pro** | Unlocks pro features and stops PairIP from closing the app. |
+
+---
+
+## Shape Widgets (com.shapely.widgets)
+
+**Supported versions:** `1.4.1`
+
+| Patch | Details |
+|---|---|
+| **Unlock premium** | Unlocks Shape Widgets Pro (shapely_pro), bypasses PairIP, and soft-disables analytics. No banner ads in this build. |
 
 ---
 
