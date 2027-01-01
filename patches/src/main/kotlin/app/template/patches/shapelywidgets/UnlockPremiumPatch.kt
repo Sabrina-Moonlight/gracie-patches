@@ -2,8 +2,10 @@ package app.template.patches.shapelywidgets
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
+import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.returnEarly
@@ -11,14 +13,17 @@ import app.template.patches.shared.cert.extractApkCertificatePatch
 import app.template.patches.shared.firebase.spoofFirebaseCertHashPatch
 import app.template.patches.shared.installer.spoofInstallSourcePatch
 import app.template.patches.shared.signature.spoofSignatureVerificationPatch
-import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 /**
  * Shape Widgets — com.shapely.widgets
  * APK: versionName 1.4.1, versionCode 21, minSdk 32.
  * Native Compose + BillingClient. ProState = Lsb/b0 (isPro = field a).
  * SKU: shapely_pro. PairIP Application + LicenseClient.
- * No display ads (AD_ID only).
+ * v03: privacy card text starts with "(desactivated by the patch)".
  */
 private val SHAPELY_WIDGETS = Compatibility(
     name = "Shape Widgets",
@@ -30,12 +35,6 @@ private val SHAPELY_WIDGETS = Compatibility(
     ),
 )
 
-// --- ProState (Lsb/b0): isPro is constructor p1 / field a ---
-
-/**
- * ProState constructor — force isPro=true on every new instance
- * so cold start and updates stay unlocked.
- */
 private object ShapelyProStateCtorFingerprint : Fingerprint(
     definingClass = "Lsb/b0;",
     name = "<init>",
@@ -52,10 +51,6 @@ private object ShapelyProStateCtorFingerprint : Fingerprint(
     ),
 )
 
-/**
- * ProState.copy (static a) — mask bit 0x1 keeps isPro from original;
- * force true at entry so copy cannot clear pro.
- */
 private object ShapelyProStateCopyFingerprint : Fingerprint(
     definingClass = "Lsb/b0;",
     name = "a",
@@ -73,8 +68,6 @@ private object ShapelyProStateCopyFingerprint : Fingerprint(
     ),
     isStatic = true,
 )
-
-// --- PairIP ---
 
 private object ShapelyPairipCheckLicenseFingerprint : Fingerprint(
     definingClass = "Lcom/pairip/licensecheck/LicenseClient;",
@@ -134,8 +127,6 @@ private object ShapelyPairipInitializeLicenseCheckFingerprint : Fingerprint(
     parameters = emptyList(),
 )
 
-// --- Analytics soft ---
-
 private object ShapelyAppMeasurementLogEventFingerprint : Fingerprint(
     definingClass = "Lcom/google/android/gms/measurement/AppMeasurement;",
     name = "logEventInternal",
@@ -147,10 +138,68 @@ private object ShapelyAppMeasurementLogEventFingerprint : Fingerprint(
     ),
 )
 
+private object ShapelyCrashlyticsCollectionEnabledFingerprint : Fingerprint(
+    definingClass = "Lla/u;",
+    name = "a",
+    returnType = "Z",
+    parameters = emptyList(),
+)
+
+private object ShapelySetDataCollectionEnabledFingerprint : Fingerprint(
+    definingClass = "Lcom/google/android/gms/measurement/internal/AppMeasurementDynamiteService;",
+    name = "setDataCollectionEnabled",
+    returnType = "V",
+    parameters = listOf("Z"),
+)
+
+/** Settings privacy row — holds both Always-on strings (Lrc/d;->g). */
+private object ShapelyPrivacyCardStringsFingerprint : Fingerprint(
+    returnType = "Ljava/lang/Object;",
+    parameters = listOf("Ljava/lang/Object;", "Ljava/lang/Object;", "Ljava/lang/Object;"),
+    strings = listOf(
+        "Anonymous usage stats and crash reports",
+        "Always on, to find and fix problems. Never includes what your widgets show: your notes, photos, places, events or contacts.",
+    ),
+)
+
+private fun escapeSmali(value: String): String =
+    value
+        .replace("\\", "\\\\")
+        .replace("\"", "\\\"")
+        .replace("\n", "\\n")
+        .replace("\r", "\\n")
+        .replace("\t", "\\t")
+
+private fun constString(reg: Int, value: String): String {
+    val body = "\"${escapeSmali(value)}\""
+    return if (reg <= 0xff) "const-string v$reg, $body" else "const-string/jumbo v$reg, $body"
+}
+
+private fun BytecodePatchContext.rewritePrivacyCardText() {
+    val titleOld = "Anonymous usage stats and crash reports"
+    val bodyOld =
+        "Always on, to find and fix problems. Never includes what your widgets show: your notes, photos, places, events or contacts."
+    val titleNew = "(desactivated by the patch) Anonymous usage stats and crash reports"
+    val bodyNew =
+        "(desactivated by the patch) Always on, to find and fix problems. Never includes what your widgets show: your notes, photos, places, events or contacts."
+
+    val method = ShapelyPrivacyCardStringsFingerprint.method
+    method.implementation!!.instructions.forEachIndexed { index, insn ->
+        if (insn.opcode != Opcode.CONST_STRING && insn.opcode != Opcode.CONST_STRING_JUMBO) return@forEachIndexed
+        if (insn !is ReferenceInstruction || insn !is OneRegisterInstruction) return@forEachIndexed
+        val current = (insn.reference as? StringReference)?.string ?: return@forEachIndexed
+        val reg = insn.registerA
+        when (current) {
+            titleOld -> method.replaceInstruction(index, constString(reg, titleNew))
+            bodyOld -> method.replaceInstruction(index, constString(reg, bodyNew))
+        }
+    }
+}
+
 @Suppress("unused")
 val unlockPremiumPatch = bytecodePatch(
     name = "Unlock premium",
-    description = "Unlocks Shape Widgets Pro (shapely_pro), bypasses PairIP, and soft-disables analytics. No banner ads in this build.",
+    description = "Unlocks Shape Widgets Pro, bypasses PairIP, turns off analytics and crash reports, and labels the privacy card as deactivated by the patch.",
     default = true,
 ) {
     compatibleWith(SHAPELY_WIDGETS)
@@ -163,7 +212,7 @@ val unlockPremiumPatch = bytecodePatch(
     )
 
     execute {
-        // PairIP — keep app open (same pattern as Glassify)
+        // PairIP
         runCatching { ShapelyPairipCheckLicenseFingerprint.method.returnEarly() }
         runCatching { ShapelyPairipInitializeLicenseCheckFingerprint.method.returnEarly() }
         runCatching { ShapelyPairipScheduleAppShutdownFingerprint.method.returnEarly() }
@@ -181,15 +230,13 @@ val unlockPremiumPatch = bytecodePatch(
             )
         }
 
-        // ProState constructor: p1 = isPro → force true before field store
+        // ProState isPro = true
         ShapelyProStateCtorFingerprint.method.addInstructions(
             0,
             """
                 const/4 p1, 0x1
             """,
         )
-
-        // ProState.copy: p1 = isPro argument → force true so updates stay pro
         ShapelyProStateCopyFingerprint.method.addInstructions(
             0,
             """
@@ -197,7 +244,19 @@ val unlockPremiumPatch = bytecodePatch(
             """,
         )
 
-        // Analytics
+        // Analytics + crash reports off
         runCatching { ShapelyAppMeasurementLogEventFingerprint.method.returnEarly() }
+        runCatching { ShapelyCrashlyticsCollectionEnabledFingerprint.method.returnEarly(false) }
+        runCatching {
+            ShapelySetDataCollectionEnabledFingerprint.method.addInstructions(
+                0,
+                """
+                    const/4 p1, 0x0
+                """,
+            )
+        }
+
+        // Privacy card text prefix
+        runCatching { rewritePrivacyCardText() }
     }
 }
