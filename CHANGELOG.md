@@ -1,3 +1,9 @@
+## [1.56.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.55.0...v1.56.0) (2027-01-01)
+
+### ✨ New Features
+
+* update patches from HermitCrab-v1-unlock-premium ([8a72ba1](https://github.com/Sabrina-Moonlight/gracie-patches/commit/8a72ba1002b21da13aefc8edb5501d57fbf92211))
+
 ## [1.55.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.54.0...v1.55.0) (2027-01-01)
 
 ### ✨ New Features

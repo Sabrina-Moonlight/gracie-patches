@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.55.0** (`main`) · **27 patches** across **24 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.56.0** (`main`) · **27 patches** across **24 apps** · back to [README](README.md)
 
 ---
 
@@ -70,7 +70,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock premium** | Unlocks Hermit Crab premium features, blocks purchase flow, and skips Play price catalog apply. Does not touch the Premium Features fallback screen path so Lite Apps and other features keep working. Local entitlement only. |
+| **Unlock premium** | Unlocks Hermit Crab premium features by forcing the local purchase-status gate only. Does not alter billing, settings navigation, or UI. |
 
 ---
 
