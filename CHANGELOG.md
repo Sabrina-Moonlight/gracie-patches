@@ -1,3 +1,9 @@
+## [1.61.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.60.0...v1.61.0) (2027-01-01)
+
+### ✨ New Features
+
+* **Widgeet:** widgeet ([b3fe6b4](https://github.com/Sabrina-Moonlight/gracie-patches/commit/b3fe6b47d1b22c12ccb4eb7c08432f3f0f3b238c))
+
 ## [1.60.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.59.0...v1.60.0) (2027-01-01)
 
 ### ✨ New Features

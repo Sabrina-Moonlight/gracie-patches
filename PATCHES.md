@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.60.0** (`main`) · **29 patches** across **26 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.61.0** (`main`) · **30 patches** across **27 apps** · back to [README](README.md)
 
 ---
 
@@ -219,6 +219,16 @@
 | Patch | Details |
 |---|---|
 | **Unlock premium** | Unlocks icons, widgets and wallpapers. Hides ads. Stops PairIP close on open. |
+
+---
+
+## Widgeet (art.widgeet.android)
+
+**Supported versions:** `1.1.4.3`
+
+| Patch | Details |
+|---|---|
+| **Unlock premium and remove ads** | Unlocks premium (RevenueCat unlock_all / MyEntitlementInfo isActive, widget VIP flags) and disables AdMob init and analytics startup. |
 
 ---
 
