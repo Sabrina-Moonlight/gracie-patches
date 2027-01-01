@@ -1,3 +1,10 @@
+## [1.59.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.58.0...v1.59.0) (2027-01-01)
+
+### ✨ New Features
+
+* **Shapelywidgets:** shape widgets ([8ce7f7e](https://github.com/Sabrina-Moonlight/gracie-patches/commit/8ce7f7eaffd5cc97f57eb1d324e294858ed5d796))
+* **Wigebox:** widgets hub - capsule ([406a366](https://github.com/Sabrina-Moonlight/gracie-patches/commit/406a366275e15aa62a3a2366abd2b116ee37bbe6))
+
 ## [1.58.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.57.0...v1.58.0) (2027-01-01)
 
 ### ✨ New Features

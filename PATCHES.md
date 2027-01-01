@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.58.0** (`main`) · **28 patches** across **25 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.59.0** (`main`) · **29 patches** across **26 apps** · back to [README](README.md)
 
 ---
 
@@ -208,7 +208,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock premium** | Unlocks Shape Widgets Pro, bypasses PairIP, turns off analytics and crash reports, and labels the privacy card as deactivated by the patch. |
+| **Unlock premium** | Unlocks Shape Widgets Pro, bypasses PairIP, turns off analytics and crash reports, and sets the privacy card body to (disabled by the patch). |
 
 ---
 
@@ -239,6 +239,16 @@
 | Patch | Details |
 |---|---|
 | **Unlock premium and remove ads** | Unlocks WidgetPro premium (orbit_pro / lifetime), disables PairIP license checks, and stops ad gates. |
+
+---
+
+## Widgets Hub - Capsule (capsule.wigebox.widgets)
+
+**Supported versions:** `1.0.3`
+
+| Patch | Details |
+|---|---|
+| **Unlock premium** | Unlocks premium (Monetize + LicenseGate + Billing ownership path), bypasses PairIP, and keeps the paywall from forcing purchase. |
 
 ---
 
