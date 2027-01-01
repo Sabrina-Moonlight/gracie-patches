@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.52.1",
+  "version": "1.53.0",
   "patches": [
     {
       "name": "Clone app",
@@ -391,6 +391,38 @@
                 "ARMEABI_V7A": 10027,
                 "X86_64": 10027,
                 "X86": 10027
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Unlock premium",
+      "description": "Unlocks Hermit Crab premium features by forcing the local purchase-status gate. Disables telemetry upload. No ads or PairIP in this build. Local entitlement only.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.chimbori.hermitcrab",
+          "name": "Hermit Crab",
+          "description": null,
+          "apkFileType": "APKS_REQUIRED",
+          "appIconColor": "#4CAF50",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "32.1.2",
+              "versionCodes": {
+                "ARM64_V8A": 320102,
+                "ARMEABI_V7A": 320102,
+                "X86_64": 320102,
+                "X86": 320102
               },
               "isExperimental": false,
               "minSdk": 32,

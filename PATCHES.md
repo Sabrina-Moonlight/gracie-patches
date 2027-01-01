@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.52.1** (`main`) · **26 patches** across **23 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.53.0** (`main`) · **27 patches** across **24 apps** · back to [README](README.md)
 
 ---
 
@@ -61,6 +61,16 @@
 | Patch | Details |
 |---|---|
 | **Unlock premium** | Unlocks Lifetime Pro, shows the Pro plan in the UI, and turns off analytics and crash reporting. |
+
+---
+
+## Hermit Crab (com.chimbori.hermitcrab)
+
+**Supported versions:** `32.1.2`
+
+| Patch | Details |
+|---|---|
+| **Unlock premium** | Unlocks Hermit Crab premium features by forcing the local purchase-status gate. Disables telemetry upload. No ads or PairIP in this build. Local entitlement only. |
 
 ---
 
