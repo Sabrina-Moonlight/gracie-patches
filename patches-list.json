@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.54.0",
+  "version": "1.55.0",
   "patches": [
     {
       "name": "Clone app",
@@ -403,7 +403,7 @@
     },
     {
       "name": "Unlock premium",
-      "description": "Unlocks Hermit Crab premium, blocks purchase flow, skips Play price catalog apply so settings do not keep $ buttons, and soft-skips upgrade cards. Local entitlement only.",
+      "description": "Unlocks Hermit Crab premium features, blocks purchase flow, and skips Play price catalog apply. Does not touch the Premium Features fallback screen path so Lite Apps and other features keep working. Local entitlement only.",
       "default": true,
       "category": null,
       "compatiblePackages": [
