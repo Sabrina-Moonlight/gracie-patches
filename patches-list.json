@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.66.0-dev.8",
+  "version": "1.66.0-dev.9",
   "patches": [
     {
       "name": "Clone app",
@@ -276,6 +276,45 @@
       "default": false,
       "category": null,
       "compatiblePackages": null,
+      "options": []
+    },
+    {
+      "name": "Unlock VIP and remove ads",
+      "description": "Forces local VIP entitlement (GP prefs path) so premium widgets unlock and the ad stack treats the user as VIP (no load/show). Does not simulate Play purchases; server restore may still validate.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.photowidgets.magicwidgets",
+          "name": "Magic Widgets",
+          "description": null,
+          "apkFileType": "APKS_REQUIRED",
+          "appIconColor": "#7C4DFF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.2.7.1",
+              "versionCodes": {
+                "ARM64_V8A": 100272,
+                "ARMEABI_V7A": 100272,
+                "X86_64": 100272,
+                "X86": 100272
+              },
+              "isExperimental": false,
+              "minSdk": 21,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
       "options": []
     },
     {

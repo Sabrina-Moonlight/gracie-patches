@@ -1,3 +1,9 @@
+## [1.66.0-dev.9](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.66.0-dev.8...v1.66.0-dev.9) (2027-01-02)
+
+### ✨ New Features
+
+* **Magicwidgets:** magic widgets ([dd65a55](https://github.com/Sabrina-Moonlight/gracie-patches/commit/dd65a55e5ba3e2779aec4c84ff8b0423d78eb627))
+
 ## [1.66.0-dev.8](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.66.0-dev.7...v1.66.0-dev.8) (2027-01-02)
 
 ### ✨ New Features

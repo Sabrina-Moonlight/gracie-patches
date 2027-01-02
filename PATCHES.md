@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.66.0-dev.8** (`dev`) · **35 patches** across **32 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.66.0-dev.9** (`dev`) · **36 patches** across **33 apps** · back to [README](README.md)
 
 ---
 
@@ -111,6 +111,16 @@
 | Patch | Details |
 |---|---|
 | **Unlock premium** | Unlocks all levels, hides lock icons, and skips ad and premium prompts. |
+
+---
+
+## Magic Widgets (com.photowidgets.magicwidgets)
+
+**Supported versions:** `1.2.7.1`
+
+| Patch | Details |
+|---|---|
+| **Unlock VIP and remove ads** | Forces local VIP entitlement (GP prefs path) so premium widgets unlock and the ad stack treats the user as VIP (no load/show). Does not simulate Play purchases; server restore may still validate. |
 
 ---
 
