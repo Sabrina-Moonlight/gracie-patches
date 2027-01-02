@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.66.0-dev.1** (`dev`) · **32 patches** across **29 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.66.0-dev.2** (`dev`) · **32 patches** across **29 apps** · back to [README](README.md)
 
 ---
 
@@ -30,7 +30,7 @@
 
 | Patch | Details |
 |---|---|
-| **Hide ads and unlock ads-free** | Blocks IronSource, SuperAwesome and Kidoz ads; blanks MoreApps and shop button art; renames crossselling and ads module paths in resource.car so promo UI is not created. |
+| **Hide ads and unlock ads-free** | Blocks IronSource, SuperAwesome and Kidoz ads; blanks MoreApps and shop button art; renames crossselling, crosspromotion and adsmanager paths in resource.car so internal ADVERTISING / promo UI is not created. |
 
 ---
 

@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.66.0-dev.1",
+  "version": "1.66.0-dev.2",
   "patches": [
     {
       "name": "Clone app",
@@ -159,7 +159,7 @@
     },
     {
       "name": "Hide ads and unlock ads-free",
-      "description": "Blocks IronSource, SuperAwesome and Kidoz ads; blanks MoreApps and shop button art; renames crossselling and ads module paths in resource.car so promo UI is not created.",
+      "description": "Blocks IronSource, SuperAwesome and Kidoz ads; blanks MoreApps and shop button art; renames crossselling, crosspromotion and adsmanager paths in resource.car so internal ADVERTISING / promo UI is not created.",
       "default": true,
       "category": null,
       "compatiblePackages": [
