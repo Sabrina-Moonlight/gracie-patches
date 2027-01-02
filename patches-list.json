@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.66.0-dev.3",
+  "version": "1.66.0-dev.4",
   "patches": [
     {
       "name": "Clone app",
@@ -276,6 +276,33 @@
       "default": false,
       "category": null,
       "compatiblePackages": null,
+      "options": []
+    },
+    {
+      "name": "Unlock VIP and remove ads",
+      "description": "Unlocks ThemePack VIP (br/f gate + lifetime entitlement path), bypasses PairIP license/signature checks, blocks Olaex rewarded and MobileAds init. Local entitlement only; Play license server not fully replaced.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.iconchanger.widget.theme.shortcut",
+          "name": "ThemePack Icon Changer",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#7C4DFF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.0.0.4458",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
       "options": []
     },
     {
@@ -830,6 +857,38 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Unlock premium and remove PairIP",
+      "description": "Unlocks premium (lifetime entitlement via client gates), disables PairIP license checks and delayed shutdown. No ad SDKs in this build.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.yooashu.widgethub",
+          "name": "WidgetHub",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#4CAF50",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.5",
+              "versionCodes": {
+                "ARM64_V8A": 14,
+                "ARMEABI_V7A": 14,
+                "X86_64": 14,
+                "X86": 14
+              },
+              "isExperimental": false,
+              "minSdk": 24,
               "description": null
             }
           ]

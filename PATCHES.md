@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.66.0-dev.3** (`dev`) · **33 patches** across **30 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.66.0-dev.4** (`dev`) · **35 patches** across **32 apps** · back to [README](README.md)
 
 ---
 
@@ -232,6 +232,16 @@
 
 ---
 
+## ThemePack Icon Changer (com.iconchanger.widget.theme.shortcut)
+
+**Supported versions:** `1.0.0.4458`
+
+| Patch | Details |
+|---|---|
+| **Unlock VIP and remove ads** | Unlocks ThemePack VIP (br/f gate + lifetime entitlement path), bypasses PairIP license/signature checks, blocks Olaex rewarded and MobileAds init. Local entitlement only; Play license server not fully replaced. |
+
+---
+
 ## Themezy (ai.starvia.theme.widget.icon.customize)
 
 **Supported versions:** `1.0.0`
@@ -249,6 +259,16 @@
 | Patch | Details |
 |---|---|
 | **Unlock premium and remove ads** | Unlocks Widgeet premium by granting the RevenueCat unlock_all entitlement on every CustomerInfo response. Does not stub AdMob init. |
+
+---
+
+## WidgetHub (com.yooashu.widgethub)
+
+**Supported versions:** `1.5`
+
+| Patch | Details |
+|---|---|
+| **Unlock premium and remove PairIP** | Unlocks premium (lifetime entitlement via client gates), disables PairIP license checks and delayed shutdown. No ad SDKs in this build. |
 
 ---
 
