@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.61.0** (`main`) · **30 patches** across **27 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.62.0** (`main`) · **30 patches** across **27 apps** · back to [README](README.md)
 
 ---
 
@@ -228,7 +228,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock premium and remove ads** | Unlocks premium (RevenueCat unlock_all / MyEntitlementInfo isActive, widget VIP flags) and disables AdMob init and analytics startup. |
+| **Unlock premium and remove ads** | Unlocks Widgeet premium by granting the RevenueCat unlock_all entitlement on every CustomerInfo response. Does not stub AdMob init. |
 
 ---
 

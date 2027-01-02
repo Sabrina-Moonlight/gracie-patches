@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.61.0",
+  "version": "1.62.0",
   "patches": [
     {
       "name": "Clone app",
@@ -820,7 +820,7 @@
     },
     {
       "name": "Unlock premium and remove ads",
-      "description": "Unlocks premium (RevenueCat unlock_all / MyEntitlementInfo isActive, widget VIP flags) and disables AdMob init and analytics startup.",
+      "description": "Unlocks Widgeet premium by granting the RevenueCat unlock_all entitlement on every CustomerInfo response. Does not stub AdMob init.",
       "default": true,
       "category": null,
       "compatiblePackages": [
