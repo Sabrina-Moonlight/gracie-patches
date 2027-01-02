@@ -11,10 +11,9 @@ import app.morphe.patcher.util.returnEarly
 /**
  * Play and Learn with Kitty 13.4 (vc 134) — com.taptaptales.playandlearnwithkitty
  *
- * Corona SDK. Ads: IronSource + SuperAwesome + Kidoz Lua plugins (AdMob/Unity mediated).
- * Product adsfree / buyall in catalog.xml gates in-app no-ads state (Lua in resource.car).
- *
- * Patch: no-op show/load on all ad plugins; isLoaded always pushes false; mute Firebase logEvent.
+ * Corona SDK. Ads: IronSource + SuperAwesome + Kidoz Lua plugins.
+ * v3: custom= anchors for inner classes (device miss on v1/v2 string-only match).
+ * isLoaded pushes false on Lua stack (required); show/load returnEarly(0).
  */
 
 private val PLAY_AND_LEARN_WITH_KITTY = Compatibility(
@@ -29,82 +28,92 @@ private val PLAY_AND_LEARN_WITH_KITTY = Compatibility(
 )
 
 private object IronSourceShowFingerprint : Fingerprint(
-    definingClass = "Lplugin/ironSource/LuaLoader\$show;",
-    name = "invoke",
     returnType = "I",
     parameters = listOf("Lcom/naef/jnlua/LuaState;"),
-    strings = listOf("banner"),
+    strings = listOf("rewardedVideo", "offerwall", "position"),
+    custom = { method, classDef ->
+        classDef.type == "Lplugin/ironSource/LuaLoader\$show;" && method.name == "invoke"
+    },
 )
 
 private object IronSourceLoadFingerprint : Fingerprint(
-    definingClass = "Lplugin/ironSource/LuaLoader\$load;",
-    name = "invoke",
     returnType = "I",
     parameters = listOf("Lcom/naef/jnlua/LuaState;"),
+    strings = listOf("tablet", "placement"),
+    custom = { method, classDef ->
+        classDef.type == "Lplugin/ironSource/LuaLoader\$load;" && method.name == "invoke"
+    },
 )
 
 private object IronSourceIsLoadedFingerprint : Fingerprint(
-    definingClass = "Lplugin/ironSource/LuaLoader\$isLoaded;",
-    name = "invoke",
     returnType = "I",
     parameters = listOf("Lcom/naef/jnlua/LuaState;"),
-    strings = listOf("banner", "isLoaded"),
+    strings = listOf("rewardedVideo", "offerwall", "interstitial"),
+    custom = { method, classDef ->
+        classDef.type == "Lplugin/ironSource/LuaLoader\$isLoaded;" && method.name == "invoke"
+    },
 )
 
 private object SuperAwesomeShowFingerprint : Fingerprint(
-    definingClass = "Lplugin/superawesome/LuaLoader\$Show;",
-    name = "invoke",
     returnType = "I",
     parameters = listOf("Lcom/naef/jnlua/LuaState;"),
+    custom = { method, classDef ->
+        classDef.type == "Lplugin/superawesome/LuaLoader\$Show;" && method.name == "invoke"
+    },
 )
 
 private object SuperAwesomeLoadFingerprint : Fingerprint(
-    definingClass = "Lplugin/superawesome/LuaLoader\$Load;",
-    name = "invoke",
     returnType = "I",
     parameters = listOf("Lcom/naef/jnlua/LuaState;"),
+    custom = { method, classDef ->
+        classDef.type == "Lplugin/superawesome/LuaLoader\$Load;" && method.name == "invoke"
+    },
 )
 
 private object SuperAwesomeIsLoadedFingerprint : Fingerprint(
-    definingClass = "Lplugin/superawesome/LuaLoader\$IsLoaded;",
-    name = "invoke",
     returnType = "I",
     parameters = listOf("Lcom/naef/jnlua/LuaState;"),
-    strings = listOf("isLoaded"),
+    custom = { method, classDef ->
+        classDef.type == "Lplugin/superawesome/LuaLoader\$IsLoaded;" && method.name == "invoke"
+    },
 )
 
 private object KidozShowFingerprint : Fingerprint(
-    definingClass = "Lplugin/kidoz/LuaLoader\$Show;",
-    name = "invoke",
     returnType = "I",
     parameters = listOf("Lcom/naef/jnlua/LuaState;"),
+    custom = { method, classDef ->
+        classDef.type == "Lplugin/kidoz/LuaLoader\$Show;" && method.name == "invoke"
+    },
 )
 
 private object KidozLoadFingerprint : Fingerprint(
-    definingClass = "Lplugin/kidoz/LuaLoader\$Load;",
-    name = "invoke",
     returnType = "I",
     parameters = listOf("Lcom/naef/jnlua/LuaState;"),
+    custom = { method, classDef ->
+        classDef.type == "Lplugin/kidoz/LuaLoader\$Load;" && method.name == "invoke"
+    },
 )
 
 private object KidozIsLoadedFingerprint : Fingerprint(
-    definingClass = "Lplugin/kidoz/LuaLoader\$IsLoaded;",
-    name = "invoke",
     returnType = "I",
     parameters = listOf("Lcom/naef/jnlua/LuaState;"),
+    custom = { method, classDef ->
+        classDef.type == "Lplugin/kidoz/LuaLoader\$IsLoaded;" && method.name == "invoke"
+    },
 )
 
 private object FirebaseLogEventFingerprint : Fingerprint(
-    definingClass = "Lplugin/firebaseAnalytics/LuaLoader\$logEvent;",
-    name = "invoke",
     returnType = "I",
     parameters = listOf("Lcom/naef/jnlua/LuaState;"),
+    custom = { method, classDef ->
+        classDef.type == "Lplugin/firebaseAnalytics/LuaLoader\$logEvent;" && method.name == "invoke"
+    },
 )
 
 @Suppress("unused")
 val hideAdsUnlockAdsFreePatch = bytecodePatch(
     name = "Hide ads and unlock ads-free",
-    description = "Blocks IronSource, SuperAwesome and Kidoz show/load, forces isLoaded false, mutes Firebase ad events. External and mediated ads stop on this build.",
+    description = "Blocks IronSource, SuperAwesome and Kidoz show/load, forces isLoaded false on the Lua stack, mutes Firebase ad events. Corona external and mediated ads stop on this build.",
     default = true,
 ) {
     compatibleWith(PLAY_AND_LEARN_WITH_KITTY)
