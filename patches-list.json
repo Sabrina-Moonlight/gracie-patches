@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.66.0-dev.9",
+  "version": "1.66.0-dev.10",
   "patches": [
     {
       "name": "Clone app",
@@ -280,7 +280,7 @@
     },
     {
       "name": "Unlock VIP and remove ads",
-      "description": "Forces local VIP entitlement (GP prefs path) so premium widgets unlock and the ad stack treats the user as VIP (no load/show). Does not simulate Play purchases; server restore may still validate.",
+      "description": "Forces local VIP entitlement (GP prefs path) so premium widgets unlock and the ad stack treats the user as VIP (no load/show). Hides the Claim coins floating entry. Does not simulate Play purchases; server restore may still validate.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -307,33 +307,6 @@
             },
             {
               "version": null,
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Unlock VIP and remove ads",
-      "description": "ThemePack: blocks PairIP at ShortCutApplication clinit (no StartupLauncher/VMRunner/loadLibrary), deletes libpairipcore.so, removes FirebaseInitProvider, forces google_app_id, unlocks VIP, removes ads. Local entitlement only.",
-      "default": true,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "com.iconchanger.widget.theme.shortcut",
-          "name": "ThemePack Icon Changer",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#7C4DFF",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.0.0.4458",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,

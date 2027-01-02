@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.66.0-dev.9** (`dev`) · **36 patches** across **33 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.66.0-dev.10** (`dev`) · **35 patches** across **32 apps** · back to [README](README.md)
 
 ---
 
@@ -120,7 +120,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock VIP and remove ads** | Forces local VIP entitlement (GP prefs path) so premium widgets unlock and the ad stack treats the user as VIP (no load/show). Does not simulate Play purchases; server restore may still validate. |
+| **Unlock VIP and remove ads** | Forces local VIP entitlement (GP prefs path) so premium widgets unlock and the ad stack treats the user as VIP (no load/show). Hides the Claim coins floating entry. Does not simulate Play purchases; server restore may still validate. |
 
 ---
 
@@ -239,16 +239,6 @@
 | Patch | Details |
 |---|---|
 | **Unlock premium** | Unlocks Shape Widgets Pro, bypasses PairIP, turns off analytics and crash reports, and sets the privacy card body to (disabled by the patch). |
-
----
-
-## ThemePack Icon Changer (com.iconchanger.widget.theme.shortcut)
-
-**Supported versions:** `1.0.0.4458`
-
-| Patch | Details |
-|---|---|
-| **Unlock VIP and remove ads** | ThemePack: blocks PairIP at ShortCutApplication clinit (no StartupLauncher/VMRunner/loadLibrary), deletes libpairipcore.so, removes FirebaseInitProvider, forces google_app_id, unlocks VIP, removes ads. Local entitlement only. |
 
 ---
 
