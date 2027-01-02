@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.63.0** (`main`) · **31 patches** across **28 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.64.0** (`main`) · **31 patches** across **28 apps** · back to [README](README.md)
 
 ---
 
@@ -160,7 +160,7 @@
 
 | Patch | Details |
 |---|---|
-| **Hide ads and unlock ads-free** | Blocks IronSource, SuperAwesome and Kidoz show/load, forces isLoaded false, mutes Firebase ad events. External and mediated ads stop on this build. |
+| **Hide ads and unlock ads-free** | Blocks IronSource, SuperAwesome and Kidoz show/load, forces isLoaded false on the Lua stack, mutes Firebase ad events. Corona external and mediated ads stop on this build. |
 
 ---
 

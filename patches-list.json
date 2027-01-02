@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.63.0",
+  "version": "1.64.0",
   "patches": [
     {
       "name": "Clone app",
@@ -159,7 +159,7 @@
     },
     {
       "name": "Hide ads and unlock ads-free",
-      "description": "Blocks IronSource, SuperAwesome and Kidoz show/load, forces isLoaded false, mutes Firebase ad events. External and mediated ads stop on this build.",
+      "description": "Blocks IronSource, SuperAwesome and Kidoz show/load, forces isLoaded false on the Lua stack, mutes Firebase ad events. Corona external and mediated ads stop on this build.",
       "default": true,
       "category": null,
       "compatiblePackages": [
