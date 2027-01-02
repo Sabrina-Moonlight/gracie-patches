@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.62.0",
+  "version": "1.63.0",
   "patches": [
     {
       "name": "Clone app",
@@ -158,8 +158,47 @@
       "options": []
     },
     {
+      "name": "Hide ads and unlock ads-free",
+      "description": "Blocks IronSource, SuperAwesome and Kidoz show/load, forces isLoaded false, mutes Firebase ad events. External and mediated ads stop on this build.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.taptaptales.playandlearnwithkitty",
+          "name": "Play and Learn with Kitty",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#E91E63",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "13.4",
+              "versionCodes": {
+                "ARM64_V8A": 134,
+                "ARMEABI_V7A": 134,
+                "X86_64": 134,
+                "X86": 134
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Hide ads and unlock remove-ads",
-      "description": "Hides ads, unlocks remove-ads, and turns off PairIP license checks.",
+      "description": "Hides interstitial ads, forces remove-ads paid flag, disables PairIP license checks, and spoofs install source and signature.",
       "default": true,
       "category": null,
       "compatiblePackages": [

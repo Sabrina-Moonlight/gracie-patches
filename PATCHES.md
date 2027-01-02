@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.62.0** (`main`) · **30 patches** across **27 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.63.0** (`main`) · **31 patches** across **28 apps** · back to [README](README.md)
 
 ---
 
@@ -154,6 +154,16 @@
 
 ---
 
+## Play and Learn with Kitty (com.taptaptales.playandlearnwithkitty)
+
+**Supported versions:** `13.4`
+
+| Patch | Details |
+|---|---|
+| **Hide ads and unlock ads-free** | Blocks IronSource, SuperAwesome and Kidoz show/load, forces isLoaded false, mutes Firebase ad events. External and mediated ads stop on this build. |
+
+---
+
 ## Puzzle For Children (com.tappyhappy.puzzleforchildren)
 
 | Patch | Details |
@@ -188,7 +198,7 @@
 
 | Patch | Details |
 |---|---|
-| **Hide ads and unlock remove-ads** | Hides ads, unlocks remove-ads, and turns off PairIP license checks. |
+| **Hide ads and unlock remove-ads** | Hides interstitial ads, forces remove-ads paid flag, disables PairIP license checks, and spoofs install source and signature. |
 
 ---
 

@@ -1,3 +1,10 @@
+## [1.63.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.62.0...v1.63.0) (2027-01-02)
+
+### ✨ New Features
+
+* **Ntiles:** quick settings ([eeb1bc3](https://github.com/Sabrina-Moonlight/gracie-patches/commit/eeb1bc3ecd1d0a03107d70a3641ee534c8c1247c))
+* **Playandlearnwithkitty:** play and learn with kitty ([e4f2490](https://github.com/Sabrina-Moonlight/gracie-patches/commit/e4f2490e8fe3422b1c6112539d0be5ac9ae6d7de))
+
 ## [1.62.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.61.0...v1.62.0) (2027-01-02)
 
 ### ✨ New Features
