@@ -7,13 +7,12 @@ import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.rawResourcePatch
 import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.util.returnEarly
 import app.template.patches.shared.cert.extractApkCertificatePatch
 import app.template.patches.shared.installer.spoofInstallSourcePatch
 import app.template.patches.shared.signature.spoofSignatureVerificationPatch
-import com.android.tools.smali.dexlib2.AccessFlags
-import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
@@ -102,6 +101,27 @@ private object ThemepackMobileAdsInit2Fingerprint : Fingerprint(
     ),
 )
 
+/**
+ * Delete libpairipcore.so from every ABI so even a missed loadLibrary path
+ * cannot SIGSEGV inside PairIP native.
+ */
+private val themepackDeletePairipNativePatch = rawResourcePatch(
+    name = "ThemePack delete PairIP native",
+    description = "Removes libpairipcore.so from lib/* so native PairIP cannot run.",
+) {
+    compatibleWith(THEMEPACK)
+    execute {
+        val libRoot = get("lib")
+        if (!libRoot.exists() || !libRoot.isDirectory) return@execute
+        libRoot.listFiles()?.filter { it.isDirectory }?.forEach { abiDir ->
+            val so = abiDir.resolve("libpairipcore.so")
+            if (so.exists()) {
+                so.delete()
+            }
+        }
+    }
+}
+
 /** Manifest: Application → real class, drop LicenseActivity + CHECK_LICENSE. */
 private val themepackPairIpManifestPatch = resourcePatch(
     name = "ThemePack PairIP manifest",
@@ -128,63 +148,109 @@ private val themepackPairIpManifestPatch = resourcePatch(
                     el.parentNode.removeChild(el)
                 }
             }
+
+            // Drop PairIP LicenseContentProvider if present (avoids early native paths)
+            val providers = doc.getElementsByTagName("provider")
+            for (i in providers.length - 1 downTo 0) {
+                val el = providers.item(i) as? org.w3c.dom.Element ?: continue
+                val name = el.getAttribute("android:name")
+                if (name.contains("pairip") || name.contains("LicenseContentProvider")) {
+                    el.parentNode.removeChild(el)
+                }
+            }
         }
     }
 }
 
 private fun BytecodePatchContext.killThemePackPairIp() {
-    // VM + signature + startup
+    // CRITICAL: VMRunner.<clinit> must not System.loadLibrary("pairipcore")
+    // returnEarly alone can leave residual body depending on util; force empty body.
     mutableClassDefByOrNull(VM)?.methods?.firstOrNull { it.name == "<clinit>" }
-        ?.apply { returnEarly() }
+        ?.apply {
+            addInstructions(
+                0,
+                """
+                    return-void
+                """.trimIndent(),
+            )
+        }
     mutableClassDefByOrNull(VM)?.methods?.firstOrNull { it.name == "invoke" }
         ?.apply {
-            addInstructions(0, """
-                const/4 v0, 0x0
-                return-object v0
-            """.trimIndent())
+            addInstructions(
+                0,
+                """
+                    const/4 v0, 0x0
+                    return-object v0
+                """.trimIndent(),
+            )
         }
+    // setContext / executeVM entry points used before invoke
+    mutableClassDefByOrNull(VM)?.methods?.filter {
+        it.name == "setContext" || it.name == "executeVM" || it.name == "tryOpen" ||
+            it.name == "readByteCode" || it.name == "create"
+    }?.forEach { m ->
+        runCatching {
+            when (m.returnType) {
+                "V" -> m.returnEarly()
+                "Z" -> m.addInstructions(0, "const/4 v0, 0x0\nreturn v0")
+                "Ljava/lang/Object;" -> m.addInstructions(0, "const/4 v0, 0x0\nreturn-object v0")
+                else -> m.returnEarly()
+            }
+        }
+    }
+
     mutableClassDefByOrNull(SIG)?.methods?.firstOrNull { it.name == "verifyIntegrity" }
         ?.apply { returnEarly() }
     mutableClassDefByOrNull(SIG)?.methods?.firstOrNull { it.name == "verifySignatureMatches" }
         ?.apply {
-            addInstructions(0, """
-                const/4 v0, 0x1
-                return v0
-            """.trimIndent())
+            addInstructions(
+                0,
+                """
+                    const/4 v0, 0x1
+                    return v0
+                """.trimIndent(),
+            )
         }
     mutableClassDefByOrNull(SL)?.methods?.firstOrNull { it.name == "launch" }
         ?.apply { returnEarly() }
 
-    // Application.attachBaseContext → only real super
+    // PairIP Application.attachBaseContext → only real super (no VM/Signature/License)
     mutableClassDefByOrNull(PAIRIP_APP)?.methods?.firstOrNull { it.name == "attachBaseContext" }
         ?.apply {
-            addInstructions(0, """
-                invoke-super {p0, p1}, $REAL_APP->attachBaseContext(Landroid/content/Context;)V
-                return-void
-            """.trimIndent())
+            addInstructions(
+                0,
+                """
+                    invoke-super {p0, p1}, $REAL_APP->attachBaseContext(Landroid/content/Context;)V
+                    return-void
+                """.trimIndent(),
+            )
         }
 
-    // ContentProvider if present
     mutableClassDefByOrNull(PROVIDER)?.methods?.firstOrNull { it.name == "onCreate" }
         ?.apply {
-            addInstructions(0, """
-                const/4 v0, 0x1
-                return v0
-            """.trimIndent())
+            addInstructions(
+                0,
+                """
+                    const/4 v0, 0x1
+                    return v0
+                """.trimIndent(),
+            )
         }
 
-    // LicenseClient
     mutableClassDefByOrNull(LIC)?.methods?.firstOrNull {
         it.name == "checkLicense" && it.parameterTypes.size == 1
     }?.apply { returnEarly() }
 
     mutableClassDefByOrNull(LIC)?.methods?.firstOrNull { it.name == "initializeLicenseCheck" }
         ?.apply {
-            addInstructions(0, """
-                sget-object v0, $STATE->LOCAL_CHECK_OK:$STATE
-                sput-object v0, $LIC->licenseCheckState:$STATE
-                return-void
-            """.trimIndent())
+            addInstructions(
+                0,
+                """
+                    sget-object v0, $STATE->LOCAL_CHECK_OK:$STATE
+                    sput-object v0, $LIC->licenseCheckState:$STATE
+                    return-void
+                """.trimIndent(),
+            )
         }
 
     listOf(
@@ -206,33 +272,41 @@ private fun BytecodePatchContext.killThemePackPairIp() {
 
     mutableClassDefByOrNull(LIC)?.methods?.firstOrNull { it.name == "performLocalInstallerCheck" }
         ?.apply {
-            addInstructions(0, """
-                const/4 v0, 0x1
-                return v0
-            """.trimIndent())
+            addInstructions(
+                0,
+                """
+                    const/4 v0, 0x1
+                    return v0
+                """.trimIndent(),
+            )
         }
     mutableClassDefByOrNull(LIC)?.methods?.firstOrNull { it.name == "isLocalCheckPassed" }
         ?.apply {
-            addInstructions(0, """
-                const/4 v0, 0x1
-                return v0
-            """.trimIndent())
+            addInstructions(
+                0,
+                """
+                    const/4 v0, 0x1
+                    return v0
+                """.trimIndent(),
+            )
         }
 
-    // LicenseActivity
     mutableClassDefByOrNull("Lcom/pairip/licensecheck/LicenseActivity;")?.methods?.forEach { m ->
         when (m.name) {
             "onStart", "showPaywallAndCloseApp", "showErrorDialog", "onCreate" ->
                 runCatching {
-                    m.addInstructions(0, """
-                        invoke-virtual {p0}, Lcom/pairip/licensecheck/LicenseActivity;->finish()V
-                        return-void
-                    """.trimIndent())
+                    m.addInstructions(
+                        0,
+                        """
+                            invoke-virtual {p0}, Lcom/pairip/licensecheck/LicenseActivity;->finish()V
+                            return-void
+                        """.trimIndent(),
+                    )
                 }
         }
     }
 
-    // VMRunner.invoke call sites outside com.pairip
+    // Neutralize external callers of VMRunner.invoke (non-pairip packages)
     classDefForEach { classDef ->
         if (classDef.type.startsWith("Lcom/pairip/")) return@classDefForEach
         val callers = classDef.methods.filter { method ->
@@ -258,9 +332,9 @@ private fun BytecodePatchContext.killThemePackPairIp() {
 @Suppress("unused")
 val unlockVipRemoveAdsPatch = bytecodePatch(
     name = "Unlock VIP and remove ads",
-    description = "Unlocks ThemePack VIP; full PairIP kill (VM, signature, LicenseClient, " +
-        "Application, manifest LicenseActivity); spoofs Play install source; blocks ads. " +
-        "Local entitlement only.",
+    description = "Unlocks ThemePack VIP; kills PairIP (empty VMRunner clinit, no loadLibrary, " +
+        "delete libpairipcore.so, Application→ShortCutApplication, LicenseClient OK); " +
+        "spoofs Play install; blocks Olaex/MobileAds. Local entitlement only.",
 ) {
     compatibleWith(THEMEPACK)
 
@@ -269,6 +343,7 @@ val unlockVipRemoveAdsPatch = bytecodePatch(
         spoofInstallSourcePatch,
         spoofSignatureVerificationPatch,
         themepackPairIpManifestPatch,
+        themepackDeletePairipNativePatch,
     )
 
     execute {
