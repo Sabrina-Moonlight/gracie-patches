@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.66.0-dev.7",
+  "version": "1.66.0-dev.8",
   "patches": [
     {
       "name": "Clone app",
@@ -280,7 +280,7 @@
     },
     {
       "name": "Unlock VIP and remove ads",
-      "description": "Unlocks ThemePack VIP; kills PairIP (empty VMRunner clinit, no loadLibrary, delete libpairipcore.so, Application→ShortCutApplication, LicenseClient OK); spoofs Play install; blocks Olaex/MobileAds. Local entitlement only.",
+      "description": "ThemePack: blocks PairIP at ShortCutApplication clinit (no StartupLauncher/VMRunner/loadLibrary), deletes libpairipcore.so, removes FirebaseInitProvider, forces google_app_id, unlocks VIP, removes ads. Local entitlement only.",
       "default": true,
       "category": null,
       "compatiblePackages": [

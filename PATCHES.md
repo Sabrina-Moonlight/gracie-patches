@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.66.0-dev.7** (`dev`) · **35 patches** across **32 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.66.0-dev.8** (`dev`) · **35 patches** across **32 apps** · back to [README](README.md)
 
 ---
 
@@ -238,7 +238,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock VIP and remove ads** | Unlocks ThemePack VIP; kills PairIP (empty VMRunner clinit, no loadLibrary, delete libpairipcore.so, Application→ShortCutApplication, LicenseClient OK); spoofs Play install; blocks Olaex/MobileAds. Local entitlement only. |
+| **Unlock VIP and remove ads** | ThemePack: blocks PairIP at ShortCutApplication clinit (no StartupLauncher/VMRunner/loadLibrary), deletes libpairipcore.so, removes FirebaseInitProvider, forces google_app_id, unlocks VIP, removes ads. Local entitlement only. |
 
 ---
 

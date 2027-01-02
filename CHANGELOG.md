@@ -1,3 +1,9 @@
+## [1.66.0-dev.8](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.66.0-dev.7...v1.66.0-dev.8) (2027-01-02)
+
+### ✨ New Features
+
+* **Themepack:** themepack icon changer ([afdf104](https://github.com/Sabrina-Moonlight/gracie-patches/commit/afdf1040a40784b0fca5885e6f913e6ad1ff329c))
+
 ## [1.66.0-dev.7](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.66.0-dev.6...v1.66.0-dev.7) (2027-01-02)
 
 ### ✨ New Features
