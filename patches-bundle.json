@@ -1,7 +1,7 @@
 {
-  "created_at": "2027-01-02T01:46:38",
-  "description": "## [1.65.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.64.0...v1.65.0) (2027-01-02)\n\n### ✨ New Features\n\n* **Playandlearnwithkitty:** play and learn with kitty ([bea8e55](https://github.com/Sabrina-Moonlight/gracie-patches/commit/bea8e55980ce95c85521ef1b2369147dba43aef6))",
-  "download_url": "https://github.com/Sabrina-Moonlight/gracie-patches/releases/download/v1.65.0/patches-1.65.0.mpp",
+  "created_at": "2027-01-02T02:34:09",
+  "description": "## [1.66.0-dev.1](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.65.0...v1.66.0-dev.1) (2027-01-02)\n\n### ✨ New Features\n\n* **Artymousecolors:** arty mouse colors ([bcb3eb1](https://github.com/Sabrina-Moonlight/gracie-patches/commit/bcb3eb1ed5ae8175f599b96c016133e697dd5d6a))",
+  "download_url": "https://github.com/Sabrina-Moonlight/gracie-patches/releases/download/v1.66.0-dev.1/patches-1.66.0-dev.1.mpp",
   "signature_download_url": "",
-  "version": "1.65.0"
+  "version": "1.66.0-dev.1"
 }
