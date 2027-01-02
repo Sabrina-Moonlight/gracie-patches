@@ -1,7 +1,7 @@
 {
-  "created_at": "2027-01-01T23:58:15",
-  "description": "## [1.61.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.60.0...v1.61.0) (2027-01-01)\n\n### ✨ New Features\n\n* **Widgeet:** widgeet ([b3fe6b4](https://github.com/Sabrina-Moonlight/gracie-patches/commit/b3fe6b47d1b22c12ccb4eb7c08432f3f0f3b238c))",
-  "download_url": "https://github.com/Sabrina-Moonlight/gracie-patches/releases/download/v1.61.0/patches-1.61.0.mpp",
+  "created_at": "2027-01-02T00:12:05",
+  "description": "## [1.62.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.61.0...v1.62.0) (2027-01-02)\n\n### ✨ New Features\n\n* **Widgeet:** widgeet ([d72b76e](https://github.com/Sabrina-Moonlight/gracie-patches/commit/d72b76e90f08e362688db760e898742bd863c5a9))",
+  "download_url": "https://github.com/Sabrina-Moonlight/gracie-patches/releases/download/v1.62.0/patches-1.62.0.mpp",
   "signature_download_url": "",
-  "version": "1.61.0"
+  "version": "1.62.0"
 }
