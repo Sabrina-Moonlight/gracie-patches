@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.66.0-dev.4",
+  "version": "1.66.0-dev.5",
   "patches": [
     {
       "name": "Clone app",
@@ -280,7 +280,7 @@
     },
     {
       "name": "Unlock VIP and remove ads",
-      "description": "Unlocks ThemePack VIP (br/f gate + lifetime entitlement path), bypasses PairIP license/signature checks, blocks Olaex rewarded and MobileAds init. Local entitlement only; Play license server not fully replaced.",
+      "description": "Unlocks ThemePack VIP, bypasses PairIP (license, local installer check, signature, LicenseActivity paywall), spoofs Play install source, blocks Olaex/MobileAds. Local entitlement only.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -866,7 +866,7 @@
     },
     {
       "name": "Unlock premium and remove PairIP",
-      "description": "Unlocks premium (lifetime entitlement via client gates), disables PairIP license checks and delayed shutdown. No ad SDKs in this build.",
+      "description": "Forces Lifetime premium state and entitlement gates, disables PairIP license checks and delayed shutdown. PRO widgets unlock; Settings shows Lifetime.",
       "default": true,
       "category": null,
       "compatiblePackages": [

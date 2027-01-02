@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.66.0-dev.4** (`dev`) · **35 patches** across **32 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.66.0-dev.5** (`dev`) · **35 patches** across **32 apps** · back to [README](README.md)
 
 ---
 
@@ -238,7 +238,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock VIP and remove ads** | Unlocks ThemePack VIP (br/f gate + lifetime entitlement path), bypasses PairIP license/signature checks, blocks Olaex rewarded and MobileAds init. Local entitlement only; Play license server not fully replaced. |
+| **Unlock VIP and remove ads** | Unlocks ThemePack VIP, bypasses PairIP (license, local installer check, signature, LicenseActivity paywall), spoofs Play install source, blocks Olaex/MobileAds. Local entitlement only. |
 
 ---
 
@@ -268,7 +268,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock premium and remove PairIP** | Unlocks premium (lifetime entitlement via client gates), disables PairIP license checks and delayed shutdown. No ad SDKs in this build. |
+| **Unlock premium and remove PairIP** | Forces Lifetime premium state and entitlement gates, disables PairIP license checks and delayed shutdown. PRO widgets unlock; Settings shows Lifetime. |
 
 ---
 
