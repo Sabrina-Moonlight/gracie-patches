@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.64.0** (`main`) · **31 patches** across **28 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.65.0** (`main`) · **31 patches** across **28 apps** · back to [README](README.md)
 
 ---
 
@@ -160,7 +160,7 @@
 
 | Patch | Details |
 |---|---|
-| **Hide ads and unlock ads-free** | Blocks IronSource, SuperAwesome and Kidoz show/load, forces isLoaded false on the Lua stack, mutes Firebase ad events. Corona external and mediated ads stop on this build. |
+| **Hide ads and unlock ads-free** | Blocks IronSource, SuperAwesome and Kidoz ads; blanks MoreApps and shop button art; renames crossselling module paths in resource.car so promo UI is not created. |
 
 ---
 

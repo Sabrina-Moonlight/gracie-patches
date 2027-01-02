@@ -1,3 +1,9 @@
+## [1.65.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.64.0...v1.65.0) (2027-01-02)
+
+### ✨ New Features
+
+* **Playandlearnwithkitty:** play and learn with kitty ([bea8e55](https://github.com/Sabrina-Moonlight/gracie-patches/commit/bea8e55980ce95c85521ef1b2369147dba43aef6))
+
 ## [1.64.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.63.0...v1.64.0) (2027-01-02)
 
 ### ✨ New Features
