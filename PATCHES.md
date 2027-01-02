@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.66.0-dev.6** (`dev`) · **35 patches** across **32 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.66.0-dev.7** (`dev`) · **35 patches** across **32 apps** · back to [README](README.md)
 
 ---
 
@@ -238,7 +238,7 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock VIP and remove ads** | Unlocks ThemePack VIP; full PairIP kill (VM, signature, LicenseClient, Application, manifest LicenseActivity); spoofs Play install source; blocks ads. Local entitlement only. |
+| **Unlock VIP and remove ads** | Unlocks ThemePack VIP; kills PairIP (empty VMRunner clinit, no loadLibrary, delete libpairipcore.so, Application→ShortCutApplication, LicenseClient OK); spoofs Play install; blocks Olaex/MobileAds. Local entitlement only. |
 
 ---
 
