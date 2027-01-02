@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.66.0-dev.2** (`dev`) · **32 patches** across **29 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.66.0-dev.3** (`dev`) · **33 patches** across **30 apps** · back to [README](README.md)
 
 ---
 
@@ -249,6 +249,16 @@
 | Patch | Details |
 |---|---|
 | **Unlock premium and remove ads** | Unlocks Widgeet premium by granting the RevenueCat unlock_all entitlement on every CustomerInfo response. Does not stub AdMob init. |
+
+---
+
+## Widgetify (com.mayone.widgetify)
+
+**Supported versions:** `1.1.9`
+
+| Patch | Details |
+|---|---|
+| **Unlock VIP and remove ads** | Unlocks Widgetify VIP (local is_vip), blocks ads via canShowAds, and bypasses PairIP license checks. Local entitlement only. |
 
 ---
 

@@ -1,3 +1,9 @@
+## [1.66.0-dev.3](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.66.0-dev.2...v1.66.0-dev.3) (2027-01-02)
+
+### ✨ New Features
+
+* **Widgetify:** widgetify ([5ffd63f](https://github.com/Sabrina-Moonlight/gracie-patches/commit/5ffd63f4e39471ecbbdf0ac30924d0c50abd44da))
+
 ## [1.66.0-dev.2](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.66.0-dev.1...v1.66.0-dev.2) (2027-01-02)
 
 ### ✨ New Features

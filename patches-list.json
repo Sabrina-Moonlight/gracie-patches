@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.66.0-dev.2",
+  "version": "1.66.0-dev.3",
   "patches": [
     {
       "name": "Clone app",
@@ -276,6 +276,38 @@
       "default": false,
       "category": null,
       "compatiblePackages": null,
+      "options": []
+    },
+    {
+      "name": "Unlock VIP and remove ads",
+      "description": "Unlocks Widgetify VIP (local is_vip), blocks ads via canShowAds, and bypasses PairIP license checks. Local entitlement only.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.mayone.widgetify",
+          "name": "Widgetify",
+          "description": null,
+          "apkFileType": "APKS_REQUIRED",
+          "appIconColor": "#7E57C2",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.1.9",
+              "versionCodes": {
+                "ARM64_V8A": 34,
+                "ARMEABI_V7A": 34,
+                "X86_64": 34,
+                "X86": 34
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
       "options": []
     },
     {

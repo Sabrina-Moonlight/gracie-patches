@@ -3,7 +3,7 @@
 Patches for apps I like. Use with [Morphe](https://github.com/MorpheApp).
 
 <!-- PATCHES_START -->
-> **[v1.66.0-dev.2](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.66.0-dev.2)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**32 patches** across **29 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.66.0-dev.3](https://github.com/Sabrina-Moonlight/gracie-patches/releases/tag/v1.66.0-dev.3)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**33 patches** across **30 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
@@ -32,9 +32,10 @@ Patches for apps I like. Use with [Morphe](https://github.com/MorpheApp).
 | 23 | [**Shape Widgets**](PATCHES.md#shape-widgets-comshapelywidgets) | 1 | `1.4.1` | [`com.shapely.widgets`](https://play.google.com/store/apps/details?id=com.shapely.widgets) |
 | 24 | [**Themezy**](PATCHES.md#themezy-aistarviathemewidgeticoncustomize) | 1 | `1.0.0` | [`ai.starvia.theme.widget.icon.customize`](https://play.google.com/store/apps/details?id=ai.starvia.theme.widget.icon.customize) |
 | 25 | [**Widgeet**](PATCHES.md#widgeet-artwidgeetandroid) | 1 | `1.1.4.3` | [`art.widgeet.android`](https://play.google.com/store/apps/details?id=art.widgeet.android) |
-| 26 | [**Widgetly**](PATCHES.md#widgetly-comalexisraimbaultwidgetlyapp) | 1 | `2.1.0` | [`com.alexisraimbault.widgetly.app`](https://play.google.com/store/apps/details?id=com.alexisraimbault.widgetly.app) |
-| 27 | [**WidgetPro**](PATCHES.md#widgetpro-comorbitwidgets) | 1 | `2.0.0` | [`com.orbit.widgets`](https://play.google.com/store/apps/details?id=com.orbit.widgets) |
-| 28 | [**Widgets Hub - Capsule**](PATCHES.md#widgets-hub---capsule-capsulewigeboxwidgets) | 1 | `1.0.3` | [`capsule.wigebox.widgets`](https://play.google.com/store/apps/details?id=capsule.wigebox.widgets) |
-| 29 | [**WidgetWand**](PATCHES.md#widgetwand-commazzestudioswidgetwand) | 1 | `1.0.0` | [`com.mazzestudios.widgetwand`](https://play.google.com/store/apps/details?id=com.mazzestudios.widgetwand) |
-| 30 | [**Universal**](PATCHES.md#universal) | 3 | — | — |
+| 26 | [**Widgetify**](PATCHES.md#widgetify-commayonewidgetify) | 1 | `1.1.9` | [`com.mayone.widgetify`](https://play.google.com/store/apps/details?id=com.mayone.widgetify) |
+| 27 | [**Widgetly**](PATCHES.md#widgetly-comalexisraimbaultwidgetlyapp) | 1 | `2.1.0` | [`com.alexisraimbault.widgetly.app`](https://play.google.com/store/apps/details?id=com.alexisraimbault.widgetly.app) |
+| 28 | [**WidgetPro**](PATCHES.md#widgetpro-comorbitwidgets) | 1 | `2.0.0` | [`com.orbit.widgets`](https://play.google.com/store/apps/details?id=com.orbit.widgets) |
+| 29 | [**Widgets Hub - Capsule**](PATCHES.md#widgets-hub---capsule-capsulewigeboxwidgets) | 1 | `1.0.3` | [`capsule.wigebox.widgets`](https://play.google.com/store/apps/details?id=capsule.wigebox.widgets) |
+| 30 | [**WidgetWand**](PATCHES.md#widgetwand-commazzestudioswidgetwand) | 1 | `1.0.0` | [`com.mazzestudios.widgetwand`](https://play.google.com/store/apps/details?id=com.mazzestudios.widgetwand) |
+| 31 | [**Universal**](PATCHES.md#universal) | 3 | — | — |
 <!-- PATCHES_END -->
