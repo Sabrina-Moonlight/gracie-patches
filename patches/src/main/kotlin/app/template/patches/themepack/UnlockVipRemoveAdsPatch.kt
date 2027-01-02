@@ -19,7 +19,7 @@ private val THEMEPACK = Compatibility(
     targets = listOf(AppTarget(version = "1.0.0.4458")),
 )
 
-// --- VIP core: Lbr/f;->a()Z (a || b static flags from MMKV keys) ---
+// --- VIP core: Lbr/f;->a()Z ---
 
 private object ThemepackVipGateFingerprint : Fingerprint(
     definingClass = "Lbr/f;",
@@ -99,6 +99,34 @@ private object ThemepackPairipStartErrorDialogFingerprint : Fingerprint(
     parameters = emptyList(),
 )
 
+/** Blocks any LicenseActivity launch (paywall / error dialog). */
+private object ThemepackPairipStartLicenseActivityFingerprint : Fingerprint(
+    definingClass = LICENSE_CLIENT,
+    name = "startLicenseActivity",
+    returnType = "V",
+    parameters = listOf("Landroid/content/Intent;"),
+    strings = listOf("Failed to start license activity: "),
+)
+
+/**
+ * Local installer check: PairIP requires InstallSourceInfo installer == com.android.vending.
+ * SpoofInstallSource is best-effort; force true so license path never treats sideload as fail.
+ */
+private object ThemepackPairipPerformLocalInstallerCheckFingerprint : Fingerprint(
+    definingClass = LICENSE_CLIENT,
+    name = "performLocalInstallerCheck",
+    returnType = "Z",
+    parameters = emptyList(),
+    strings = listOf("Local install check failed due to wrong installer."),
+)
+
+private object ThemepackPairipInitiateFreshConnectionFingerprint : Fingerprint(
+    definingClass = LICENSE_CLIENT,
+    name = "initiateFreshLicensingServiceConnection",
+    returnType = "V",
+    parameters = listOf("Z"),
+)
+
 // --- PairIP SignatureCheck ---
 
 private object ThemepackSignatureVerifyIntegrityFingerprint : Fingerprint(
@@ -118,7 +146,32 @@ private object ThemepackSignatureVerifyMatchesFingerprint : Fingerprint(
     parameters = listOf("Ljava/lang/String;"),
 )
 
-// --- Ads: Olaex rewarded show ---
+// --- LicenseActivity: if it still opens, finish immediately ---
+
+private object ThemepackLicenseActivityOnStartFingerprint : Fingerprint(
+    definingClass = "Lcom/pairip/licensecheck/LicenseActivity;",
+    name = "onStart",
+    returnType = "V",
+    parameters = emptyList(),
+    strings = listOf("Couldn't process license activity correctly."),
+)
+
+private object ThemepackLicenseActivityShowPaywallFingerprint : Fingerprint(
+    definingClass = "Lcom/pairip/licensecheck/LicenseActivity;",
+    name = "showPaywallAndCloseApp",
+    returnType = "V",
+    parameters = emptyList(),
+    strings = listOf("paywallintent"),
+)
+
+private object ThemepackLicenseActivityShowErrorFingerprint : Fingerprint(
+    definingClass = "Lcom/pairip/licensecheck/LicenseActivity;",
+    name = "showErrorDialog",
+    returnType = "V",
+    parameters = emptyList(),
+)
+
+// --- Ads ---
 
 private object ThemepackOlaexShowRewarded1Fingerprint : Fingerprint(
     definingClass = "Lbiz/olaex/mobileads/OlaexRewardedAds;",
@@ -152,8 +205,6 @@ private object ThemepackOlaexManagerShowAd2Fingerprint : Fingerprint(
     parameters = listOf("Ljava/lang/String;", "Ljava/lang/String;"),
 )
 
-// --- AdMob MobileAds.initialize ---
-
 private object ThemepackMobileAdsInit1Fingerprint : Fingerprint(
     definingClass = "Lcom/google/android/gms/ads/MobileAds;",
     name = "initialize",
@@ -173,8 +224,6 @@ private object ThemepackMobileAdsInit2Fingerprint : Fingerprint(
     ),
 )
 
-// --- Content lock: Lock.isLock() type>0 ---
-
 private object ThemepackLockIsLockFingerprint : Fingerprint(
     definingClass = "Lcom/iconchanger/shortcut/common/model/Lock;",
     name = "isLock",
@@ -185,9 +234,9 @@ private object ThemepackLockIsLockFingerprint : Fingerprint(
 @Suppress("unused")
 val unlockVipRemoveAdsPatch = bytecodePatch(
     name = "Unlock VIP and remove ads",
-    description = "Unlocks ThemePack VIP (br/f gate + lifetime entitlement path), " +
-        "bypasses PairIP license/signature checks, blocks Olaex rewarded and MobileAds init. " +
-        "Local entitlement only; Play license server not fully replaced.",
+    description = "Unlocks ThemePack VIP, bypasses PairIP (license, local installer check, " +
+        "signature, LicenseActivity paywall), spoofs Play install source, blocks Olaex/MobileAds. " +
+        "Local entitlement only.",
 ) {
     compatibleWith(THEMEPACK)
 
@@ -201,10 +250,9 @@ val unlockVipRemoveAdsPatch = bytecodePatch(
         // VIP: always entitled
         ThemepackVipGateFingerprint.method.returnEarly(true)
 
-        // Content locks treated as unlocked when models still ask Lock.isLock
         runCatching { ThemepackLockIsLockFingerprint.method.returnEarly(false) }
 
-        // PairIP
+        // PairIP — hard kill of license path + paywall UI
         if (classDefByOrNull(LICENSE_CLIENT) != null) {
             ThemepackPairipCheckLicenseFingerprint.method.returnEarly()
             runCatching { ThemepackPairipInitializeLicenseCheckFingerprint.method.returnEarly() }
@@ -214,8 +262,20 @@ val unlockVipRemoveAdsPatch = bytecodePatch(
             runCatching { ThemepackPairipHandleErrorFingerprint.method.returnEarly() }
             runCatching { ThemepackPairipStartPaywallFingerprint.method.returnEarly() }
             runCatching { ThemepackPairipStartErrorDialogFingerprint.method.returnEarly() }
+            runCatching { ThemepackPairipStartLicenseActivityFingerprint.method.returnEarly() }
+            runCatching { ThemepackPairipInitiateFreshConnectionFingerprint.method.returnEarly() }
             runCatching {
                 ThemepackPairipIsLocalCheckPassedFingerprint.method.addInstructions(
+                    0,
+                    """
+                        const/4 v0, 0x1
+                        return v0
+                    """,
+                )
+            }
+            // Critical: local installer check must pass even if InstallSource spoof misses a path
+            runCatching {
+                ThemepackPairipPerformLocalInstallerCheckFingerprint.method.addInstructions(
                     0,
                     """
                         const/4 v0, 0x1
@@ -235,6 +295,19 @@ val unlockVipRemoveAdsPatch = bytecodePatch(
                 """,
             )
         }
+
+        // If LicenseActivity still starts, finish immediately (no Play paywall)
+        runCatching {
+            ThemepackLicenseActivityOnStartFingerprint.method.addInstructions(
+                0,
+                """
+                    invoke-virtual {p0}, Lcom/pairip/licensecheck/LicenseActivity;->finish()V
+                    return-void
+                """,
+            )
+        }
+        runCatching { ThemepackLicenseActivityShowPaywallFingerprint.method.returnEarly() }
+        runCatching { ThemepackLicenseActivityShowErrorFingerprint.method.returnEarly() }
 
         // Ads
         runCatching { ThemepackOlaexShowRewarded1Fingerprint.method.returnEarly() }
