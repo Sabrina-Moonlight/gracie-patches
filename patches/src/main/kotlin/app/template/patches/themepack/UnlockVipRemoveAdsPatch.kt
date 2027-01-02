@@ -4,12 +4,18 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
+import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.util.returnEarly
 import app.template.patches.shared.cert.extractApkCertificatePatch
 import app.template.patches.shared.installer.spoofInstallSourcePatch
 import app.template.patches.shared.signature.spoofSignatureVerificationPatch
+import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private val THEMEPACK = Compatibility(
     name = "ThemePack Icon Changer",
@@ -19,8 +25,16 @@ private val THEMEPACK = Compatibility(
     targets = listOf(AppTarget(version = "1.0.0.4458")),
 )
 
-// --- VIP core: Lbr/f;->a()Z ---
+private const val LIC = "Lcom/pairip/licensecheck/LicenseClient;"
+private const val STATE = "Lcom/pairip/licensecheck/LicenseClient\$LicenseCheckState;"
+private const val SIG = "Lcom/pairip/SignatureCheck;"
+private const val VM = "Lcom/pairip/VMRunner;"
+private const val SL = "Lcom/pairip/StartupLauncher;"
+private const val PAIRIP_APP = "Lcom/pairip/application/Application;"
+private const val REAL_APP = "Lcom/iconchanger/shortcut/ShortCutApplication;"
+private const val PROVIDER = "Lcom/pairip/licensecheck/LicenseContentProvider;"
 
+// --- VIP ---
 private object ThemepackVipGateFingerprint : Fingerprint(
     definingClass = "Lbr/f;",
     name = "a",
@@ -29,150 +43,14 @@ private object ThemepackVipGateFingerprint : Fingerprint(
     parameters = emptyList(),
 )
 
-// --- PairIP LicenseClient ---
-
-private const val LICENSE_CLIENT = "Lcom/pairip/licensecheck/LicenseClient;"
-
-private object ThemepackPairipCheckLicenseFingerprint : Fingerprint(
-    definingClass = LICENSE_CLIENT,
-    name = "checkLicense",
-    isStatic = true,
-    returnType = "V",
-    parameters = listOf("Landroid/content/Context;"),
-    strings = listOf("Cannot check license with null context."),
-)
-
-private object ThemepackPairipInitializeLicenseCheckFingerprint : Fingerprint(
-    definingClass = LICENSE_CLIENT,
-    name = "initializeLicenseCheck",
-    returnType = "V",
-    parameters = emptyList(),
-)
-
-private object ThemepackPairipScheduleAppShutdownFingerprint : Fingerprint(
-    definingClass = LICENSE_CLIENT,
-    name = "scheduleAppShutdown",
-    returnType = "V",
-    parameters = emptyList(),
-)
-
-private object ThemepackPairipIsLocalCheckPassedFingerprint : Fingerprint(
-    definingClass = LICENSE_CLIENT,
-    name = "isLocalCheckPassed",
-    isStatic = true,
+private object ThemepackLockIsLockFingerprint : Fingerprint(
+    definingClass = "Lcom/iconchanger/shortcut/common/model/Lock;",
+    name = "isLock",
     returnType = "Z",
     parameters = emptyList(),
 )
 
-private object ThemepackPairipBindToLicensingServiceFingerprint : Fingerprint(
-    definingClass = LICENSE_CLIENT,
-    name = "bindToLicensingService",
-    returnType = "V",
-    parameters = listOf("Z"),
-)
-
-private object ThemepackPairipProcessResponseFingerprint : Fingerprint(
-    definingClass = LICENSE_CLIENT,
-    name = "processResponse",
-    returnType = "V",
-    parameters = listOf("I", "Landroid/os/Bundle;"),
-)
-
-private object ThemepackPairipHandleErrorFingerprint : Fingerprint(
-    definingClass = LICENSE_CLIENT,
-    name = "handleError",
-    returnType = "V",
-    parameters = listOf("Lcom/pairip/licensecheck/LicenseCheckException;"),
-)
-
-private object ThemepackPairipStartPaywallFingerprint : Fingerprint(
-    definingClass = LICENSE_CLIENT,
-    name = "startPaywallActivity",
-    returnType = "V",
-    parameters = listOf("Landroid/app/PendingIntent;"),
-)
-
-private object ThemepackPairipStartErrorDialogFingerprint : Fingerprint(
-    definingClass = LICENSE_CLIENT,
-    name = "startErrorDialogActivity",
-    returnType = "V",
-    parameters = emptyList(),
-)
-
-/** Blocks any LicenseActivity launch (paywall / error dialog). */
-private object ThemepackPairipStartLicenseActivityFingerprint : Fingerprint(
-    definingClass = LICENSE_CLIENT,
-    name = "startLicenseActivity",
-    returnType = "V",
-    parameters = listOf("Landroid/content/Intent;"),
-    strings = listOf("Failed to start license activity: "),
-)
-
-/**
- * Local installer check: PairIP requires InstallSourceInfo installer == com.android.vending.
- * SpoofInstallSource is best-effort; force true so license path never treats sideload as fail.
- */
-private object ThemepackPairipPerformLocalInstallerCheckFingerprint : Fingerprint(
-    definingClass = LICENSE_CLIENT,
-    name = "performLocalInstallerCheck",
-    returnType = "Z",
-    parameters = emptyList(),
-    strings = listOf("Local install check failed due to wrong installer."),
-)
-
-private object ThemepackPairipInitiateFreshConnectionFingerprint : Fingerprint(
-    definingClass = LICENSE_CLIENT,
-    name = "initiateFreshLicensingServiceConnection",
-    returnType = "V",
-    parameters = listOf("Z"),
-)
-
-// --- PairIP SignatureCheck ---
-
-private object ThemepackSignatureVerifyIntegrityFingerprint : Fingerprint(
-    definingClass = "Lcom/pairip/SignatureCheck;",
-    name = "verifyIntegrity",
-    isStatic = true,
-    returnType = "V",
-    parameters = listOf("Landroid/content/Context;"),
-    strings = listOf("Signature check ok"),
-)
-
-private object ThemepackSignatureVerifyMatchesFingerprint : Fingerprint(
-    definingClass = "Lcom/pairip/SignatureCheck;",
-    name = "verifySignatureMatches",
-    isStatic = true,
-    returnType = "Z",
-    parameters = listOf("Ljava/lang/String;"),
-)
-
-// --- LicenseActivity: if it still opens, finish immediately ---
-
-private object ThemepackLicenseActivityOnStartFingerprint : Fingerprint(
-    definingClass = "Lcom/pairip/licensecheck/LicenseActivity;",
-    name = "onStart",
-    returnType = "V",
-    parameters = emptyList(),
-    strings = listOf("Couldn't process license activity correctly."),
-)
-
-private object ThemepackLicenseActivityShowPaywallFingerprint : Fingerprint(
-    definingClass = "Lcom/pairip/licensecheck/LicenseActivity;",
-    name = "showPaywallAndCloseApp",
-    returnType = "V",
-    parameters = emptyList(),
-    strings = listOf("paywallintent"),
-)
-
-private object ThemepackLicenseActivityShowErrorFingerprint : Fingerprint(
-    definingClass = "Lcom/pairip/licensecheck/LicenseActivity;",
-    name = "showErrorDialog",
-    returnType = "V",
-    parameters = emptyList(),
-)
-
-// --- Ads ---
-
+// Ads
 private object ThemepackOlaexShowRewarded1Fingerprint : Fingerprint(
     definingClass = "Lbiz/olaex/mobileads/OlaexRewardedAds;",
     name = "showRewardedAd",
@@ -224,18 +102,164 @@ private object ThemepackMobileAdsInit2Fingerprint : Fingerprint(
     ),
 )
 
-private object ThemepackLockIsLockFingerprint : Fingerprint(
-    definingClass = "Lcom/iconchanger/shortcut/common/model/Lock;",
-    name = "isLock",
-    returnType = "Z",
-    parameters = emptyList(),
-)
+/** Manifest: Application → real class, drop LicenseActivity + CHECK_LICENSE. */
+private val themepackPairIpManifestPatch = resourcePatch(
+    name = "ThemePack PairIP manifest",
+    description = "Replaces PairIP Application with ShortCutApplication, removes LicenseActivity.",
+) {
+    compatibleWith(THEMEPACK)
+    execute {
+        document("AndroidManifest.xml").use { doc ->
+            val app = doc.getElementsByTagName("application").item(0) as? org.w3c.dom.Element
+            app?.setAttribute("android:name", "com.iconchanger.shortcut.ShortCutApplication")
+
+            val activities = doc.getElementsByTagName("activity")
+            for (i in activities.length - 1 downTo 0) {
+                val el = activities.item(i) as? org.w3c.dom.Element ?: continue
+                if (el.getAttribute("android:name").contains("LicenseActivity")) {
+                    el.parentNode.removeChild(el)
+                }
+            }
+
+            val permissions = doc.getElementsByTagName("uses-permission")
+            for (i in permissions.length - 1 downTo 0) {
+                val el = permissions.item(i) as? org.w3c.dom.Element ?: continue
+                if (el.getAttribute("android:name").contains("CHECK_LICENSE")) {
+                    el.parentNode.removeChild(el)
+                }
+            }
+        }
+    }
+}
+
+private fun BytecodePatchContext.killThemePackPairIp() {
+    // VM + signature + startup
+    mutableClassDefByOrNull(VM)?.methods?.firstOrNull { it.name == "<clinit>" }
+        ?.apply { returnEarly() }
+    mutableClassDefByOrNull(VM)?.methods?.firstOrNull { it.name == "invoke" }
+        ?.apply {
+            addInstructions(0, """
+                const/4 v0, 0x0
+                return-object v0
+            """.trimIndent())
+        }
+    mutableClassDefByOrNull(SIG)?.methods?.firstOrNull { it.name == "verifyIntegrity" }
+        ?.apply { returnEarly() }
+    mutableClassDefByOrNull(SIG)?.methods?.firstOrNull { it.name == "verifySignatureMatches" }
+        ?.apply {
+            addInstructions(0, """
+                const/4 v0, 0x1
+                return v0
+            """.trimIndent())
+        }
+    mutableClassDefByOrNull(SL)?.methods?.firstOrNull { it.name == "launch" }
+        ?.apply { returnEarly() }
+
+    // Application.attachBaseContext → only real super
+    mutableClassDefByOrNull(PAIRIP_APP)?.methods?.firstOrNull { it.name == "attachBaseContext" }
+        ?.apply {
+            addInstructions(0, """
+                invoke-super {p0, p1}, $REAL_APP->attachBaseContext(Landroid/content/Context;)V
+                return-void
+            """.trimIndent())
+        }
+
+    // ContentProvider if present
+    mutableClassDefByOrNull(PROVIDER)?.methods?.firstOrNull { it.name == "onCreate" }
+        ?.apply {
+            addInstructions(0, """
+                const/4 v0, 0x1
+                return v0
+            """.trimIndent())
+        }
+
+    // LicenseClient
+    mutableClassDefByOrNull(LIC)?.methods?.firstOrNull {
+        it.name == "checkLicense" && it.parameterTypes.size == 1
+    }?.apply { returnEarly() }
+
+    mutableClassDefByOrNull(LIC)?.methods?.firstOrNull { it.name == "initializeLicenseCheck" }
+        ?.apply {
+            addInstructions(0, """
+                sget-object v0, $STATE->LOCAL_CHECK_OK:$STATE
+                sput-object v0, $LIC->licenseCheckState:$STATE
+                return-void
+            """.trimIndent())
+        }
+
+    listOf(
+        "bindToLicensingService",
+        "initiateFreshLicensingServiceConnection",
+        "processResponse",
+        "handleError",
+        "startPaywallActivity",
+        "startErrorDialogActivity",
+        "startLicenseActivity",
+        "scheduleAppShutdown",
+        "scheduleRepeatedLicenseCheck",
+        "connectToLicensingService",
+    ).forEach { name ->
+        mutableClassDefByOrNull(LIC)?.methods?.filter { it.name == name }?.forEach {
+            runCatching { it.returnEarly() }
+        }
+    }
+
+    mutableClassDefByOrNull(LIC)?.methods?.firstOrNull { it.name == "performLocalInstallerCheck" }
+        ?.apply {
+            addInstructions(0, """
+                const/4 v0, 0x1
+                return v0
+            """.trimIndent())
+        }
+    mutableClassDefByOrNull(LIC)?.methods?.firstOrNull { it.name == "isLocalCheckPassed" }
+        ?.apply {
+            addInstructions(0, """
+                const/4 v0, 0x1
+                return v0
+            """.trimIndent())
+        }
+
+    // LicenseActivity
+    mutableClassDefByOrNull("Lcom/pairip/licensecheck/LicenseActivity;")?.methods?.forEach { m ->
+        when (m.name) {
+            "onStart", "showPaywallAndCloseApp", "showErrorDialog", "onCreate" ->
+                runCatching {
+                    m.addInstructions(0, """
+                        invoke-virtual {p0}, Lcom/pairip/licensecheck/LicenseActivity;->finish()V
+                        return-void
+                    """.trimIndent())
+                }
+        }
+    }
+
+    // VMRunner.invoke call sites outside com.pairip
+    classDefForEach { classDef ->
+        if (classDef.type.startsWith("Lcom/pairip/")) return@classDefForEach
+        val callers = classDef.methods.filter { method ->
+            method.implementation?.instructions?.any { insn ->
+                insn.opcode.name.startsWith("INVOKE") &&
+                    (insn as? ReferenceInstruction)?.reference.let { ref ->
+                        ref is MethodReference &&
+                            ref.definingClass == VM &&
+                            ref.name == "invoke"
+                    }
+            } == true
+        }
+        if (callers.isEmpty()) return@classDefForEach
+        val mutableClass = mutableClassDefByOrNull(classDef.type) ?: return@classDefForEach
+        for (method in callers) {
+            mutableClass.methods.firstOrNull {
+                it.name == method.name && it.returnType == method.returnType
+            }?.returnEarly()
+        }
+    }
+}
 
 @Suppress("unused")
 val unlockVipRemoveAdsPatch = bytecodePatch(
     name = "Unlock VIP and remove ads",
-    description = "Unlocks ThemePack VIP, bypasses PairIP (license, local installer check, " +
-        "signature, LicenseActivity paywall), spoofs Play install source, blocks Olaex/MobileAds. " +
+    description = "Unlocks ThemePack VIP; full PairIP kill (VM, signature, LicenseClient, " +
+        "Application, manifest LicenseActivity); spoofs Play install source; blocks ads. " +
         "Local entitlement only.",
 ) {
     compatibleWith(THEMEPACK)
@@ -244,72 +268,15 @@ val unlockVipRemoveAdsPatch = bytecodePatch(
         extractApkCertificatePatch,
         spoofInstallSourcePatch,
         spoofSignatureVerificationPatch,
+        themepackPairIpManifestPatch,
     )
 
     execute {
-        // VIP: always entitled
         ThemepackVipGateFingerprint.method.returnEarly(true)
-
         runCatching { ThemepackLockIsLockFingerprint.method.returnEarly(false) }
 
-        // PairIP — hard kill of license path + paywall UI
-        if (classDefByOrNull(LICENSE_CLIENT) != null) {
-            ThemepackPairipCheckLicenseFingerprint.method.returnEarly()
-            runCatching { ThemepackPairipInitializeLicenseCheckFingerprint.method.returnEarly() }
-            runCatching { ThemepackPairipScheduleAppShutdownFingerprint.method.returnEarly() }
-            runCatching { ThemepackPairipBindToLicensingServiceFingerprint.method.returnEarly() }
-            runCatching { ThemepackPairipProcessResponseFingerprint.method.returnEarly() }
-            runCatching { ThemepackPairipHandleErrorFingerprint.method.returnEarly() }
-            runCatching { ThemepackPairipStartPaywallFingerprint.method.returnEarly() }
-            runCatching { ThemepackPairipStartErrorDialogFingerprint.method.returnEarly() }
-            runCatching { ThemepackPairipStartLicenseActivityFingerprint.method.returnEarly() }
-            runCatching { ThemepackPairipInitiateFreshConnectionFingerprint.method.returnEarly() }
-            runCatching {
-                ThemepackPairipIsLocalCheckPassedFingerprint.method.addInstructions(
-                    0,
-                    """
-                        const/4 v0, 0x1
-                        return v0
-                    """,
-                )
-            }
-            // Critical: local installer check must pass even if InstallSource spoof misses a path
-            runCatching {
-                ThemepackPairipPerformLocalInstallerCheckFingerprint.method.addInstructions(
-                    0,
-                    """
-                        const/4 v0, 0x1
-                        return v0
-                    """,
-                )
-            }
-        }
+        killThemePackPairIp()
 
-        runCatching { ThemepackSignatureVerifyIntegrityFingerprint.method.returnEarly() }
-        runCatching {
-            ThemepackSignatureVerifyMatchesFingerprint.method.addInstructions(
-                0,
-                """
-                    const/4 v0, 0x1
-                    return v0
-                """,
-            )
-        }
-
-        // If LicenseActivity still starts, finish immediately (no Play paywall)
-        runCatching {
-            ThemepackLicenseActivityOnStartFingerprint.method.addInstructions(
-                0,
-                """
-                    invoke-virtual {p0}, Lcom/pairip/licensecheck/LicenseActivity;->finish()V
-                    return-void
-                """,
-            )
-        }
-        runCatching { ThemepackLicenseActivityShowPaywallFingerprint.method.returnEarly() }
-        runCatching { ThemepackLicenseActivityShowErrorFingerprint.method.returnEarly() }
-
-        // Ads
         runCatching { ThemepackOlaexShowRewarded1Fingerprint.method.returnEarly() }
         runCatching { ThemepackOlaexShowRewarded2Fingerprint.method.returnEarly() }
         runCatching { ThemepackOlaexManagerShowAd1Fingerprint.method.returnEarly() }
