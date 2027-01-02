@@ -1,7 +1,7 @@
 {
-  "created_at": "2027-01-02T01:27:23",
-  "description": "## [1.63.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.62.0...v1.63.0) (2027-01-02)\n\n### ✨ New Features\n\n* **Ntiles:** quick settings ([eeb1bc3](https://github.com/Sabrina-Moonlight/gracie-patches/commit/eeb1bc3ecd1d0a03107d70a3641ee534c8c1247c))\n* **Playandlearnwithkitty:** play and learn with kitty ([e4f2490](https://github.com/Sabrina-Moonlight/gracie-patches/commit/e4f2490e8fe3422b1c6112539d0be5ac9ae6d7de))",
-  "download_url": "https://github.com/Sabrina-Moonlight/gracie-patches/releases/download/v1.63.0/patches-1.63.0.mpp",
+  "created_at": "2027-01-02T01:35:12",
+  "description": "## [1.64.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.63.0...v1.64.0) (2027-01-02)\n\n### ✨ New Features\n\n* **Playandlearnwithkitty:** play and learn with kitty ([9fd7063](https://github.com/Sabrina-Moonlight/gracie-patches/commit/9fd706363318874358129639fd6a896b16c078e4))",
+  "download_url": "https://github.com/Sabrina-Moonlight/gracie-patches/releases/download/v1.64.0/patches-1.64.0.mpp",
   "signature_download_url": "",
-  "version": "1.63.0"
+  "version": "1.64.0"
 }
