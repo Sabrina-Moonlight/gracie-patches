@@ -6,7 +6,6 @@ import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
-import app.morphe.patcher.util.returnEarly
 
 private val WIDGEET = Compatibility(
     name = "Widgeet",
@@ -16,207 +15,116 @@ private val WIDGEET = Compatibility(
     targets = listOf(AppTarget(version = "1.1.4.3")),
 )
 
-// --- Premium: MyEntitlementInfo isActive (app bean) ---
-
 /**
- * Lf19 primary constructor — p2 = isActive.
- * Confirmed smali 1.1.4.3 / vc 91 (MyEntitlementInfo).
+ * RevenueCat CustomerInfo factory.
+ * Ldsi;->u(JSONObject, Date, ..., Set)Lxk3;
+ * Confirmed smali 1.1.4.3: reads "subscriber" / "entitlements" / "subscriptions".
+ * The app only treats identifier "unlock_all" as premium (Lzre / Lrre / Lgo3).
+ * Inject that entitlement before parse so isActive is computed from a real
+ * expires_date (2099), with purchase dates set, so the VIP DataStore write
+ * does not NPE and the paywall is not opened on a broken object.
  */
-private object WidgeetMyEntitlementInfoCtorFingerprint : Fingerprint(
-    definingClass = "Lf19;",
-    name = "<init>",
-    returnType = "V",
+private object WidgeetBuildCustomerInfoFingerprint : Fingerprint(
+    definingClass = "Ldsi;",
+    name = "u",
+    isStatic = true,
+    returnType = "Lxk3;",
     parameters = listOf(
-        "Ljava/lang/String;",
-        "Z",
-        "Z",
-        "J",
-        "J",
-        "Ljava/lang/Long;",
-        "Ljava/lang/String;",
-        "Ljava/lang/String;",
-        "Z",
-        "Ljava/lang/Long;",
-        "Ljava/lang/Long;",
-        "J",
-        "Ljava/lang/String;",
-    ),
-    custom = { method, classDef ->
-        classDef.type == "Lf19;" &&
-            method.name == "<init>" &&
-            method.parameterTypes.size == 13 &&
-            method.parameterTypes.getOrNull(1) == "Z"
-    },
-)
-
-/**
- * Lzre;->b(La73)Ljava/lang/Object;
- * Looks up entitlement id "unlock_all" and returns Boolean(isActive).
- */
-private object WidgeetUnlockAllActiveFingerprint : Fingerprint(
-    definingClass = "Lzre;",
-    name = "b",
-    returnType = "Ljava/lang/Object;",
-    parameters = listOf("La73;"),
-    strings = listOf("unlock_all"),
-)
-
-// --- Premium: RevenueCat EntitlementInfo isActive ---
-
-/**
- * Ltx4 constructor — p2 = isActive (field Y).
- */
-private object WidgeetRcEntitlementInfoCtorFingerprint : Fingerprint(
-    definingClass = "Ltx4;",
-    name = "<init>",
-    returnType = "V",
-    parameters = listOf(
-        "Ljava/lang/String;",
-        "Z",
-        "Z",
-        "Lf6a;",
-        "Ljava/util/Date;",
-        "Ljava/util/Date;",
-        "Ljava/util/Date;",
-        "Lnzc;",
-        "Ljava/lang/String;",
-        "Ljava/lang/String;",
-        "Z",
-        "Ljava/util/Date;",
-        "Ljava/util/Date;",
-        "Lrp9;",
         "Lorg/json/JSONObject;",
+        "Ljava/util/Date;",
         "Lwne;",
-    ),
-    custom = { method, classDef ->
-        classDef.type == "Ltx4;" &&
-            method.name == "<init>" &&
-            method.parameterTypes.size == 16 &&
-            method.parameterTypes.getOrNull(1) == "Z"
-    },
-)
-
-// --- Widget catalog VIP flags ---
-
-/**
- * Lyxd constructor — p3 = isVip (field c). Force false so catalog widgets are not VIP-gated.
- */
-private object WidgeetWidgetStyleVipCtorFingerprint : Fingerprint(
-    definingClass = "Lyxd;",
-    name = "<init>",
-    returnType = "V",
-    parameters = listOf(
-        "Ljava/lang/String;",
-        "I",
+        "Lil3;",
         "Z",
-        "Luwd;",
-        "F",
-        "I",
+        "Ljava/util/Set;",
     ),
-    custom = { method, classDef ->
-        classDef.type == "Lyxd;" &&
-            method.name == "<init>" &&
-            method.parameterTypes.size == 6 &&
-            method.parameterTypes.getOrNull(2) == "Z"
-    },
-)
-
-/**
- * Lnvd;->a(Lovd;)Z — isVipRequired for tip-calc widget. True = needs VIP. Force false.
- */
-private object WidgeetTipCalcVipRequiredFingerprint : Fingerprint(
-    definingClass = "Lnvd;",
-    name = "a",
-    isStatic = true,
-    returnType = "Z",
-    parameters = listOf("Lovd;"),
-    strings = listOf("16a5fc0f"),
-)
-
-// --- Ads ---
-
-/** MobileAds.a(Context, callback) — AdMob initialize. */
-private object WidgeetMobileAdsInitFingerprint : Fingerprint(
-    definingClass = "Lcom/google/android/gms/ads/MobileAds;",
-    name = "a",
-    isStatic = true,
-    returnType = "V",
-    parameters = listOf("Landroid/content/Context;", "Lka;"),
-)
-
-// --- Trackers ---
-
-/** AnalyticsInitializer.b(Context) — startup analytics. */
-private object WidgeetAnalyticsInitFingerprint : Fingerprint(
-    definingClass = "Lcom/leaves/analytics/AnalyticsInitializer;",
-    name = "b",
-    returnType = "Ljava/lang/Object;",
-    parameters = listOf("Landroid/content/Context;"),
+    strings = listOf(
+        "subscriber",
+        "non_subscriptions",
+        "entitlements",
+        "first_seen",
+        "original_app_user_id",
+    ),
 )
 
 val unlockPremiumPatch = bytecodePatch(
     name = "Unlock premium and remove ads",
-    description = "Unlocks premium (RevenueCat unlock_all / MyEntitlementInfo isActive, widget VIP flags) and disables AdMob init and analytics startup.",
+    description = "Unlocks Widgeet premium by granting the RevenueCat unlock_all entitlement on every CustomerInfo response. Does not stub AdMob init.",
 ) {
     compatibleWith(WIDGEET)
 
     execute {
-        // 1) MyEntitlementInfo.isActive always true
-        WidgeetMyEntitlementInfoCtorFingerprint.method.addInstructions(
+        // Static method: p0 is the CustomerInfo JSON body.
+        WidgeetBuildCustomerInfoFingerprint.method.addInstructions(
             0,
             """
-                const/4 p2, 0x1
+                const-string v0, "subscriber"
+                invoke-virtual {p0, v0}, Lorg/json/JSONObject;->optJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
+                move-result-object v1
+                if-eqz v1, :widgeet_grant_done
+
+                const-string v0, "subscriptions"
+                invoke-virtual {v1, v0}, Lorg/json/JSONObject;->optJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
+                move-result-object v2
+                if-nez v2, :widgeet_has_subs
+                new-instance v2, Lorg/json/JSONObject;
+                invoke-direct {v2}, Lorg/json/JSONObject;-><init>()V
+                const-string v0, "subscriptions"
+                invoke-virtual {v1, v0, v2}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+                :widgeet_has_subs
+
+                new-instance v3, Lorg/json/JSONObject;
+                invoke-direct {v3}, Lorg/json/JSONObject;-><init>()V
+                const-string v0, "expires_date"
+                const-string v4, "2099-01-01T00:00:00Z"
+                invoke-virtual {v3, v0, v4}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+                const-string v0, "purchase_date"
+                const-string v4, "2020-01-01T00:00:00Z"
+                invoke-virtual {v3, v0, v4}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+                const-string v0, "original_purchase_date"
+                const-string v4, "2020-01-01T00:00:00Z"
+                invoke-virtual {v3, v0, v4}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+                const-string v0, "store"
+                const-string v4, "play_store"
+                invoke-virtual {v3, v0, v4}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+                const-string v0, "period_type"
+                const-string v4, "normal"
+                invoke-virtual {v3, v0, v4}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+                const-string v0, "ownership_type"
+                const-string v4, "PURCHASED"
+                invoke-virtual {v3, v0, v4}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+                const-string v0, "is_sandbox"
+                const/4 v4, 0x0
+                invoke-virtual {v3, v0, v4}, Lorg/json/JSONObject;->put(Ljava/lang/String;Z)Lorg/json/JSONObject;
+                const-string v0, "widgeet_unlock"
+                invoke-virtual {v2, v0, v3}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+                const-string v0, "entitlements"
+                invoke-virtual {v1, v0}, Lorg/json/JSONObject;->optJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
+                move-result-object v2
+                if-nez v2, :widgeet_has_ent
+                new-instance v2, Lorg/json/JSONObject;
+                invoke-direct {v2}, Lorg/json/JSONObject;-><init>()V
+                const-string v0, "entitlements"
+                invoke-virtual {v1, v0, v2}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+                :widgeet_has_ent
+
+                new-instance v3, Lorg/json/JSONObject;
+                invoke-direct {v3}, Lorg/json/JSONObject;-><init>()V
+                const-string v0, "product_identifier"
+                const-string v4, "widgeet_unlock"
+                invoke-virtual {v3, v0, v4}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+                const-string v0, "purchase_date"
+                const-string v4, "2020-01-01T00:00:00Z"
+                invoke-virtual {v3, v0, v4}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+                const-string v0, "expires_date"
+                const-string v4, "2099-01-01T00:00:00Z"
+                invoke-virtual {v3, v0, v4}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+                const-string v0, "unlock_all"
+                invoke-virtual {v2, v0, v3}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+                :widgeet_grant_done
+                nop
             """,
         )
-
-        // 2) unlock_all active query always Boolean.TRUE
-        WidgeetUnlockAllActiveFingerprint.method.addInstructions(
-            0,
-            """
-                const/4 v0, 0x1
-                invoke-static {v0}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
-                move-result-object v0
-                return-object v0
-            """,
-        )
-
-        // 3) RC EntitlementInfo.isActive always true
-        runCatching {
-            WidgeetRcEntitlementInfoCtorFingerprint.method.addInstructions(
-                0,
-                """
-                    const/4 p2, 0x1
-                """,
-            )
-        }
-
-        // 4) Widget style catalog isVip always false (no VIP gate on styles)
-        runCatching {
-            WidgeetWidgetStyleVipCtorFingerprint.method.addInstructions(
-                0,
-                """
-                    const/4 p3, 0x0
-                """,
-            )
-        }
-
-        // 5) Tip-calc isVipRequired always false
-        runCatching {
-            WidgeetTipCalcVipRequiredFingerprint.method.returnEarly(false)
-        }
-
-        // 6) AdMob initialize nop
-        runCatching { WidgeetMobileAdsInitFingerprint.method.returnEarly() }
-
-        // 7) Analytics startup nop
-        runCatching {
-            WidgeetAnalyticsInitFingerprint.method.addInstructions(
-                0,
-                """
-                    const/4 v0, 0x0
-                    return-object v0
-                """,
-            )
-        }
     }
 }
