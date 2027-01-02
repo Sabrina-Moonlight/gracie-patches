@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.65.0** (`main`) · **31 patches** across **28 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.66.0-dev.1** (`dev`) · **32 patches** across **29 apps** · back to [README](README.md)
 
 ---
 
@@ -21,6 +21,16 @@
 | Patch | Details |
 |---|---|
 | **Unlock all puzzles** | Unlocks every puzzle so the whole set is available without purchase. |
+
+---
+
+## Arty Mouse Colors (com.taptaptales.artymousecolors)
+
+**Supported versions:** `81`
+
+| Patch | Details |
+|---|---|
+| **Hide ads and unlock ads-free** | Blocks IronSource, SuperAwesome and Kidoz ads; blanks MoreApps and shop button art; renames crossselling and ads module paths in resource.car so promo UI is not created. |
 
 ---
 

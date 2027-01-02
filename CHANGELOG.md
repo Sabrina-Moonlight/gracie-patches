@@ -1,3 +1,9 @@
+## [1.66.0-dev.1](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.65.0...v1.66.0-dev.1) (2027-01-02)
+
+### ✨ New Features
+
+* **Artymousecolors:** arty mouse colors ([bcb3eb1](https://github.com/Sabrina-Moonlight/gracie-patches/commit/bcb3eb1ed5ae8175f599b96c016133e697dd5d6a))
+
 ## [1.65.0](https://github.com/Sabrina-Moonlight/gracie-patches/compare/v1.64.0...v1.65.0) (2027-01-02)
 
 ### ✨ New Features
