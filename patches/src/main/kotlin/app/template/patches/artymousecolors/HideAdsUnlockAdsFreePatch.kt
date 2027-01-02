@@ -13,14 +13,15 @@ import app.template.patches.shared.inputStreamFromBundledResource
 import java.util.logging.Logger
 
 /**
- * Arty Mouse Colors (com.taptaptales.artymousecolors) vc 81
+ * Arty Mouse Colors (com.taptaptales.artymousecolors) vc 81 — v2
  *
  * Corona SDK (libcorona.so) + IronSource / SuperAwesome / Kidoz + Firebase Analytics.
  * Same family as Play and Learn with Kitty.
  *
- * Ads (external): show/load returnEarly(0); isLoaded pushBoolean(false)+return 1.
- * Ads (internal / promo UI): blank MoreApps/shop/free-ads art + same-length
- * resource.car module path renames so crossselling / ads UI modules fail require.
+ * Ads (external SDK): show/load returnEarly(0); isLoaded pushBoolean(false)+return 1.
+ * Ads (internal / cross-promo UI e.g. Strawberry Shortcake ADVERTISING popup):
+ *   blank MoreApps/shop/free-ads art + same-length resource.car module path renames
+ *   so crossselling / crosspromotion / adsmanager modules fail require and UI is not created.
  */
 
 private val ARTY_MOUSE_COLORS = Compatibility(
@@ -73,7 +74,6 @@ private object SuperAwesomeShowFingerprint : Fingerprint(
 private object SuperAwesomeLoadFingerprint : Fingerprint(
     returnType = "I",
     parameters = listOf("Lcom/naef/jnlua/LuaState;"),
-    strings = listOf("superawesome"),
     custom = { method, classDef ->
         classDef.type == "Lplugin/superawesome/LuaLoader\$Load;" && method.name == "invoke"
     },
@@ -82,7 +82,6 @@ private object SuperAwesomeLoadFingerprint : Fingerprint(
 private object SuperAwesomeIsLoadedFingerprint : Fingerprint(
     returnType = "I",
     parameters = listOf("Lcom/naef/jnlua/LuaState;"),
-    strings = listOf("superawesome.isLoaded(placementId)"),
     custom = { method, classDef ->
         classDef.type == "Lplugin/superawesome/LuaLoader\$IsLoaded;" && method.name == "invoke"
     },
@@ -91,7 +90,6 @@ private object SuperAwesomeIsLoadedFingerprint : Fingerprint(
 private object KidozShowFingerprint : Fingerprint(
     returnType = "I",
     parameters = listOf("Lcom/naef/jnlua/LuaState;"),
-    strings = listOf("kidoz"),
     custom = { method, classDef ->
         classDef.type == "Lplugin/kidoz/LuaLoader\$Show;" && method.name == "invoke"
     },
@@ -100,7 +98,6 @@ private object KidozShowFingerprint : Fingerprint(
 private object KidozLoadFingerprint : Fingerprint(
     returnType = "I",
     parameters = listOf("Lcom/naef/jnlua/LuaState;"),
-    strings = listOf("kidoz"),
     custom = { method, classDef ->
         classDef.type == "Lplugin/kidoz/LuaLoader\$Load;" && method.name == "invoke"
     },
@@ -109,7 +106,6 @@ private object KidozLoadFingerprint : Fingerprint(
 private object KidozIsLoadedFingerprint : Fingerprint(
     returnType = "I",
     parameters = listOf("Lcom/naef/jnlua/LuaState;"),
-    strings = listOf("kidoz.isLoaded(adType)"),
     custom = { method, classDef ->
         classDef.type == "Lplugin/kidoz/LuaLoader\$IsLoaded;" && method.name == "invoke"
     },
@@ -123,15 +119,21 @@ private object FirebaseLogEventFingerprint : Fingerprint(
     },
 )
 
-private fun pushFalseAndReturn1(): String =
-    """
-        const/4 v0, 0x0
-        invoke-virtual {p1, v0}, Lcom/naef/jnlua/LuaState;->pushBoolean(Z)V
-        const/4 v0, 0x1
-        return v0
-    """
+/** Blank 1x1-style PNGs bundled under resources/artymousecolors. */
+private val UI_ASSET_REPLACEMENTS = listOf(
+    "assets/resource/common/freeadsbutton.png" to "freeadsbutton.png",
+    "assets/resource/common/moreappsframe.png" to "moreappsframe.png",
+    "assets/resource/common/moreappsmask.png" to "moreappsmask.png",
+    "assets/resource/common/shopbutton.png" to "shopbutton.png",
+    "assets/resource/marketingpopups/moreappbg.png" to "moreappbg.png",
+    "assets/resource/parentsarea/moreappsbutton.png" to "moreappsbutton.png",
+    "assets/resource/parentsarea/moreappsbutton_tap.png" to "moreappsbutton_tap.png",
+)
 
-/** Same-length renames so Corona require() fails and promo UI is not built. */
+/**
+ * Same-length renames so Corona require of promo / cross-sell / ads modules fails.
+ * Covers the Strawberry Shortcake-style crosspromotion popup (ADVERTISING).
+ */
 private val CAR_MODULE_RENAMES = listOf(
     "core.libs.crossselling.moreappsbutton" to "core.libs.crossselling.xoreappsbutton",
     "core.libs.crossselling.moreappspopup" to "core.libs.crossselling.xoreappspopup",
@@ -141,18 +143,10 @@ private val CAR_MODULE_RENAMES = listOf(
     "core.libs.crossselling.singlebannerpopup" to "core.libs.crossselling.xinglebannerpopup",
     "core.ads.adsfreebutton" to "core.ads.xdsfreebutton",
     "core.ads.adsmanager" to "core.ads.xdsmanager",
+    "core.ads.adsmanager_complete" to "core.ads.xdsmanager_complete",
     "core.ads.crosspromotion" to "core.ads.xrosspromotion",
     "core.ads.oemmanager" to "core.ads.xemmanager",
-)
-
-private val UI_ASSET_REPLACEMENTS = listOf(
-    "assets/resource/common/freeadsbutton.png" to "freeadsbutton.png",
-    "assets/resource/common/moreappsframe.png" to "moreappsframe.png",
-    "assets/resource/common/moreappsmask.png" to "moreappsmask.png",
-    "assets/resource/common/shopbutton.png" to "shopbutton.png",
-    "assets/resource/marketingpopups/moreappbg.png" to "moreappbg.png",
-    "assets/resource/parentsarea/moreappsbutton.png" to "moreappsbutton.png",
-    "assets/resource/parentsarea/moreappsbutton_tap.png" to "moreappsbutton_tap.png",
+    "scenes.lib.singlebannerpopup" to "scenes.lib.xinglebannerpopup",
 )
 
 private fun ByteArray.indexOfSlice(needle: ByteArray, from: Int = 0): Int {
@@ -165,18 +159,26 @@ private fun ByteArray.indexOfSlice(needle: ByteArray, from: Int = 0): Int {
     return -1
 }
 
-private val hidePromoUiAndCarPatch = rawResourcePatch {
-    execute {
-        val log = Logger.getLogger("artymousecolors.ui")
+private fun pushFalseAndReturn1(): String = """
+    |const/4 v0, 0x0
+    |invoke-virtual {p1, v0}, Lcom/naef/jnlua/LuaState;->pushBoolean(Z)V
+    |const/4 v0, 0x1
+    |return v0
+""".trimMargin()
 
-        for ((apkPath, bundledName) in UI_ASSET_REPLACEMENTS) {
+private val hidePromoUiAndCarPatch = rawResourcePatch(
+    name = "Hide promo UI and break cross-sell modules",
+    description = "Blanks MoreApps/shop art and renames crosspromotion/adsmanager paths in resource.car so internal ADVERTISING popups are not created.",
+) {
+    compatibleWith(ARTY_MOUSE_COLORS)
+
+    execute {
+        val log = Logger.getLogger("artymousecolors")
+
+        for ((apkPath, resourceName) in UI_ASSET_REPLACEMENTS) {
+            val stream = inputStreamFromBundledResource("artymousecolors", resourceName)
+                ?: throw PatchException("missing bundled resource artymousecolors/$resourceName")
             val target = get(apkPath, true)
-            if (!target.exists()) {
-                log.warning("skip missing $apkPath")
-                continue
-            }
-            val stream = inputStreamFromBundledResource("artymousecolors", bundledName)
-                ?: throw PatchException("bundled resource missing: $bundledName")
             stream.use { input -> target.outputStream().use { out -> input.copyTo(out) } }
             log.info("blanked $apkPath")
         }
@@ -219,7 +221,7 @@ private val hidePromoUiAndCarPatch = rawResourcePatch {
 @Suppress("unused")
 val hideAdsUnlockAdsFreePatch = bytecodePatch(
     name = "Hide ads and unlock ads-free",
-    description = "Blocks IronSource, SuperAwesome and Kidoz ads; blanks MoreApps and shop button art; renames crossselling and ads module paths in resource.car so promo UI is not created.",
+    description = "Blocks IronSource, SuperAwesome and Kidoz ads; blanks MoreApps and shop button art; renames crossselling, crosspromotion and adsmanager paths in resource.car so internal ADVERTISING / promo UI is not created.",
     default = true,
 ) {
     compatibleWith(ARTY_MOUSE_COLORS)
