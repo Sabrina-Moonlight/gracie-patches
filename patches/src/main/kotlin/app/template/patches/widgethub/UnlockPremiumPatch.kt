@@ -15,8 +15,8 @@ import app.template.patches.shared.signature.spoofSignatureVerificationPatch
  * WidgetHub — com.yooashu.widgethub
  * versionName 1.5 / versionCode 14 / minSdk 24
  *
- * Unlock premium (LIFETIME path via e7.f / e7.h gates), remove PairIP license checks.
- * No ad SDKs in this build.
+ * Force Lifetime plan in PremiumState, entitlement gates true, PairIP off.
+ * Settings shows Lifetime; PRO widgets unlock.
  */
 private val WIDGETHUB = Compatibility(
     name = "WidgetHub",
@@ -28,12 +28,8 @@ private val WIDGETHUB = Compatibility(
     ),
 )
 
-// --- Premium gates (e7 package, confirmed smali 1.5/vc14) ---
+// --- Premium gates ---
 
-/**
- * e7.f.a()Z — main premium entitlement.
- * Returns true when plan != NONE or grace period still active.
- */
 private object WidgetHubIsPremiumFingerprint : Fingerprint(
     definingClass = "Le7/f;",
     name = "a",
@@ -42,9 +38,6 @@ private object WidgetHubIsPremiumFingerprint : Fingerprint(
     isStatic = true,
 )
 
-/**
- * e7.h.a()Z — PremiumState.hasPlan (plan != NONE).
- */
 private object WidgetHubPremiumStateHasPlanFingerprint : Fingerprint(
     definingClass = "Le7/h;",
     name = "a",
@@ -52,9 +45,6 @@ private object WidgetHubPremiumStateHasPlanFingerprint : Fingerprint(
     parameters = emptyList(),
 )
 
-/**
- * e7.f.d()Z — lapsed / locked after grace. Force false so widgets stay unlocked.
- */
 private object WidgetHubIsLapsedFingerprint : Fingerprint(
     definingClass = "Le7/f;",
     name = "d",
@@ -63,15 +53,23 @@ private object WidgetHubIsLapsedFingerprint : Fingerprint(
     isStatic = true,
 )
 
-/**
- * e7.f.b(I)Z — per-widget lock when lapsed. Force false.
- */
 private object WidgetHubWidgetLockedFingerprint : Fingerprint(
     definingClass = "Le7/f;",
     name = "b",
     returnType = "Z",
     parameters = listOf("I"),
     isStatic = true,
+)
+
+/**
+ * e7.h.<init>(g, Z, Z, Z) — force plan = LIFETIME (e7.g.h).
+ */
+private object WidgetHubPremiumStateCtorFingerprint : Fingerprint(
+    definingClass = "Le7/h;",
+    name = "<init>",
+    returnType = "V",
+    parameters = listOf("Le7/g;", "Z", "Z", "Z"),
+    strings = listOf("plan"),
 )
 
 // --- PairIP ---
@@ -131,7 +129,7 @@ private object WidgetHubPairipHandleErrorFingerprint : Fingerprint(
 
 val unlockPremiumPatch = bytecodePatch(
     name = "Unlock premium and remove PairIP",
-    description = "Unlocks premium (lifetime entitlement via client gates), disables PairIP license checks and delayed shutdown. No ad SDKs in this build.",
+    description = "Forces Lifetime premium state and entitlement gates, disables PairIP license checks and delayed shutdown. PRO widgets unlock; Settings shows Lifetime.",
     default = true,
 ) {
     compatibleWith(WIDGETHUB)
@@ -143,7 +141,6 @@ val unlockPremiumPatch = bytecodePatch(
     )
 
     execute {
-        // PairIP — soft-fail each
         runCatching { WidgetHubPairipCheckLicenseFingerprint.method.returnEarly() }
         runCatching { WidgetHubPairipInitializeLicenseCheckFingerprint.method.returnEarly() }
         runCatching { WidgetHubPairipScheduleAppShutdownFingerprint.method.returnEarly() }
@@ -160,12 +157,20 @@ val unlockPremiumPatch = bytecodePatch(
             )
         }
 
-        // Premium entitlement always true
         WidgetHubIsPremiumFingerprint.method.returnEarly(true)
         WidgetHubPremiumStateHasPlanFingerprint.method.returnEarly(true)
-
-        // Lapsed / per-widget lock never active
         WidgetHubIsLapsedFingerprint.method.returnEarly(false)
         WidgetHubWidgetLockedFingerprint.method.returnEarly(false)
+
+        // Force plan = LIFETIME so Settings is not "Free"
+        WidgetHubPremiumStateCtorFingerprint.method.addInstructions(
+            0,
+            """
+                sget-object p1, Le7/g;->h:Le7/g;
+                const/4 p2, 0x1
+                const/4 p3, 0x0
+                const/4 p4, 0x1
+            """,
+        )
     }
 }
